@@ -104,9 +104,8 @@ end
 
 -- Rows for the widget: { text =, style = } with style one of header,
 -- running, paused, stopped, normal, dim, error; and { style = "bar",
--- fraction = } rows (drawn as TimeFlow-style bars) for today's progress, the
--- vacation days used and, while paused, the break taken against the break
--- needed.
+-- fraction = } rows (drawn as TimeFlow-style bars) for the break taken today
+-- against the break needed, today's progress and the vacation days used.
 -- opts: now and fetchedAt (seconds), error (message or nil)
 function M.rows(data, balance, opts)
     opts = opts or {}
@@ -129,16 +128,18 @@ function M.rows(data, balance, opts)
         local since = tonumber(clock.pauseTimestamp)
         rows[#rows + 1] = { text = "paused" .. (since and os.date(" since %H:%M", since // 1000) or "")
             .. " · " .. M.duration(M.pauseSeconds(data, opts.now)), style = "paused" }
-        local taken = M.breakSeconds(data, opts.now)
-        local needed = M.breakTarget(M.workedSeconds(data, opts.fetchedAt, opts.now))
-        rows[#rows + 1] = { text = string.format("break  %s of %s  %d%%",
-            M.duration(taken), M.duration(needed), math.floor(taken / needed * 100)), style = "normal" }
-        rows[#rows + 1] = { style = "bar", fraction = math.min(1, taken / needed) }
     else
         rows[#rows + 1] = { text = "stopped", style = "stopped" }
     end
 
+    -- break taken today against the break needed, whatever the clock's state
     local worked = M.workedSeconds(data, opts.fetchedAt, opts.now)
+    local taken = M.breakSeconds(data, opts.now)
+    local needed = M.breakTarget(worked)
+    rows[#rows + 1] = { text = string.format("break  %s of %s  %d%%",
+        M.duration(taken), M.duration(needed), math.floor(taken / needed * 100)), style = "normal" }
+    rows[#rows + 1] = { style = "bar", fraction = math.min(1, taken / needed) }
+
     local target = (tonumber(type(data.today) == "table" and data.today.commitmentMinutes) or 0) * 60
     if target > 0 then
         local fraction = worked / target

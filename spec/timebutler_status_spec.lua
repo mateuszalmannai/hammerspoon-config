@@ -159,6 +159,8 @@ describe("status.rows", function()
     assert.are.same({
       "header: Timebutler",
       "running: running since 08:48",
+      "normal: break  0h 00m of 0h 30m  0%",
+      "bar: 0.00",
       "normal: today  4h 00m of 8h 00m  50%",
       "bar: 0.50",
       "normal: vacation  33 of 35 days  94%",
@@ -168,11 +170,11 @@ describe("status.rows", function()
 
   it("shows half days, and only the days left without a total", function()
     local rows = texts(status.rows(statusJson("running", 0), { vacationDaysRemaining = 4.5, vacationDaysTotal = 30 }))
-    assert.are.equal("normal: vacation  25.5 of 30 days  85%", rows[5])
-    assert.are.equal("bar: 0.85", rows[6])
+    assert.are.equal("normal: vacation  25.5 of 30 days  85%", rows[7])
+    assert.are.equal("bar: 0.85", rows[8])
     rows = texts(status.rows(statusJson("running", 0), { vacationDaysRemaining = 2 }))
-    assert.are.equal("normal: vacation  2 days left", rows[5])
-    assert.are.equal(5, #rows)
+    assert.are.equal("normal: vacation  2 days left", rows[7])
+    assert.are.equal(7, #rows)
   end)
 
   it("shows when a paused clock was paused", function()
@@ -181,11 +183,25 @@ describe("status.rows", function()
     assert.are.equal(6, #rows)
   end)
 
+  it("shows the break taken while running and stopped", function()
+    local running = statusJson("running", 3 * 3600, 60)
+    running.today.breakMinutes = 10
+    running.clock.accumulatedBreakSeconds = 5 * 60
+    local rows = texts(status.rows(running, nil))
+    assert.are.equal("normal: break  0h 15m of 0h 30m  50%", rows[3])
+    assert.are.equal("bar: 0.50", rows[4])
+    local stopped = statusJson("idle", 0, 600)
+    stopped.today.breakMinutes = 50
+    rows = texts(status.rows(stopped, nil))
+    assert.are.equal("normal: break  0h 50m of 0h 45m  111%", rows[3])
+    assert.are.equal("bar: 1.00", rows[4])
+  end)
+
   it("caps the bar at full once the target is reached", function()
     local rows = texts(status.rows(statusJson("idle", 0, 510), nil))
     assert.are.equal("stopped: stopped", rows[2])
-    assert.are.equal("normal: today  8h 30m of 8h 00m  106%", rows[3])
-    assert.are.equal("bar: 1.00", rows[4])
+    assert.are.equal("normal: today  8h 30m of 8h 00m  106%", rows[5])
+    assert.are.equal("bar: 1.00", rows[6])
   end)
 
   it("shows loading and errors", function()
