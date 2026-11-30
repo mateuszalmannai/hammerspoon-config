@@ -191,6 +191,22 @@ end
 --- Re-reads the clock (and the vacation balance when `withBalance` is true or
 --- it hasn't been read yet) and redraws the widget.
 function obj:refresh(withBalance)
+    -- status and balance each have their own busy flag: the hourly balance
+    -- timer fires in step with the status timer, and a shared flag made it
+    -- skip the balance every time
+    if (withBalance or not self._balance) and not self._balanceBusy then
+        self._balanceBusy = true
+        self:_tb({ "balance", "--json" }, function(code, out)
+            self._balanceBusy = false
+            local data = code == 0 and hs.json.decode(out) or nil
+            if type(data) == "table" then
+                self._balance = data
+                if self.canvas then self:_render() end
+            else
+                print("TimebutlerStatus: util tb balance exited " .. code .. ": " .. out)
+            end
+        end)
+    end
     if self._busy then return self end
     self._busy = true
     self:_tb({ "status", "--json" }, function(code, out)
@@ -204,17 +220,6 @@ function obj:refresh(withBalance)
         end
         if self.canvas then self:_render() end
     end)
-    if withBalance or not self._balance then
-        self:_tb({ "balance", "--json" }, function(code, out)
-            local data = code == 0 and hs.json.decode(out) or nil
-            if type(data) == "table" then
-                self._balance = data
-                if self.canvas then self:_render() end
-            else
-                print("TimebutlerStatus: util tb balance exited " .. code .. ": " .. out)
-            end
-        end)
-    end
     return self
 end
 
