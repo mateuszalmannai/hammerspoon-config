@@ -81,39 +81,53 @@ obj.appPath = "/Applications/VPN Switch.app"
 
 local padding = 10
 
-local function styled(text, color, bold)
+local function styled(text, color, bold, scale)
     return hs.styledtext.new(text, {
-        font = { name = bold and obj.font.boldName or obj.font.name, size = obj.font.size },
+        font = { name = bold and obj.font.boldName or obj.font.name, size = obj.font.size * (scale or 1) },
         color = color,
     })
 end
 
-function obj:_render()
+-- The widget's text (heading and one row per tunnel), font sizes times `scale`
+function obj:_text(scale)
     local labelWidth = 0
     for _, t in ipairs(self.tunnels) do labelWidth = math.max(labelWidth, utf8.len(t.label)) end
 
-    local text = styled("VPN", { hex = "#FFFFFF", alpha = 0.45 }, true)
+    local text = styled("VPN", { hex = "#FFFFFF", alpha = 0.45 }, true, scale)
     for _, t in ipairs(self.tunnels) do
         local row = status.row(t, self._running and self._running[t.id], self._reachable[t.id])
         if row then
             local label = row.label .. string.rep(" ", labelWidth - utf8.len(row.label))
             local dim = (row.state == "down" or row.state == "off") and 0.45 or self.textColor.alpha
-            text = text .. styled("\n● ", self.stateColors[row.state])
-                        .. styled(label .. "  " .. row.detail, { hex = self.textColor.hex, alpha = dim })
+            text = text .. styled("\n● ", self.stateColors[row.state], false, scale)
+                        .. styled(label .. "  " .. row.detail, { hex = self.textColor.hex, alpha = dim }, false, scale)
         end
     end
     if not self._running then
-        text = text .. styled("\nchecking…", { hex = "#FFFFFF", alpha = 0.35 })
+        text = text .. styled("\nchecking…", { hex = "#FFFFFF", alpha = 0.35 }, false, scale)
     end
+    return text
+end
 
-    local c = self.canvas
+-- Puts `text` into canvas `c` (background element 1, text element 2) and
+-- returns the width and height it needs, with padding times `scale`
+function obj:_fit(c, text, scale)
+    local pad = padding * scale
     local size = c:minimumTextSize(text)
-    local w = math.max(self.minWidth, math.ceil(size.w) + 4 + 2 * padding)
-    local h = math.ceil(size.h) + 2 * padding
+    local w = math.max(self.minWidth * scale, math.ceil(size.w) + 4 + 2 * pad)
+    local h = math.ceil(size.h) + 2 * pad
+    c[2].frame = { x = pad, y = pad, w = w - 2 * pad, h = h - 2 * pad }
+    c[2].text = text
+    return w, h
+end
+
+function obj:_render()
+    if self._overview then self:_drawOverview() end
+    if not self.canvas then return end
+    local c = self.canvas
+    local w, h = self:_fit(c, self:_text(1), 1)
     local anchor = self._topLeft or { x = 20, y = hs.screen.mainScreen():frame().y + 20 }
     c:frame({ x = anchor.x, y = anchor.y, w = w, h = h })
-    c[2].frame = { x = padding, y = padding, w = w - 2 * padding, h = h - 2 * padding }
-    c[2].text = text
     if self.onLayout then self.onLayout(c:frame()) end
 end
 
@@ -128,7 +142,7 @@ function obj:_probe(t)
         local reachable = code == 0
         if self._reachable[key] ~= reachable then
             self._reachable[key] = reachable
-            if self.canvas then self:_render() end
+            self:_render()
         end
     end, { "-z", "-G", tostring(self.probeTimeout), host, tostring(port) })
     self._probes[key]:start()
@@ -144,7 +158,7 @@ function obj:refresh()
     self._ps = task.new("/usr/bin/pgrep", function(code, stdout)
         if code == 0 or code == 1 then
             self._running = status.runningTunnels(stdout)
-            if self.canvas then self:_render() end
+            self:_render()
         end
     end, { "-fl", "vpn-switch/openvpn" })
     self._ps:start()
@@ -199,7 +213,7 @@ end
 --- Puts the widget's top-left corner at `point` ({x=, y=}).
 function obj:setTopLeft(point)
     self._topLeft = point
-    if self.canvas then self:_render() end
+    self:_render()
     return self
 end
 
@@ -248,6 +262,60 @@ function obj:stop()
         if self[k] then self[k]:stop(); self[k] = nil end
     end
     if self.canvas then self.canvas:delete(); self.canvas = nil end
+    return self
+end
+
+--- VPNStatus.overviewScale / overviewBackgroundColor
+--- Variable
+--- The overview pane: size relative to the widget, and its background
+--- (darker than the widget's, as it sits over windows).
+obj.overviewScale = 1.8
+obj.overviewBackgroundColor = { hex = "#1C1C1E", alpha = 0.92 }
+
+-- Draws the overview pane, centred on the main screen, creating it if needed
+function obj:_drawOverview()
+    local c = self._overview
+    if not c then
+        c = canvas.new({ x = 0, y = 0, w = 100, h = 100 })
+        c:behaviorAsLabels({ "canJoinAllSpaces", "fullScreenAuxiliary" })
+        c:level(canvas.windowLevels.overlay)
+        c[1] = { type = "rectangle", action = "strokeAndFill", fillColor = self.overviewBackgroundColor,
+                 strokeColor = { hex = "#FFFFFF", alpha = 0.2 }, strokeWidth = 1,
+                 roundedRectRadii = { xRadius = 14, yRadius = 14 } }
+        c[2] = { type = "text", text = "" }
+        self._overview = c
+    end
+    local w, h = self:_fit(c, self:_text(self.overviewScale), self.overviewScale)
+    local screen = hs.screen.mainScreen():frame()
+    c:frame({ x = screen.x + (screen.w - w) / 2, y = screen.y + (screen.h - h) / 2, w = w, h = h })
+    c:show()
+end
+
+--- VPNStatus:showOverview()
+--- Method
+--- Shows what the widget shows (each tunnel and whether the service behind it
+--- answers) in a larger pane in the middle of the screen, for a look from any
+--- window. Shows the last check at once and checks again, redrawing as the
+--- results come in. Closes on the next key press (which still reaches
+--- whatever it was meant for, e.g. the Hyper+O menu) or when called again.
+function obj:showOverview()
+    if self._overview then return self:hideOverview() end
+    self._reachable, self._probes = self._reachable or {}, self._probes or {}
+    self:_drawOverview()
+    self._overviewKeys = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function()
+        self:hideOverview()
+        return false
+    end):start()
+    self:refresh()
+    return self
+end
+
+--- VPNStatus:hideOverview()
+--- Method
+--- Closes the overview pane.
+function obj:hideOverview()
+    if self._overview then self._overview:delete(); self._overview = nil end
+    if self._overviewKeys then self._overviewKeys:stop(); self._overviewKeys = nil end
     return self
 end
 

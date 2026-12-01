@@ -169,7 +169,7 @@ if hs.fs.attributes(vpnTunnels) then
 
   -- Hyper+O: a menu with one key per tunnel (its `key` field, or its position
   -- in the list) that connects it if down, disconnects it if up; o opens VPN
-  -- Switch
+  -- Switch. The menu shows the tunnels' status in an overview pane.
   local vpnStatus = dofile(hs.configdir .. "/Spoons/VPNStatus.spoon/status.lua")
   local vpnKey = spoon.RecursiveBinder.singleKey
   local vpnKeymap = {
@@ -180,9 +180,14 @@ if hs.fs.attributes(vpnTunnels) then
       spoon.VPNStatus:toggleTunnel(t.id)
     end
   end
+  -- the menu opens with an overview of the tunnels in the middle of the
+  -- screen (what the desktop widget shows, larger), which closes with it
+  local vpnMenu = spoon.RecursiveBinder.recursiveBind(vpnKeymap)
   hotkeyCheatsheet.group("Tools")
-  hotkeyCheatsheet.bindHotkey(hyper, "o", spoon.RecursiveBinder.recursiveBind(vpnKeymap),
-    "VPN menu: connect or disconnect a vpn-switch tunnel (Esc closes)")
+  hotkeyCheatsheet.bindHotkey(hyper, "o", function()
+    spoon.VPNStatus:showOverview()
+    vpnMenu()
+  end, "VPN menu with tunnel overview: connect or disconnect a vpn-switch tunnel (Esc closes)")
   hotkeyCheatsheet.describeKeymap(hyper, "o", vpnKeymap)
 else
   print("VPNStatus: no " .. vpnTunnels .. ", widget not shown")
