@@ -181,13 +181,14 @@ if hs.fs.attributes(vpnTunnels) then
     end
   end
   -- the menu opens with an overview of the tunnels in the middle of the
-  -- screen (what the desktop widget shows, larger), which closes with it
+  -- screen (what the desktop widget shows, larger), which stays open after
+  -- the menu, to watch a tunnel come up, until Esc
   local vpnMenu = spoon.RecursiveBinder.recursiveBind(vpnKeymap)
   hotkeyCheatsheet.group("Tools")
   hotkeyCheatsheet.bindHotkey(hyper, "o", function()
     spoon.VPNStatus:showOverview()
     vpnMenu()
-  end, "VPN menu with tunnel overview: connect or disconnect a vpn-switch tunnel (Esc closes)")
+  end, "VPN menu with tunnel overview: connect or disconnect a vpn-switch tunnel (Esc closes the menu and the overview)")
   hotkeyCheatsheet.describeKeymap(hyper, "o", vpnKeymap)
 else
   print("VPNStatus: no " .. vpnTunnels .. ", widget not shown")

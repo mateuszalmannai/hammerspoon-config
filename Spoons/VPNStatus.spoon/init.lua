@@ -4,6 +4,8 @@
 --- service behind each one answers (a TCP connect to host:port), e.g.
 --- "dev  Bitbucket ✓". A tunnel counts as up while its openvpn process runs;
 --- the management sockets aren't used because the VPN Switch app holds them.
+--- showOverview() shows the same rows, larger, in a pane in the middle of the
+--- screen, which stays open until Escape.
 
 local canvas = require("hs.canvas")
 local task   = require("hs.task")
@@ -296,16 +298,20 @@ end
 --- Shows what the widget shows (each tunnel and whether the service behind it
 --- answers) in a larger pane in the middle of the screen, for a look from any
 --- window. Shows the last check at once and checks again, redrawing as the
---- results come in. Closes on the next key press (which still reaches
---- whatever it was meant for, e.g. the Hyper+O menu) or when called again.
+--- results come in, so it also shows a tunnel connecting or disconnecting.
+--- Stays open until Escape is pressed (which still reaches whatever it was
+--- meant for, e.g. the Hyper+O menu); calling it again while open just
+--- checks again.
 function obj:showOverview()
-    if self._overview then return self:hideOverview() end
     self._reachable, self._probes = self._reachable or {}, self._probes or {}
     self:_drawOverview()
-    self._overviewKeys = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function()
-        self:hideOverview()
-        return false
-    end):start()
+    if not self._overviewKeys then
+        local escape = hs.keycodes.map.escape
+        self._overviewKeys = hs.eventtap.new({ hs.eventtap.event.types.keyDown }, function(event)
+            if event:getKeyCode() == escape then self:hideOverview() end
+            return false
+        end):start()
+    end
     self:refresh()
     return self
 end
