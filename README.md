@@ -153,9 +153,10 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+T → h | Taskwarrior › History |
 | Hyper+T → n | Taskwarrior › Next |
 | Hyper+T → s | Taskwarrior › Summary |
-| Hyper+W | Remind calendar popup: show or hide (1/2/m: week, two weeks, month; Esc or click closes) |
+| Hyper+W | Remind calendar popup: show or hide (d/1/2/m: day, week, two weeks, month; Esc or click closes) |
 | Hyper+W → 1 | Remind calendar › Week |
 | Hyper+W → 2 | Remind calendar › Two weeks |
+| Hyper+W → d | Remind calendar › Day |
 | Hyper+W → m | Remind calendar › Month |
 | Hyper+⇧N | Open inbx.md in Marked (mk) |
 | Hyper+⇧P | Pomodoro stats overlay: show or hide (Esc or click also closes it) (Cherry) |

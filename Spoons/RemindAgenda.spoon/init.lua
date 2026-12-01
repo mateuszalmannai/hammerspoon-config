@@ -62,26 +62,12 @@ obj.onLayout = nil
 
 local padding = 10
 
--- per row style: alpha of the text colour, and whether it's bold
-local styles = {
-    header = { alpha = 0.45, bold = true },
-    past   = { alpha = 0.3 },
-    now    = { alpha = 0.95, bold = true },
-    next   = { alpha = 0.95 },
-    normal = { alpha = 0.7 },
-    empty  = { alpha = 0.35 },
-}
-
 local function styledRows(rows)
     local out = hs.styledtext.new("")
-    for i, row in ipairs(rows) do
-        local s = styles[row.style] or styles.normal
-        -- a blank line before each day heading except the first
-        local prefix = (row.style == "header" and i > 1) and "\n" or ""
-        local color = { hex = obj.textColor.hex, alpha = s.alpha }
-        out = out .. hs.styledtext.new(prefix .. row.text .. (i < #rows and "\n" or ""), {
-            font = { name = s.bold and obj.font.boldName or obj.font.name, size = obj.font.size },
-            color = color,
+    for _, seg in ipairs(agenda.segments(rows)) do
+        out = out .. hs.styledtext.new(seg.text, {
+            font = { name = seg.bold and obj.font.boldName or obj.font.name, size = obj.font.size },
+            color = { hex = obj.textColor.hex, alpha = seg.alpha },
         })
     end
     return out

@@ -129,4 +129,27 @@ function M.rows(events, now, maxPerDay)
   return out
 end
 
+-- Per row style: alpha of the text colour, and whether it's bold. Shared by
+-- the widget and the day view of the RemindCalendar popup.
+M.styles = {
+  header = { alpha = 0.45, bold = true },
+  past   = { alpha = 0.3 },
+  now    = { alpha = 0.95, bold = true },
+  next   = { alpha = 0.95 },
+  normal = { alpha = 0.7 },
+  empty  = { alpha = 0.35 },
+}
+
+-- The rows as text segments { text, alpha, bold } to style and join: one line
+-- per row, with a blank line before each day heading except the first
+function M.segments(rows)
+  local out = {}
+  for i, row in ipairs(rows) do
+    local s = M.styles[row.style] or M.styles.normal
+    local prefix = (row.style == "header" and i > 1) and "\n" or ""
+    out[#out + 1] = { text = prefix .. row.text .. (i < #rows and "\n" or ""), alpha = s.alpha, bold = s.bold }
+  end
+  return out
+end
+
 return M

@@ -83,3 +83,24 @@ describe("agenda.rows", function()
     assert.are.equal("empty: +2 more", texts(rows)[4])
   end)
 end)
+
+describe("agenda.segments", function()
+  it("puts each row on a line, with a blank line before each later day", function()
+    local segs = agenda.segments({
+      { text = "Today · Fri 20 Nov", style = "header" },
+      { text = "10:00  Standup", style = "past" },
+      { text = "Tomorrow · Sat 21 Nov", style = "header" },
+      { text = "nothing scheduled", style = "empty" },
+    })
+    assert.are.same({
+      { text = "Today · Fri 20 Nov\n", alpha = 0.45, bold = true },
+      { text = "10:00  Standup\n", alpha = 0.3 },
+      { text = "\nTomorrow · Sat 21 Nov\n", alpha = 0.45, bold = true },
+      { text = "nothing scheduled", alpha = 0.35 },
+    }, segs)
+  end)
+
+  it("styles unknown rows as normal", function()
+    assert.are.same({ { text = "x", alpha = 0.7 } }, agenda.segments({ { text = "x", style = "odd" } }))
+  end)
+end)

@@ -1,13 +1,16 @@
 --- === RemindCalendar ===
 ---
---- Shows the ASCII calendar from `remind -c` in a popup on the current screen.
---- remind is re-run each time the popup opens, so it is always up to date.
---- While the popup is open, 1 / 2 / m switch to the one-week, two-week and
---- month views; click the popup or press Escape to dismiss it.
+--- Shows the ASCII calendar from `remind -c` in a popup on the current screen,
+--- or today's and tomorrow's agenda as the RemindAgenda desktop widget lists
+--- it. remind is re-run each time the popup opens, so it is always up to date.
+--- While the popup is open, d / 1 / 2 / m switch to the day, one-week,
+--- two-week and month views; click the popup or press Escape to dismiss it.
 
 local canvas = require("hs.canvas")
 local task   = require("hs.task")
 local layout = require("modules.popupLayout")
+-- the desktop agenda widget's parsing and rows, for the day view
+local agenda = dofile(hs.configdir .. "/Spoons/RemindAgenda.spoon/agenda.lua")
 
 local obj = {
     name    = "RemindCalendar",
@@ -30,8 +33,11 @@ obj.reminders = os.getenv("HOME") .. "/markdown/synched_reminders"
 --- Variable
 --- The views, in the order the header lists them. `args` are remind's calendar
 --- options: -c+1 is one week, -c+2 two weeks, -c a month; -m starts weeks on
---- Monday. `key` switches to the view while the popup is open.
+--- Monday. `key` switches to the view while the popup is open. A view with
+--- `agenda` set runs remind with `args` in simple-calendar form (-s) and
+--- shows today and tomorrow as the RemindAgenda widget does.
 obj.views = {
+    { name = "day",      key = "d", label = "day",       args = { "-s+2", "-b1" }, agenda = true },
     { name = "week",     key = "1", label = "week",      args = { "-c+1", "-m", "-w100" } },
     { name = "twoWeeks", key = "2", label = "two weeks", args = { "-c+2", "-m", "-w100" } },
     { name = "month",    key = "m", label = "month",     args = { "-c",   "-m", "-w160" } },
@@ -52,6 +58,11 @@ obj.font = { name = "Menlo", boldName = "Menlo-Bold", size = 14 }
 --- The font shrinks towards this size when a view is too big for the screen.
 obj.minFontSize = 9
 
+--- RemindCalendar.maxPerDay
+--- Variable
+--- Events listed per day in the day view before the rest are summed up.
+obj.maxPerDay = 20
+
 --- RemindCalendar.backgroundColor
 --- Variable
 --- Fill colour of the popup; lower the alpha to see more of what is behind it.
@@ -66,9 +77,10 @@ local function findView(name)
     end
 end
 
-local function render(viewName, text)
+-- `body` is a list of { text, bold, dim, alpha } segments
+local function render(viewName, body)
     local segments = layout.header(obj.views, viewName)
-    segments[#segments + 1] = { text = layout.clean(text) }
+    for _, seg in ipairs(body) do segments[#segments + 1] = seg end
     local screen = hs.screen.mainScreen():frame()
     local c = canvas.new({ x = 0, y = 0, w = 0, h = 0 })
     local function styledAt(fontSize)
@@ -76,7 +88,7 @@ local function render(viewName, text)
         for _, s in ipairs(segments) do
             out = out .. hs.styledtext.new(s.text, {
                 font = { name = s.bold and obj.font.boldName or obj.font.name, size = fontSize },
-                color = { white = 1, alpha = s.dim and 0.5 or 1 },
+                color = { white = 1, alpha = s.alpha or (s.dim and 0.5 or 1) },
             })
         end
         return out
@@ -133,7 +145,11 @@ function obj:show(view)
         if code == 0 then
             self:hide()
             self.view = view
-            render(view, stdout)
+            if findView(view).agenda then
+                render(view, agenda.segments(agenda.rows(agenda.parse(stdout), os.date("*t"), self.maxPerDay)))
+            else
+                render(view, { { text = layout.clean(stdout) } })
+            end
         else
             print("RemindCalendar: remind exited " .. code .. ": " .. stderr)
         end

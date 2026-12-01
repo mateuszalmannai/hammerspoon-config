@@ -146,7 +146,7 @@ end, "Countdowns: add, edit or remove one (topic and date)")
 hs.loadSpoon("RemindCalendar")
 hotkeyCheatsheet.bindHotkey(hyper, "w", function()
   spoon.RemindCalendar:toggle()
-end, "Remind calendar popup: show or hide (1/2/m: week, two weeks, month; Esc or click closes)")
+end, "Remind calendar popup: show or hide (d/1/2/m: day, week, two weeks, month; Esc or click closes)")
 hotkeyCheatsheet.describeViews(hyper, "w", "Remind calendar", spoon.RemindCalendar)
 
 -- RemindAgenda: today's and tomorrow's reminders on the desktop, bottom left
