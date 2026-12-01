@@ -211,6 +211,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+Space → s → z | System › Sleep |
 | Hyper+Space → t → b | Timebutler › Vacation balance |
 | Hyper+Space → t → e | Timebutler › Recent entries |
+| Hyper+Space → t → o | Timebutler › Overview |
 | Hyper+Space → t → p | Timebutler › Pause clock |
 | Hyper+Space → t → r | Timebutler › Resume clock |
 | Hyper+Space → t → s | Timebutler › Start clock |

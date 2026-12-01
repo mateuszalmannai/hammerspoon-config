@@ -45,6 +45,7 @@ function M.bindLeader()
     },
     -- the spoon is loaded after this, so look it up when a key is pressed
     [key("t", "timebutler+")] = {
+      [key("o", "overview")] = function() spoon.TimebutlerStatus:showOverview() end,
       [key("s", "start clock")] = function() spoon.TimebutlerStatus:startClock() end,
       [key("p", "pause clock")] = function() spoon.TimebutlerStatus:pauseClock() end,
       [key("r", "resume clock")] = function() spoon.TimebutlerStatus:resumeClock() end,
