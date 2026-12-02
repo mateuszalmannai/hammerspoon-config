@@ -53,6 +53,7 @@ obj.barColors = {
 --- Styling, matching the other desktop widgets.
 obj.font = { name = "Menlo", boldName = "Menlo-Bold", size = 11 }
 obj.backgroundColor = { hex = "#000000", alpha = 0.25 }
+obj.trackColor = { hex = "#000000", alpha = 0.35 }
 obj.borderColor = { hex = "#FFFFFF", alpha = 0.1 }
 obj.textColor = { hex = "#FFFFFF", alpha = 0.7 }
 obj.stateColors = {
@@ -84,10 +85,7 @@ local function styled(text, color, bold, scale)
 end
 
 -- Canvas element 1 is the background; the rest is rebuilt on each draw: a
--- text block for each run of text rows, and three layers for each bar row (as
--- in TimeFlow: a light track; a mask as wide as the part done; the gradient
--- over the full width, composited "sourceAtop" so it is bright over the mask
--- and faint over the track).
+-- text block for each run of text rows, and the layers of each bar row.
 local barGap = 6
 
 function obj:_styledRow(row, first, scale)
@@ -148,30 +146,25 @@ function obj:_draw(c, scale, opaque)
         else
             local bar = { x = pad, y = y + gap, w = inner, h = self.barHeight * scale }
             local done = { x = bar.x, y = bar.y, w = bar.w * block.bar, h = bar.h }
-            if opaque then
-                -- "sourceAtop" needs a see-through background to leave the
-                -- rest faint: over an opaque one, draw a faint gradient over
-                -- the whole bar and clip the bright one to the part done
-                local faint = {}
-                for k, color in ipairs(self.barColors) do faint[k] = { hex = color.hex, alpha = 0.25 } end
-                c:appendElements({ type = "rectangle", action = "fill", fillGradient = "linear",
-                                   fillGradientColors = faint, frame = bar, trackMouseUp = true })
-                -- a clip of width 0 clips nothing, so skip an empty bar's bright part
-                if done.w >= 0.5 then
-                    c:appendElements(
-                        { type = "rectangle", action = "clip", frame = done },
-                        { type = "rectangle", action = "fill", fillGradient = "linear",
-                          fillGradientColors = self.barColors, frame = bar, trackMouseUp = true },
-                        { type = "resetClip" })
-                end
-            else
+            -- the rest of the bar is a faint gradient and the part done the
+            -- bright one, clipped to its width; on the see-through desktop
+            -- widget a dark track goes under the faint gradient, or over a
+            -- light wallpaper the rest looks as bright as the part done
+            if not opaque then
+                c:appendElements({ type = "rectangle", action = "fill", fillColor = self.trackColor,
+                                   frame = bar, trackMouseUp = true })
+            end
+            local faint = {}
+            for k, color in ipairs(self.barColors) do faint[k] = { hex = color.hex, alpha = 0.25 } end
+            c:appendElements({ type = "rectangle", action = "fill", fillGradient = "linear",
+                               fillGradientColors = faint, frame = bar, trackMouseUp = true })
+            -- a clip of width 0 clips nothing, so skip an empty bar's bright part
+            if done.w >= 0.5 then
                 c:appendElements(
-                    { type = "rectangle", action = "fill", fillColor = { hex = "#FFFFFF", alpha = 0.2 },
-                      frame = bar, trackMouseUp = true },
-                    { type = "rectangle", action = "fill", trackMouseUp = true, frame = done },
+                    { type = "rectangle", action = "clip", frame = done },
                     { type = "rectangle", action = "fill", fillGradient = "linear",
-                      fillGradientColors = self.barColors, compositeRule = "sourceAtop",
-                      frame = bar, trackMouseUp = true })
+                      fillGradientColors = self.barColors, frame = bar, trackMouseUp = true },
+                    { type = "resetClip" })
             end
             y = bar.y + bar.h + (i < #blocks and gap or 0)
         end
