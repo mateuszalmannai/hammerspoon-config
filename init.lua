@@ -72,6 +72,10 @@ hotkeyCheatsheet.bindHotkey(hyper, "b", bookmarks.toggle, "Search bookmarks")
 local notes = require('modules.notes')
 hotkeyCheatsheet.bindHotkey(hyper, "s", notes.toggle, "Search notes")
 
+-- The hosts in ~/.ssh/config: Enter runs ssh in a new WezTerm tab
+local sshHosts = require('modules.sshHosts')
+hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "s", sshHosts.toggle, "Search SSH hosts")
+
 -- Text copied since Hammerspoon started (in memory only, never what password
 -- managers mark as concealed); Enter puts an entry back on the clipboard
 local clipboardHistory = require('modules.clipboardHistory')

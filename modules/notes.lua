@@ -14,13 +14,13 @@
 -- notes.skipDirs are left out.
 
 local searchPanel = require('modules.searchPanel')
+local wezterm = require('modules.wezterm')
 
 local notes = {}
 
 notes.root = (os.getenv("HOME") or "") .. "/markdown"
 notes.skipDirs = { ["graphify-out"] = true, ["node_modules"] = true }
 notes.marked = "/opt/homebrew/bin/mk"
-notes.wezterm = "/opt/homebrew/bin/wezterm"
 notes.editor = "/opt/homebrew/bin/nvim"
 
 --- notes.skipDir(name) -> boolean
@@ -87,14 +87,7 @@ end
 
 local function openInEditor(item)
   local dir = item.path:match("^(.*)/[^/]+$") or notes.root
-  -- a new tab in the running WezTerm; if there is none, a new window
-  hs.task.new(notes.wezterm, function(code)
-    if code ~= 0 then
-      hs.task.new(notes.wezterm, nil,
-        { "start", "--cwd", dir, "--", notes.editor, item.path }):start()
-    end
-    hs.application.launchOrFocus("WezTerm")
-  end, { "cli", "spawn", "--cwd", dir, "--", notes.editor, item.path }):start()
+  wezterm.spawn({ notes.editor, item.path }, { cwd = dir })
 end
 
 local function open(item, mods)
