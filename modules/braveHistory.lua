@@ -1,8 +1,13 @@
 ---@diagnostic disable: undefined-global
--- Hyper+H: search Brave's browsing history in the cheatsheet's dark panel.
--- Each row is the page title with its address below and when it was last
--- visited on the right; typing fuzzy-filters on title and address, and Enter
--- or a click opens the page in Brave.
+-- Hyper+H: search Brave's open tabs and browsing history in the cheatsheet's
+-- dark panel. Each row is the page title with its address below and, on the
+-- right, "tab" for an open tab or when the page was last visited; typing
+-- fuzzy-filters on title and address. The open tabs come first, and a page
+-- open in a tab isn't listed again from the history. Enter or a click
+-- switches to the tab, or opens the page from the history in Brave.
+--
+-- The tabs are read with AppleScript on every opening (about 60 ms for a few
+-- hundred tabs), only while Brave is running, so it's never started for this.
 --
 -- Brave keeps its history in a SQLite file (Chromium's format) and locks it
 -- while it runs, so it's copied and the copy queried with sqlite3, in the
@@ -119,18 +124,112 @@ function braveHistory.parse(output, now)
   return items
 end
 
+--- braveHistory.tabItems(data) -> list
+--- Panel items for the open tabs, from AppleScript's { window ids, tab
+--- titles, tab URLs, tab ids }, where the last three hold a list per window,
+--- in window order (the front window first): { text = title (or the
+--- address), detail = short address, combo = "tab", group = "Open tabs",
+--- url, key, windowID, tabID, tab = true }.
+function braveHistory.tabItems(data)
+  data = data or {}
+  local items = {}
+  for n, windowID in ipairs(data[1] or {}) do
+    local titles = (data[2] or {})[n] or {}
+    local urls = (data[3] or {})[n] or {}
+    local ids = (data[4] or {})[n] or {}
+    for i, url in ipairs(urls) do
+      if type(url) == "string" and url ~= "" then
+        local detail = braveHistory.shortURL(url)
+        local title = validUTF8(type(titles[i]) == "string" and titles[i] or "")
+          :gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+        items[#items + 1] = {
+          text = title ~= "" and truncate(title, 300) or detail,
+          detail = detail,
+          combo = "tab",
+          group = "Open tabs",
+          url = url,
+          key = detail:match("^[^?#]*"),
+          windowID = windowID,
+          tabID = ids[i],
+          tab = true,
+        }
+      end
+    end
+  end
+  return items
+end
+
+--- braveHistory.merge(tabs, history) -> list or nil
+--- The open tabs, then the history without the pages open in a tab. With
+--- tabs, the history rows get the heading "History"; nil (still loading) when
+--- there's neither.
+function braveHistory.merge(tabs, history)
+  if not history then
+    return #tabs > 0 and tabs or nil
+  end
+  local open = {}
+  for _, t in ipairs(tabs) do open[t.url] = true end
+  local items = {}
+  for _, t in ipairs(tabs) do items[#items + 1] = t end
+  for _, h in ipairs(history) do
+    if not open[h.url] then
+      h.group = #tabs > 0 and "History" or nil
+      items[#items + 1] = h
+    end
+  end
+  return items
+end
+
+-- The open tabs, read with AppleScript; none when Brave isn't running (an
+-- AppleScript "tell" would start it)
+local function readTabs()
+  if not hs.application.get(braveHistory.bundleID) then return {} end
+  -- one statement, not a loop over the windows: about 65 rather than 800 ms
+  -- for 170 tabs, as each Apple event is a round trip to Brave
+  local ok, data = hs.osascript.applescript([[tell application id "com.brave.Browser" to return ]]
+    .. [[{id of windows, title of tabs of windows, URL of tabs of windows, id of tabs of windows}]])
+  if not ok or type(data) ~= "table" then
+    print("braveHistory: reading the open tabs failed: " .. hs.inspect(data))
+    return {}
+  end
+  return braveHistory.tabItems(data)
+end
+
+-- Bring the tab and its window to the front; false when it's gone
+local function focusTab(item)
+  local ok = hs.osascript.applescript(string.format([[
+tell application id "com.brave.Browser"
+  set w to window id %d
+  set i to 0
+  repeat with t in tabs of w
+    set i to i + 1
+    if id of t is %d then
+      set active tab index of w to i
+      set index of w to 1
+      activate
+      return true
+    end if
+  end repeat
+  error "tab closed"
+end tell]], tonumber(item.windowID) or -1, tonumber(item.tabID) or -1))
+  return ok
+end
+
 local panel = searchPanel.new({
   width = 760,
   height = 520,
-  placeholder = "Search Brave history",
+  placeholder = "Search Brave tabs and history",
   emptyText = "No matching pages",
   -- the age column isn't searched: "dec" should find pages, not December
   fields = function(it) return { it.text, it.key } end,
   maxRows = braveHistory.maxRows,
   onRun = function(item)
+    if item.tab and focusTab(item) then return end
     hs.urlevent.openURLWithBundle(item.url, braveHistory.bundleID)
   end,
 })
+
+local tabs = {}          -- the open tabs, read on each opening
 
 local cached = nil       -- items from the last read
 local cachedMtime = nil  -- the history file's modification time then
@@ -141,7 +240,7 @@ local limit = nil        -- its time limit (kept, so it isn't garbage-collected)
 local function refresh()
   local attrs = hs.fs.attributes(braveHistory.historyPath)
   if not attrs then
-    if not cached then panel:setItems({}) end
+    if not cached then panel:setItems(tabs) end
     hs.alert.show("Brave history not found (or no Full Disk Access for Hammerspoon)")
     return
   end
@@ -157,7 +256,7 @@ local function refresh()
   local function fail(why)
     print("braveHistory: reading the history failed: " .. tostring(why))
     os.remove(outPath)
-    if not cached then panel:setItems({}) end
+    if not cached then panel:setItems(tabs) end
     hs.alert.show("Couldn't read the Brave history (see the console)")
   end
   local mine
@@ -171,7 +270,7 @@ local function refresh()
     f:close()
     os.remove(outPath)
     cached, cachedMtime = braveHistory.parse(out, os.time()), mtime
-    panel:setItems(cached)
+    panel:setItems(braveHistory.merge(tabs, cached))
   end, { "-c", script, "sh", braveHistory.historyPath, braveHistory.copyPath, braveHistory.query, outPath })
   task = mine
   mine:start()
@@ -195,7 +294,8 @@ function braveHistory.show()
     local now = os.time()
     for _, it in ipairs(cached) do it.combo = braveHistory.age(it.visited, now) end
   end
-  panel:show(cached)
+  tabs = readTabs()
+  panel:show(braveHistory.merge(tabs, cached))
   refresh()
 end
 

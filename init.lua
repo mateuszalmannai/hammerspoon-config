@@ -59,9 +59,10 @@ hotkeyCheatsheet.bindHotkey(hyper, "/", appShortcuts.toggle, "Search menu shortc
 
 hotkeyCheatsheet.group("Tools")
 
--- Brave's browsing history in the same searchable panel; Enter opens the page
+-- Brave's open tabs and browsing history in the same searchable panel; Enter
+-- switches to the tab or opens the page
 local braveHistory = require('modules.braveHistory')
-hotkeyCheatsheet.bindHotkey(hyper, "h", braveHistory.toggle, "Search Brave history")
+hotkeyCheatsheet.bindHotkey(hyper, "h", braveHistory.toggle, "Search Brave tabs and history")
 
 -- The surfraw bookmarks file (~/.config/surfraw/bookmarks) in the same panel
 local bookmarks = require('modules.bookmarks')

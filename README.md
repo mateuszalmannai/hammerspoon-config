@@ -57,7 +57,7 @@ init.lua                      entry point: loads modules and spoons
 modules/
   hotkeyCheatsheet.lua        ⌘⌥H searchable cheatsheet + bindHotkey/describe helpers
   appShortcuts.lua            Hyper+/ searchable menu shortcuts of the frontmost app
-  braveHistory.lua            Hyper+H searchable Brave history
+  braveHistory.lua            Hyper+H searchable Brave tabs and history
   bookmarks.lua               Hyper+B searchable surfraw bookmarks
   notes.lua                   Hyper+S searchable Markdown notes
   clipboardHistory.lua        Hyper+⇧V searchable clipboard history
@@ -144,7 +144,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+G → n | HSearch › Notes |
 | Hyper+G → s | HSearch › Thesaurus |
 | Hyper+G → t | HSearch › Brave tabs |
-| Hyper+H | Search Brave history |
+| Hyper+H | Search Brave tabs and history |
 | Hyper+K | Countdowns: add, edit or remove one (topic and date) |
 | Hyper+M | Toggle mounted volumes on desktop |
 | Hyper+N | Quick note to inbx.md (Uncategorised): Enter saves, Esc cancels |
@@ -245,8 +245,10 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
   - Enter adds `- <timestamp> text` to the Uncategorised section of `~/markdown/running_notes/inbx.md`; set `file` and `section` in `init.lua`.
   - Clicking away keeps the text for next time.
 - **Pomodoro timer** (Cherry) is shown in the menu bar while running.
-- **Search Brave history** (Hyper+H) opens Brave's browsing history in the same dark panel as the cheatsheet:
-    - Each row is a page title with its address below and the time of the last visit on the right ("12m", "14:05", "yesterday", "Mon", "3 Dec"). Typing fuzzy-filters on title and address; the address is searched without its query string and fragment, as long tracking parameters would match almost anything. Enter or a click opens the page in Brave.
+- **Search Brave tabs and history** (Hyper+H) opens Brave's open tabs and browsing history in the same dark panel as the cheatsheet:
+    - Each row is a page title with its address below and, on the right, "tab" for an open tab or the time of the last visit ("12m", "14:05", "yesterday", "Mon", "3 Dec"). Typing fuzzy-filters on title and address; the address is searched without its query string and fragment, as long tracking parameters would match almost anything.
+    - The open tabs come first, under "Open tabs" while the search box is empty, and a page open in a tab isn't listed again from the history. Enter or a click on a tab switches to it in its window; on a history page it opens the page in Brave.
+    - The tabs are read with AppleScript on every opening (about 65 ms for 170 tabs), and only while Brave is running. The first time, macOS asks whether Hammerspoon may control Brave.
     - Brave locks its history (a SQLite file), so it's copied to `~/Library/Caches/org.hammerspoon.Hammerspoon/` and the copy read with `sqlite3` in the background, then deleted. The pages are kept between openings and read again only when the history has changed; the 10,000 most recent are loaded and the best 100 matches drawn.
     - It needs Full Disk Access for Hammerspoon (Setup, step 6).
 - **Search bookmarks** (Hyper+B) opens the surfraw bookmarks file `~/.config/surfraw/bookmarks` in the same panel:

@@ -142,3 +142,67 @@ describe("searchPanel payload options", function()
     assert.are.equal(2, #payload({ maxRows = 2 }, ""))
   end)
 end)
+
+describe("braveHistory.tabItems", function()
+  -- AppleScript's { window ids, titles, URLs, tab ids }, a list per window
+  local data = {
+    { "11", "22" },
+    { { "Front page", "" }, { "Docs  -\n  Example" } },
+    { { "https://www.example.org/", "https://example.org/blank?x=1" }, { "https://docs.example.org/a#b" } },
+    { { "101", "102" }, { "201" } },
+  }
+
+  it("lists every tab, the front window first", function()
+    local items = braveHistory.tabItems(data)
+    assert.are.equal(3, #items)
+    assert.are.same({
+      text = "Front page",
+      detail = "example.org",
+      combo = "tab",
+      group = "Open tabs",
+      url = "https://www.example.org/",
+      key = "example.org",
+      windowID = "11",
+      tabID = "101",
+      tab = true,
+    }, items[1])
+    assert.are.same({ "22", "201" }, { items[3].windowID, items[3].tabID })
+  end)
+
+  it("puts the title on one line, or shows the address without one", function()
+    local items = braveHistory.tabItems(data)
+    assert.are.equal("example.org/blank?x=1", items[2].text)
+    assert.are.equal("example.org/blank", items[2].key)
+    assert.are.equal("Docs - Example", items[3].text)
+  end)
+
+  it("copes with no windows or a failed read", function()
+    assert.are.same({}, braveHistory.tabItems({ {}, {}, {}, {} }))
+    assert.are.same({}, braveHistory.tabItems(nil))
+  end)
+end)
+
+describe("braveHistory.merge", function()
+  local function tab(url) return { url = url, tab = true, group = "Open tabs" } end
+  local function page(url) return { url = url } end
+
+  it("lists the tabs first and leaves out history pages open in a tab", function()
+    local merged = braveHistory.merge({ tab("https://a.example.org/") },
+      { page("https://b.example.org/"), page("https://a.example.org/") })
+    assert.are.same({ "https://a.example.org/", "https://b.example.org/" }, { merged[1].url, merged[2].url })
+    assert.are.equal(2, #merged)
+    assert.are.equal("History", merged[2].group)
+  end)
+
+  it("has no headings without open tabs", function()
+    local history = { page("https://b.example.org/") }
+    history[1].group = "History"   -- left from an opening with tabs
+    assert.is_nil(braveHistory.merge({}, history)[1].group)
+  end)
+
+  it("shows the tabs while the history is loading, and nothing to show as loading", function()
+    local tabs = { tab("https://a.example.org/") }
+    assert.are.equal(tabs, braveHistory.merge(tabs, nil))
+    assert.is_nil(braveHistory.merge({}, nil))
+  end)
+end)
