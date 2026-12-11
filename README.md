@@ -59,6 +59,7 @@ modules/
   appShortcuts.lua            Hyper+/ searchable menu shortcuts of the frontmost app
   braveHistory.lua            Hyper+H searchable Brave history
   bookmarks.lua               Hyper+B searchable surfraw bookmarks
+  notes.lua                   Hyper+S searchable Markdown notes
   searchPanel.lua             the dark searchable panel they all use
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
@@ -153,6 +154,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+O → 4 | Replica on/off |
 | Hyper+O → o | Open VPN Switch |
 | Hyper+P | Pomodoro timer: start, or pause/resume (Cherry) |
+| Hyper+S | Search notes |
 | Hyper+T | Taskwarrior popup: show or hide (n/b/h/s: next, burndown, history, summary; Esc or click closes) |
 | Hyper+T → b | Taskwarrior › Burndown |
 | Hyper+T → h | Taskwarrior › History |
@@ -249,6 +251,10 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
     - Each line is a name (spaces allowed), an address (`scheme://…`, `/…`, `~/…`, or a quoted path where `\ ` is a space) and tags (`#work oncall`: the words after the address, with their `#` dropped). A line starting with `#` is a heading, and with the search box empty the bookmarks are listed under their headings in file order.
     - Each row shows the name, the address below and the tags on the right; typing fuzzy-filters on all three. Enter or a click opens a web address in Brave and a file or folder with `open`.
     - The file is read on every opening, so edits show up straight away. Set `require("modules.bookmarks").path` in `init.lua` for another file.
+- **Search notes** (Hyper+S) lists the Markdown notes in `~/markdown` in the same panel:
+    - Each row is a note's file name without `.md`, with its folder below and the date it last changed on the right. Typing fuzzy-filters on name and folder; with the search box empty the notes are listed newest first, and the best 200 matches are drawn.
+    - Enter or a click opens the note in Marked (its `mk` tool); ⌘Enter or ⌘-click opens it in Neovim in a new WezTerm tab, started in the note's folder (a new WezTerm window if WezTerm isn't running).
+    - The folder is walked on every opening (about 0.1 s for 3,500 notes), so new notes show up straight away. Hidden folders, `graphify-out` and `node_modules` are skipped. Set `require("modules.notes").root` in `init.lua` for another folder, and `skipDirs` for other folders to skip.
 - **Decision tools** (`Spoons/DecisionTools.spoon`): PMI, Eisenhower matrix,
   paired comparison, decision matrix, Pareto, risk analysis, cost-benefit and
   history, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
@@ -324,7 +330,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/DWDWeather.spoon/forecast.lua`,
 `Spoons/DWDWeather.spoon/airquality.lua`,
 `modules/popupLayout.lua`,
-`modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`) and is tested
+`modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's

@@ -9,7 +9,8 @@
 --   local p = searchPanel.new({
 --     placeholder = "Search hotkeys",
 --     emptyText = "No matching hotkeys",
---     onRun = function(item) ... end,   -- the panel is already hidden
+--     onRun = function(item, mods) ... end,   -- the panel is already hidden;
+--                                              -- mods.cmd: ⌘ was held
 --   })
 --   p:show(items)       -- items: { {text = "...", combo = "⌘K", ...}, ... }
 --   p:show(nil)         -- open now showing "Loading…", then p:setItems(items)
@@ -84,7 +85,7 @@ local html = [==[
       const c = document.createElement('span'); c.className = 'combo'; c.textContent = it.combo;
       r.append(m, c);
       r.onmousemove = () => { if (sel !== i) { sel = i; draw(); } };
-      r.onclick = () => post({ type: 'run', id: it.id });
+      r.onclick = e => post({ type: 'run', id: it.id, cmd: e.metaKey });
       list.appendChild(r); rows.push(r);
     });
     // at the top, show the first section's heading too
@@ -99,7 +100,7 @@ local html = [==[
   q.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' || (e.ctrlKey && e.key === 'n')) { move(1); e.preventDefault(); }
     else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key === 'p')) { move(-1); e.preventDefault(); }
-    else if (e.key === 'Enter') { if (items[sel]) post({ type: 'run', id: items[sel].id }); e.preventDefault(); }
+    else if (e.key === 'Enter') { if (items[sel]) post({ type: 'run', id: items[sel].id, cmd: e.metaKey }); e.preventDefault(); }
     else if (e.key === 'Escape') { post({ type: 'close' }); e.preventDefault(); }
   });
   window.addEventListener('blur', () => post({ type: 'close' }));
@@ -179,7 +180,7 @@ function searchPanel:onMessage(msg)
   elseif body.type == "run" then
     local item = self.items and self.items[body.id]
     self:hide()
-    if item and self.onRun then self.onRun(item) end
+    if item and self.onRun then self.onRun(item, { cmd = body.cmd == true }) end
   elseif body.type == "close" then
     self:hide()
   end

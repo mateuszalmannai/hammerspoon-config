@@ -67,6 +67,10 @@ hotkeyCheatsheet.bindHotkey(hyper, "h", braveHistory.toggle, "Search Brave histo
 local bookmarks = require('modules.bookmarks')
 hotkeyCheatsheet.bindHotkey(hyper, "b", bookmarks.toggle, "Search bookmarks")
 
+-- The Markdown notes in ~/markdown: Enter opens Marked, ⌘Enter Neovim in WezTerm
+local notes = require('modules.notes')
+hotkeyCheatsheet.bindHotkey(hyper, "s", notes.toggle, "Search notes")
+
 -- AClock: big clock in the middle of the screen for a few seconds
 hs.loadSpoon("AClock")
 hotkeyCheatsheet.bindHotkey(hyper, "c", function()
