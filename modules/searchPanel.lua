@@ -16,6 +16,12 @@
 --
 -- Items may have a `group`: while the search box is empty, a heading is shown
 -- before each run of items with the same group (so pass them sorted by group).
+-- They may also have a `detail`, a dimmer second line under the text (a URL,
+-- say), which is searched too.
+--
+-- Options for long lists: `fields(item)` returns the strings to search
+-- (default: text, combo and detail), and `maxRows` caps the rows drawn, the
+-- best matches first (default: all).
 
 local fuzzy = require('modules.fuzzy')
 
@@ -39,7 +45,10 @@ local html = [==[
   #list::-webkit-scrollbar { display: none; }
   .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 7px; }
   .row.sel { background: rgba(10, 132, 255, 0.55); }
-  .desc { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .desc, .detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .detail { font-size: 12px; color: rgba(255, 255, 255, 0.45); }
+  .row.sel .detail { color: rgba(255, 255, 255, 0.75); }
   .combo { flex: none; font-size: 13px; padding: 2px 7px; border-radius: 5px;
     background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); }
   .empty { padding: 14px 10px; color: rgba(255, 255, 255, 0.4); }
@@ -67,8 +76,13 @@ local html = [==[
       }
       const r = document.createElement('div'); r.className = 'row' + (i === sel ? ' sel' : '');
       const d = document.createElement('span'); d.className = 'desc'; d.textContent = it.text;
+      const m = document.createElement('div'); m.className = 'main'; m.appendChild(d);
+      if (it.detail) {
+        const t = document.createElement('span'); t.className = 'detail'; t.textContent = it.detail;
+        m.appendChild(t);
+      }
       const c = document.createElement('span'); c.className = 'combo'; c.textContent = it.combo;
-      r.append(d, c);
+      r.append(m, c);
       r.onmousemove = () => { if (sel !== i) { sel = i; draw(); } };
       r.onclick = () => post({ type: 'run', id: it.id });
       list.appendChild(r); rows.push(r);
@@ -115,6 +129,15 @@ function searchPanel.new(opts)
     placeholder = opts.placeholder or "Search",
     emptyText = opts.emptyText or "No matches",
     onRun = opts.onRun,
+    fields = opts.fields or function(it)
+      -- skip missing ones: fuzzy.filter walks the list with ipairs
+      local out = {}
+      for _, f in ipairs({ "text", "combo", "detail" }) do
+        if it[f] then out[#out + 1] = it[f] end
+      end
+      return out
+    end,
+    maxRows = opts.maxRows,
     items = nil,        -- nil while loading
     query = "",
     ready = false,      -- page finished loading
@@ -130,12 +153,14 @@ function searchPanel:payload(placeholder)
   if self.items == nil then
     empty = "Loading…"
   else
-    local matches = fuzzy.filter(self.query, self.items, function(it) return { it.text, it.combo } end)
+    local matches = fuzzy.filter(self.query, self.items, self.fields)
     -- rows with a group are shown in sections until something is typed, then
     -- as one list ranked by how well they match
     local sections = not self.query:find("%S")
     for i, it in ipairs(matches) do
-      shown[i] = { text = it.text, combo = it.combo, id = it.id, group = sections and it.group or nil }
+      if self.maxRows and i > self.maxRows then break end
+      shown[i] = { text = it.text, combo = it.combo, detail = it.detail, id = it.id,
+        group = sections and it.group or nil }
     end
   end
   return { items = shown, empty = empty, placeholder = placeholder }

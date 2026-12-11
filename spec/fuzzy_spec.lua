@@ -99,3 +99,29 @@ describe("fuzzy.filter", function()
     assert.are.same({}, fuzzy.filter("qqq", entries, fields))
   end)
 end)
+
+describe("fuzzy.score on plain-ASCII text", function()
+  -- ASCII text takes a faster path; an "é" at the end (which an ASCII query
+  -- never matches) sends the same text down the general one, so both must agree
+  it("scores exactly like the general path", function()
+    local alphabet = "abcAB-/ .x"
+    local seed = 42
+    local function rand(n)
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed % n + 1
+    end
+    local function word(len)
+      local t = {}
+      for i = 1, len do
+        local k = rand(#alphabet)
+        t[i] = alphabet:sub(k, k)
+      end
+      return table.concat(t)
+    end
+    for _ = 1, 2000 do
+      local text, query = word(rand(24)), word(rand(4))
+      assert.are.equal(fuzzy.score(query, text .. "é"), fuzzy.score(query, text),
+        ("query %q, text %q"):format(query, text))
+    end
+  end)
+end)

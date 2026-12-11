@@ -59,6 +59,14 @@ hotkeyCheatsheet.bindHotkey(hyper, "/", appShortcuts.toggle, "Search menu shortc
 
 hotkeyCheatsheet.group("Tools")
 
+-- Brave's browsing history in the same searchable panel; Enter opens the page
+local braveHistory = require('modules.braveHistory')
+hotkeyCheatsheet.bindHotkey(hyper, "h", braveHistory.toggle, "Search Brave history")
+
+-- The surfraw bookmarks file (~/.config/surfraw/bookmarks) in the same panel
+local bookmarks = require('modules.bookmarks')
+hotkeyCheatsheet.bindHotkey(hyper, "b", bookmarks.toggle, "Search bookmarks")
+
 -- AClock: big clock in the middle of the screen for a few seconds
 hs.loadSpoon("AClock")
 hotkeyCheatsheet.bindHotkey(hyper, "c", function()

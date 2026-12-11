@@ -43,6 +43,52 @@ local function scoreFrom(q, list, lower, from)
   return score
 end
 
+-- Whether the (lowercase) query characters q all occur in order in lowered,
+-- using plain string.find: much cheaper than splitting the text into
+-- characters, so texts that can't match are dropped before scoring. Lowercasing
+-- the whole string and each character separately agree, as string.lower only
+-- changes ASCII bytes.
+local function occursInOrder(q, lowered)
+  local pos = 1
+  for i = 1, #q do
+    local s, e = lowered:find(q[i], pos, true)
+    if not s then return false end
+    pos = e + 1
+  end
+  return true
+end
+
+-- isWordStart for plain-ASCII text s, by byte position
+local function isWordStartASCII(s, i)
+  if i == 1 then return true end
+  local prev = s:sub(i - 1, i - 1)
+  if not prev:match("%w") then return true end
+  return prev:match("%l") ~= nil and s:sub(i, i):match("%u") ~= nil
+end
+
+-- fuzzy.score for plain-ASCII text: the same scoring, but on the string
+-- itself rather than tables of its characters, which is several times faster
+-- on long lists (e.g. thousands of history entries per keystroke).
+local function scoreASCII(q, text, lowered)
+  local best
+  local start = lowered:find(q[1], 1, true)
+  while start do
+    local score, prev, pos = 0, nil, start
+    for qi = 1, #q do
+      local p = lowered:find(q[qi], pos, true)
+      -- no match from here means none from any later start either
+      if not p then return best end
+      score = score + 1
+      if prev and p == prev + 1 then score = score + CONSECUTIVE_BONUS end
+      if isWordStartASCII(text, p) then score = score + WORD_START_BONUS end
+      prev, pos = p, p + 1
+    end
+    if not best or score > best then best = score end
+    start = lowered:find(q[1], start + 1, true)
+  end
+  return best
+end
+
 --- fuzzy.score(query, text) -> number or nil
 --- How well `query` matches `text` (higher is better), or nil if it doesn't.
 --- Case-insensitive; spaces in the query are ignored. An empty query matches
@@ -50,7 +96,11 @@ end
 function fuzzy.score(query, text)
   local q = select(2, chars((query or ""):gsub("%s+", "")))
   if #q == 0 then return 0 end
-  local list, lower = chars(text or "")
+  text = text or ""
+  local lowered = text:lower()
+  if not occursInOrder(q, lowered) then return nil end
+  if not text:find("[\128-\255]") then return scoreASCII(q, text, lowered) end
+  local list, lower = chars(text)
   -- try every place the first character occurs and keep the best
   local best
   for start = 1, #lower do

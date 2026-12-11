@@ -30,6 +30,7 @@ widgets.
    defaults -currentHost write -globalDomain NSStatusItemSelectionPadding -int 6
    ```
    To go back to the macOS default spacing, run the same commands with `delete` instead of `write` (and without `-int 6`).
+6. Optional, for the Brave history search (Hyper+H): grant Hammerspoon **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access) and restart it. macOS protects other apps' data, so Hammerspoon can't read Brave's history file without it. Bear in mind that this lets any Lua in `~/.hammerspoon` read everything on the Mac.
 
 On load you get a "Hammerspoon config loaded" alert and a sound.
 
@@ -56,7 +57,9 @@ init.lua                      entry point: loads modules and spoons
 modules/
   hotkeyCheatsheet.lua        ⌘⌥H searchable cheatsheet + bindHotkey/describe helpers
   appShortcuts.lua            Hyper+/ searchable menu shortcuts of the frontmost app
-  searchPanel.lua             the dark searchable panel both of them use
+  braveHistory.lua            Hyper+H searchable Brave history
+  bookmarks.lua               Hyper+B searchable surfraw bookmarks
+  searchPanel.lua             the dark searchable panel they all use
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
   popupLayout.lua             font fitting for the Remind and Taskwarrior popups
@@ -131,6 +134,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 
 | Hotkey | Action |
 |---|---|
+| Hyper+B | Search bookmarks |
 | Hyper+C | Show big clock (AClock) |
 | Hyper+D | Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes) |
 | Hyper+G | HSearch (d/n/s/t + Tab: dates, notes, thesaurus, Brave tabs) |
@@ -138,6 +142,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+G → n | HSearch › Notes |
 | Hyper+G → s | HSearch › Thesaurus |
 | Hyper+G → t | HSearch › Brave tabs |
+| Hyper+H | Search Brave history |
 | Hyper+K | Countdowns: add, edit or remove one (topic and date) |
 | Hyper+M | Toggle mounted volumes on desktop |
 | Hyper+N | Quick note to inbx.md (Uncategorised): Enter saves, Esc cancels |
@@ -236,6 +241,14 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
   - Enter adds `- <timestamp> text` to the Uncategorised section of `~/markdown/running_notes/inbx.md`; set `file` and `section` in `init.lua`.
   - Clicking away keeps the text for next time.
 - **Pomodoro timer** (Cherry) is shown in the menu bar while running.
+- **Search Brave history** (Hyper+H) opens Brave's browsing history in the same dark panel as the cheatsheet:
+    - Each row is a page title with its address below and the time of the last visit on the right ("12m", "14:05", "yesterday", "Mon", "3 Dec"). Typing fuzzy-filters on title and address; the address is searched without its query string and fragment, as long tracking parameters would match almost anything. Enter or a click opens the page in Brave.
+    - Brave locks its history (a SQLite file), so it's copied to `~/Library/Caches/org.hammerspoon.Hammerspoon/` and the copy read with `sqlite3` in the background, then deleted. The pages are kept between openings and read again only when the history has changed; the 10,000 most recent are loaded and the best 100 matches drawn.
+    - It needs Full Disk Access for Hammerspoon (Setup, step 6).
+- **Search bookmarks** (Hyper+B) opens the surfraw bookmarks file `~/.config/surfraw/bookmarks` in the same panel:
+    - Each line is a name (spaces allowed), an address (`scheme://…`, `/…`, `~/…`, or a quoted path where `\ ` is a space) and tags (`#work oncall`: the words after the address, with their `#` dropped). A line starting with `#` is a heading, and with the search box empty the bookmarks are listed under their headings in file order.
+    - Each row shows the name, the address below and the tags on the right; typing fuzzy-filters on all three. Enter or a click opens a web address in Brave and a file or folder with `open`.
+    - The file is read on every opening, so edits show up straight away. Set `require("modules.bookmarks").path` in `init.lua` for another file.
 - **Decision tools** (`Spoons/DecisionTools.spoon`): PMI, Eisenhower matrix,
   paired comparison, decision matrix, Pareto, risk analysis, cost-benefit and
   history, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
@@ -311,7 +324,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/DWDWeather.spoon/forecast.lua`,
 `Spoons/DWDWeather.spoon/airquality.lua`,
 `modules/popupLayout.lua`,
-`modules/fuzzy.lua`) and is tested
+`modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's
