@@ -62,6 +62,7 @@ modules/
   notes.lua                   Hyper+S searchable Markdown notes
   clipboardHistory.lua        Hyper+⇧V searchable clipboard history
   sshHosts.lua                Hyper+⇧S searchable SSH hosts
+  mapsLookup.lua              Hyper+A an address on Google Maps in Brave
   wezterm.lua                 runs a command in a new WezTerm tab (notes, SSH hosts)
   searchPanel.lua             the dark searchable panel they all use
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
@@ -138,6 +139,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 
 | Hotkey | Action |
 |---|---|
+| Hyper+A | Show an address on Google Maps in Brave |
 | Hyper+B | Search bookmarks |
 | Hyper+C | Show big clock (AClock) |
 | Hyper+D | Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes) |
@@ -268,6 +270,9 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 - **Search SSH hosts** (Hyper+⇧S) lists the hosts in `~/.ssh/config` in the same panel:
     - Each row is a host's name, with `user@hostname:port` below and the number of its `LocalForward` tunnels on the right. Typing fuzzy-filters on name and address; Enter or a click runs `ssh <name>` in a new WezTerm tab (a new WezTerm window if WezTerm isn't running). It runs through your login shell (`zsh -lic`), so a key agent set up in your shell startup (`SSH_AUTH_SOCK` in `.zshrc`, say) is used as in any other tab.
     - The config is read on every opening, following its `Include` lines (relative to `~/.ssh`, with `~` and `*`). Patterns with `*`, `?` or `!` aren't listed, a `Host` line with several names gives a row for each, and only the settings in a host's own block are shown, not those from `Host *` or `Match` blocks.
+- **Show an address on Google Maps** (Hyper+A) asks for an address in the dark prompt and opens the Google Maps search for it in a new Brave tab:
+    - The box starts with the text selected in the frontmost app or, if the app has no selection (or doesn't expose it), the clipboard, all selected so typing replaces it. An address over several lines, as copied from an email, is joined into one with commas; text longer than 200 characters isn't used.
+    - Enter opens `https://www.google.com/maps/search/?api=1&query=<address>` in Brave; Esc or clicking elsewhere cancels.
 - **Decision tools** (`Spoons/DecisionTools.spoon`): PMI, Eisenhower matrix,
   paired comparison, decision matrix, Pareto, risk analysis, cost-benefit and
   history, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
@@ -344,7 +349,8 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/DWDWeather.spoon/airquality.lua`,
 `modules/popupLayout.lua`,
 `modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`,
-`modules/clipboardHistory.lua`, `modules/sshHosts.lua`, `modules/wezterm.lua`) and is tested
+`modules/clipboardHistory.lua`, `modules/sshHosts.lua`, `modules/wezterm.lua`,
+`modules/mapsLookup.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's

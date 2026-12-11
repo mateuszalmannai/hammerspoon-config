@@ -76,6 +76,11 @@ hotkeyCheatsheet.bindHotkey(hyper, "s", notes.toggle, "Search notes")
 local sshHosts = require('modules.sshHosts')
 hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "s", sshHosts.toggle, "Search SSH hosts")
 
+-- An address (the selected text or the clipboard to start with) on Google
+-- Maps in a new Brave tab
+local mapsLookup = require('modules.mapsLookup')
+hotkeyCheatsheet.bindHotkey(hyper, "a", mapsLookup.toggle, "Show an address on Google Maps in Brave")
+
 -- Text copied since Hammerspoon started (in memory only, never what password
 -- managers mark as concealed); Enter puts an entry back on the clipboard
 local clipboardHistory = require('modules.clipboardHistory')
