@@ -60,6 +60,7 @@ modules/
   braveHistory.lua            Hyper+H searchable Brave history
   bookmarks.lua               Hyper+B searchable surfraw bookmarks
   notes.lua                   Hyper+S searchable Markdown notes
+  clipboardHistory.lua        Hyper+⇧V searchable clipboard history
   searchPanel.lua             the dark searchable panel they all use
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
@@ -175,6 +176,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+V | Type clipboard contents: circumvent pasteblockers |
 | ⌘⌥D | Copy date to clipboard |
 | ⌘⌥T | Copy unix epoch hex value to clipboard |
+| Hyper+⇧V | Search clipboard history |
 
 ### System
 
@@ -255,6 +257,9 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
     - Each row is a note's file name without `.md`, with its folder below and the date it last changed on the right. Typing fuzzy-filters on name and folder; with the search box empty the notes are listed newest first, and the best 200 matches are drawn.
     - Enter or a click opens the note in Marked (its `mk` tool); ⌘Enter or ⌘-click opens it in Neovim in a new WezTerm tab, started in the note's folder (a new WezTerm window if WezTerm isn't running).
     - The folder is walked on every opening (about 0.1 s for 3,500 notes), so new notes show up straight away. Hidden folders, `graphify-out` and `node_modules` are skipped. Set `require("modules.notes").root` in `init.lua` for another folder, and `skipDirs` for other folders to skip.
+- **Search clipboard history** (Hyper+⇧V) lists the text copied since Hammerspoon started, newest first, in the same panel:
+    - Each row is the copied text on one line, with its number of lines and characters below when it has more than one line, and when it was copied on the right. Typing fuzzy-filters on the text; Enter or a click puts the entry back on the clipboard, ready for ⌘V. Copying something again moves it to the top.
+    - The history is kept in memory only, so it starts empty after every reload, and holds text only (up to 200 entries of up to 1 MB each). Nothing that password managers and similar apps mark as concealed or transient (the [nspasteboard.org](http://nspasteboard.org) types) is recorded.
 - **Decision tools** (`Spoons/DecisionTools.spoon`): PMI, Eisenhower matrix,
   paired comparison, decision matrix, Pareto, risk analysis, cost-benefit and
   history, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
@@ -330,7 +335,8 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/DWDWeather.spoon/forecast.lua`,
 `Spoons/DWDWeather.spoon/airquality.lua`,
 `modules/popupLayout.lua`,
-`modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`) and is tested
+`modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`,
+`modules/clipboardHistory.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's

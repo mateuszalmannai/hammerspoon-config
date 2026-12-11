@@ -71,6 +71,14 @@ hotkeyCheatsheet.bindHotkey(hyper, "b", bookmarks.toggle, "Search bookmarks")
 local notes = require('modules.notes')
 hotkeyCheatsheet.bindHotkey(hyper, "s", notes.toggle, "Search notes")
 
+-- Text copied since Hammerspoon started (in memory only, never what password
+-- managers mark as concealed); Enter puts an entry back on the clipboard
+local clipboardHistory = require('modules.clipboardHistory')
+clipboardHistory.start()
+hotkeyCheatsheet.group("Clipboard")
+hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "v", clipboardHistory.toggle, "Search clipboard history")
+hotkeyCheatsheet.group("Tools")
+
 -- AClock: big clock in the middle of the screen for a few seconds
 hs.loadSpoon("AClock")
 hotkeyCheatsheet.bindHotkey(hyper, "c", function()
