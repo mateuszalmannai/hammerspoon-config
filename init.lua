@@ -201,6 +201,22 @@ end
 hs.loadSpoon("TimebutlerStatus")
 spoon.TimebutlerStatus:start()
 
+-- DWDWeather: the weather from the Deutscher Wetterdienst on the desktop, at
+-- the top in a second column right of the left one (placed in
+-- layoutDesktopWidgets; the top right is where notifications appear): now, today, the next 12 hours, the
+-- next days and active DWD warnings. Click reads it again and shows the
+-- warnings in full. The place (a DWD station ID or a town name) is personal,
+-- so it lives in the git-ignored local/weather.lua (format:
+-- local/weather.example.lua); without it the widget isn't loaded.
+local weatherSettings = hs.configdir .. "/local/weather.lua"
+if hs.fs.attributes(weatherSettings) then
+  hs.loadSpoon("DWDWeather")
+  for k, v in pairs(dofile(weatherSettings)) do spoon.DWDWeather[k] = v end
+  spoon.DWDWeather:start()
+else
+  print("DWDWeather: no " .. weatherSettings .. ", widget not shown")
+end
+
 -- TaskwarriorViews: taskwarrior reports for the active context in a popup
 hs.loadSpoon("TaskwarriorViews")
 hotkeyCheatsheet.bindHotkey(hyper, "t", function()
@@ -297,11 +313,31 @@ local function layoutDesktopWidgets()
     end
   end
   if spoon.VPNStatus then spoon.VPNStatus.onLayout = belowTasks end
+
+  -- the weather at the top of a second column, right of the widest widget in
+  -- the top stack. Any change in that stack ends in redrawing Timebutler, the
+  -- last one, so that's when it moves along.
+  local function placeWeather()
+    local weather = spoon.DWDWeather
+    if not weather then return end
+    local right = left
+    for _, w in ipairs({ mv, spoon.TaskwarriorSummary, spoon.VPNStatus or false, spoon.TimebutlerStatus }) do
+      if w and w.canvas and w.canvas:isShowing() then
+        local fr = w.canvas:frame()
+        right = math.max(right, fr.x + fr.w)
+      end
+    end
+    local point = { x = right + margin, y = f.y + margin }
+    local old = weather._topLeft
+    if not old or old.x ~= point.x or old.y ~= point.y then weather:setTopLeft(point) end
+  end
+  spoon.TimebutlerStatus.onLayout = placeWeather
   if mv.canvas and mv.canvas:isShowing() then
     mv:show()
   else
     mv.onLayout({ y = f.y, h = 0 })
   end
+  placeWeather()
 
   -- bottom stack, growing upwards: TimeFlow (year) at the bottom, the month
   -- strip above it, the agenda above that and CircleClock on top, moving up

@@ -275,9 +275,16 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
     - the vacation days used this year (approved and pending) out of the year's total, with the percentage and a bar in the same style.
 
   It reads the clock every 2 minutes and the balance every hour, both again after wake. Clicking it starts, pauses or resumes the clock, whichever fits its state; Leader menu → t has the other actions. `util` reads its API token through `secret` in `~/.local/bin`, so the spoon passes its own PATH (`spoon.TimebutlerStatus.path`).
+- **DWDWeather**: the weather from the Deutscher Wetterdienst at the top of the desktop, in a second column right of the top-left widgets (it moves along when they get wider; the top right is left free for notifications), read from the DWD app API ([dwd.api.bund.dev](https://dwd.api.bund.dev/)), which needs no key:
+    - the station name, the weather now (DWD's condition icon as an emoji, temperature and condition) and today's min/max and rain;
+    - the next 12 hours as a temperature line over blue rain bars, labelled every 3 hours;
+    - the next 4 days with condition, min/max and rain;
+    - active DWD warnings for the station in DWD's level colours (yellow, orange, red, violet) with when they apply; the section is left out when there are none.
+
+  The place is personal, so it lives in `local/weather.lua`, which is git-ignored: copy `local/weather.example.lua` to start one. Without it the widget isn't loaded. Its `location` is a DWD station ID (e.g. `10865`) or a town name, which is looked up in DWD's MOSMIX station catalogue (case and umlauts don't matter; with several matches it takes the first and lists the others in the console). The catalogue is cached in `~/Library/Caches/org.hammerspoon.Hammerspoon/` for 30 days. It reads the forecast every 15 minutes and after wake; clicking it reads it again and shows the active warnings in full.
 - **Countdown**: countdowns to dates you pick, in the style of TimeFlow, stacked upwards from the bottom-right corner of the desktop. Each shows its topic and date, the years, months and days left (zero units left out), and hours, minutes, seconds and the total number of days below; updated every second. A date can be one-off (DD.MM.YYYY) or every year (DD.MM., e.g. 24.12. for Christmas, which moves on to next year once the day is over). On the day it says "Today!", and a one-off date that has passed says how many days ago. Hyper+K opens a list, in the style of the hotkey cheatsheet, to add one (asks for the topic, then the date, in the same style), edit one (the same two steps, filled in with its current topic and date) or remove one. They're personal, so they're saved in `local/countdowns.json`, which is git-ignored; add `"startDate": "YYYY-MM-DD"` to an entry there to get a TimeFlow-style bar showing how much of the way since then is done.
 - **Desktop widgets**: CircleClock, TimeFlow, HCalendar and BingDaily (daily
-  Bing wallpaper). All desktop widgets sit in one column on the left edge: MountedVolumes, TaskwarriorSummary, VPNStatus and TimebutlerStatus at the top; CircleClock, RemindAgenda, HCalendar (month) and TimeFlow (year) at the bottom. The exception is Countdown, whose widgets stack up from the bottom-right corner.
+  Bing wallpaper). All desktop widgets sit in one column on the left edge: MountedVolumes, TaskwarriorSummary, VPNStatus and TimebutlerStatus at the top; CircleClock, RemindAgenda, HCalendar (month) and TimeFlow (year) at the bottom. The exceptions are DWDWeather, at the top in a second column next to them, and Countdown, whose widgets stack up from the bottom-right corner.
 - **FadeLogo**: the Hammerspoon logo fades in on load.
 
 ## Spoons
@@ -300,6 +307,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/VPNStatus.spoon/status.lua`,
 `Spoons/TaskwarriorSummary.spoon/summary.lua`,
 `Spoons/TimebutlerStatus.spoon/status.lua`,
+`Spoons/DWDWeather.spoon/forecast.lua`,
 `modules/popupLayout.lua`,
 `modules/fuzzy.lua`) and is tested
 with
