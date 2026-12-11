@@ -261,3 +261,118 @@ describe("forecast.strip", function()
     assert.are.same({}, s.points)
   end)
 end)
+
+-- ---------------------------------------------------------------- air quality
+
+local airquality = dofile("Spoons/DWDWeather.spoon/airquality.lua")
+
+describe("airquality.fillNulls", function()
+  it("turns nulls in arrays into empty strings, also several in a row", function()
+    assert.are.equal('["a","",""," ",1]', airquality.fillNulls('["a",null,null," ",1]'))
+    assert.are.equal('["",""]', airquality.fillNulls('[null, null]'):gsub(" ", ""))
+  end)
+
+  it("leaves object values and strings alone", function()
+    assert.are.equal('{"x":null,"y":"null"}', airquality.fillNulls('{"x":null,"y":"null"}'))
+  end)
+end)
+
+-- rows as /stations/json has them, after fillNulls
+local function stationRow(id, code, name, city, lon, lat, setting, type_, activeTo)
+  return { id, code, name, city, "", "1984-11-01", activeTo or "", lon, lat, "3", "1", "1",
+           "BY", "Bayern", setting, "", type_, "Street", "", "80000" }
+end
+local stationsJson = { data = {
+  ["1"] = stationRow("1", "DEBY039", "München/Johanneskirchen", "München", "11.6476", "48.1731", "suburban area", "background"),
+  ["2"] = stationRow("2", "DEBY115", "München/Landshuter Allee", "München", "11.5365", "48.1497", "urban area", "traffic"),
+  ["3"] = stationRow("3", "DEBY089", "München/Lothstraße", "München", "11.5546", "48.1546", "urban area", "background"),
+  ["4"] = stationRow("4", "DEBY999", "Closed", "München", "11.5500", "48.1500", "urban area", "background", "2020-01-01"),
+  ["5"] = stationRow("5", "DEBY072", "Forest", "Ebersberg", "11.5400", "48.1400", "rural regional", "background"),
+} }
+
+describe("airquality.parseStations", function()
+  it("reads code, name, position and kind, sorted by code", function()
+    local st = airquality.parseStations(stationsJson)
+    assert.are.equal(5, #st)
+    assert.are.equal("DEBY039", st[1].code)
+    assert.are.equal(48.1731, st[1].lat)
+    assert.are.equal("background", st[1].type)
+    assert.is_true(st[1].active)
+    assert.is_false(airquality.findStation(st, "DEBY999").active)
+  end)
+
+  it("copes with a broken answer", function()
+    assert.are.same({}, airquality.parseStations(nil))
+    assert.are.same({}, airquality.parseStations({ data = "x" }))
+  end)
+end)
+
+describe("airquality.findStation", function()
+  local st = airquality.parseStations(stationsJson)
+  it("finds a station by code, any case, or by ID", function()
+    assert.are.equal("DEBY089", airquality.findStation(st, "deby089").code)
+    assert.are.equal("DEBY115", airquality.findStation(st, "2").code)
+    assert.is_nil(airquality.findStation(st, "DEHE001"))
+  end)
+end)
+
+describe("airquality.nearest", function()
+  local st = airquality.parseStations(stationsJson)
+  it("prefers active urban and suburban background stations", function()
+    -- right next to the closed station, the traffic one and the rural one
+    local s, d = airquality.nearest(st, 48.15, 11.54)
+    assert.are.equal("DEBY089", s.code)
+    assert.is_true(d > 0.5 and d < 2)
+  end)
+
+  it("falls back to any active station", function()
+    local only = { airquality.findStation(st, "DEBY115"), airquality.findStation(st, "DEBY999") }
+    assert.are.equal("DEBY115", airquality.nearest(only, 48.15, 11.54).code)
+    assert.is_nil(airquality.nearest({}, 48.15, 11.54))
+  end)
+end)
+
+describe("airquality.latest and readings", function()
+  local json = { data = { ["121"] = {
+    ["2026-12-11 08:00:00"] = { "2026-12-11 09:00:00", 1, 0, { 5, 30, 1, "1.5" } },
+    ["2026-12-11 09:00:00"] = { "2026-12-11 10:00:00", 2, 1,
+      { 9, 4, 0, "0.8" }, { 1, 5, 0, "0.556" }, { 3, 26, 1, "1.021" }, { 5, 38, 2, "2.241" } },
+  } } }
+
+  it("takes the last hour, with its end time and index", function()
+    local l = airquality.latest(json)
+    assert.are.equal(os.time({ year = 2026, month = 12, day = 11, hour = 10, min = 0, sec = 0 }), l.time)
+    assert.are.equal(2, l.index)
+    assert.is_true(l.incomplete)
+    assert.are.same({ value = 38, index = 2 }, l.values[5])
+  end)
+
+  it("lists the pollutants in display order", function()
+    local labels = {}
+    for _, r in ipairs(airquality.readings(airquality.latest(json))) do
+      labels[#labels + 1] = r.label .. "=" .. r.value .. "/" .. r.index
+    end
+    assert.are.equal("PM2.5=4/0 PM10=5/0 NO2=38/2 O3=26/1", table.concat(labels, " "))
+  end)
+
+  it("is nil without data, and drops an index outside 0-4", function()
+    assert.is_nil(airquality.latest({ data = {} }))
+    assert.is_nil(airquality.latest(nil))
+    local l = airquality.latest({ data = { ["1"] = { ["2026-12-11 09:00:00"] = { "2026-12-11 10:00:00", 5, 1 } } } })
+    assert.is_nil(l.index)
+    assert.are.same({}, airquality.readings(l))
+  end)
+end)
+
+describe("airquality.queryParams and shortName", function()
+  it("asks for yesterday and today", function()
+    local now = os.time({ year = 2026, month = 1, day = 1, hour = 0, min = 30 })
+    assert.are.equal("date_from=2025-12-31&time_from=1&date_to=2026-01-01&time_to=24", airquality.queryParams(now))
+  end)
+
+  it("drops the city from the station name", function()
+    assert.are.equal("Lothstraße", airquality.shortName({ name = "München Lothstraße", city = "München" }))
+    assert.are.equal("München/Lothstraße", airquality.shortName({ name = "München/Lothstraße", city = "München" }))
+    assert.are.equal("DEBY1", airquality.shortName({ code = "DEBY1" }))
+  end)
+end)

@@ -3,13 +3,15 @@
 --- Desktop widget with the weather from the Deutscher Wetterdienst (DWD), read
 --- from the DWD app API (https://dwd.api.bund.dev/): the weather now, today's
 --- min/max and rain, the next hours as a temperature line over rain bars, the
---- next days, and any active DWD warnings for the station.
+--- next days, and any active DWD warnings for the station. Also the air
+--- quality measured at an Umweltbundesamt (UBA) station nearby.
 ---
 --- The place is `DWDWeather.location`: a DWD station ID ("10865") or a town
 --- name ("Leipzig"), looked up in DWD's MOSMIX station catalogue.
 
 local canvas = require("hs.canvas")
 local forecast = dofile(hs.spoons.resourcePath("forecast.lua"))
+local airquality = dofile(hs.spoons.resourcePath("airquality.lua"))
 
 local obj = {
     name    = "DWDWeather",
@@ -25,6 +27,20 @@ obj.__index = obj
 --- don't matter; with several matches the first is used and the others are
 --- printed to the console, so you can pick one by ID).
 obj.location = nil
+
+--- DWDWeather.airStation
+--- Variable
+--- The UBA station for the air quality, by code (e.g. "DEBY039") or ID; nil
+--- for the urban or suburban background station nearest to the weather
+--- station; false for no air quality.
+obj.airStation = nil
+
+--- DWDWeather.airURL / airStaleAfter
+--- Variable
+--- Base URL of the UBA air data API (v4), and after how many seconds without
+--- a newer measurement the time of the last one is shown in red.
+obj.airURL = "https://luftdaten.umweltbundesamt.de/api/air-data/v4/"
+obj.airStaleAfter = 3 * 3600
 
 --- DWDWeather.refreshInterval
 --- Variable
@@ -123,6 +139,9 @@ function obj:_blocks()
         head = head .. styled("\nloading…", self.dimColor)
     end
     blocks[#blocks + 1] = { text = head }
+
+    local air = self:_airText(now)
+    if air then blocks[#blocks + 1] = { text = air } end
 
     if data then
         local hours = forecast.hours(data, now, self.hourCount)
@@ -291,7 +310,7 @@ function obj:_resolve(callback)
             local id = loc:match("%w+"):upper()
             self._stationId = id
             for _, st in ipairs(stations) do
-                if st.id == id then self._stationName = st.name; break end
+                if st.id == id then self._station, self._stationName = st, st.name; break end
             end
             return callback(true)
         end
@@ -300,7 +319,7 @@ function obj:_resolve(callback)
             self._error = #stations == 0 and "station list unavailable" or ("no DWD station named " .. tostring(loc))
             return callback(false)
         end
-        self._stationId, self._stationName = matches[1].id, matches[1].name
+        self._station, self._stationId, self._stationName = matches[1], matches[1].id, matches[1].name
         if #matches > 1 then
             local list = {}
             for i = 1, math.min(#matches, 15) do list[i] = matches[i].id .. " " .. matches[i].name end
@@ -308,6 +327,95 @@ function obj:_resolve(callback)
                 .. "set location to an ID to pick another): " .. table.concat(list, ", "))
         end
         callback(true)
+    end)
+end
+
+-- ---------------------------------------------------------------- air quality
+
+-- "38", "0.3"
+local function airValue(v)
+    if v == math.floor(v) then return string.format("%d", v) end
+    return string.format("%.1f", v)
+end
+
+-- The air quality section's text, or nil when it's switched off
+function obj:_airText(now)
+    if self.airStation == false then return nil end
+    local name = self._airStationInfo and airquality.shortName(self._airStationInfo) or self._airCode
+    local latest = self._airLatest
+    if not latest then
+        if self._airError then return styled("air: " .. self._airError, self.dimColor) end
+        return nil
+    end
+    local level = latest.index and airquality.levels[latest.index]
+    local t = styled("● ", level and { hex = level.color, alpha = 0.95 } or self.dimColor)
+        .. styled("air " .. (level and level.text or "no index"), self.textColor)
+    local stale = latest.time and now - latest.time > self.airStaleAfter
+    t = t .. styled(" · " .. (name or "?") .. " ", self.dimColor)
+        .. styled(latest.time and os.date("%H:%M", latest.time) or "", stale and self.errorColor or self.dimColor)
+
+    local readings = airquality.readings(latest)
+    for i, r in ipairs(readings) do
+        local lv = r.index and airquality.levels[r.index]
+        t = t .. styled((i == 1 and "\n" or "  ") .. r.label .. " ", self.dimColor)
+            .. styled(airValue(r.value), lv and { hex = lv.color, alpha = 0.95 } or self.textColor)
+        if r.unit then t = t .. styled(" " .. r.unit, self.dimColor) end
+    end
+    if #readings > 0 then t = t .. styled(" µg/m³", self.dimColor) end
+    return t
+end
+
+-- Fetches the UBA station list once (for names and the nearest station)
+function obj:_airStations(callback)
+    if self._airStationList then return callback(self._airStationList) end
+    hs.http.asyncGet(self.airURL .. "stations/json?use=airquality&lang=en", nil, function(code, body)
+        local list = code == 200 and airquality.parseStations(hs.json.decode(airquality.fillNulls(body))) or {}
+        if #list > 0 then
+            self._airStationList = list
+        else
+            print("DWDWeather: UBA station list failed (HTTP " .. tostring(code) .. ")")
+        end
+        callback(list)
+    end)
+end
+
+-- Reads the latest air quality measurement and redraws the widget
+function obj:_refreshAir()
+    if self.airStation == false or self._airBusy then return end
+    self._airBusy = true
+    local function fail(message)
+        self._airBusy = false
+        self._airError = message
+        redraw(self)
+    end
+    self:_airStations(function(stations)
+        local st
+        if self.airStation then
+            st = airquality.findStation(stations, self.airStation)
+            if not st and #stations > 0 then return fail("no UBA station " .. tostring(self.airStation)) end
+            -- without the station list, ask by code anyway
+            self._airCode = st and st.code or tostring(self.airStation)
+        else
+            local pos = self._station
+            if not (pos and pos.lat) then return fail("no position for the nearest station") end
+            st = airquality.nearest(stations, pos.lat, pos.lon)
+            if not st then return fail("station list unavailable") end
+            self._airCode = st.code
+        end
+        self._airStationInfo = st
+        local url = self.airURL .. "airquality/json?" .. airquality.queryParams(os.time())
+            .. "&station=" .. hs.http.encodeForQuery(self._airCode)
+        hs.http.asyncGet(url, nil, function(code, body)
+            self._airBusy = false
+            local latest = code == 200 and airquality.latest(hs.json.decode(airquality.fillNulls(body))) or nil
+            if latest then
+                self._airLatest, self._airError = latest, nil
+            else
+                print("DWDWeather: UBA air quality for " .. self._airCode .. " failed (HTTP " .. tostring(code) .. ")")
+                self._airError = code == 200 and "no data" or "UBA not reachable"
+            end
+            redraw(self)
+        end)
     end)
 end
 
@@ -324,6 +432,7 @@ function obj:refresh()
             self._busy = false
             return redraw(self)
         end
+        self:_refreshAir()
         local id = self._stationId
         hs.http.asyncGet(self.apiURL .. id, { Accept = "application/json" }, function(code, body)
             self._busy = false

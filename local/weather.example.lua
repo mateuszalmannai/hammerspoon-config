@@ -5,6 +5,10 @@
 --             looked up in DWD's MOSMIX station catalogue; with several
 --             matches the first is used and the others are listed in the
 --             Hammerspoon console, so you can pick one by ID
+--   airStation  the Umweltbundesamt station for the air quality, by code
+--             (e.g. "DESN059"; codes are on the UBA's air data map); leave it
+--             out for the urban or suburban background station nearest to
+--             the weather station, or set it to false for no air quality
 return {
   location = "Leipzig",
 }
