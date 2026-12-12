@@ -41,25 +41,27 @@ local function data_diff()
     local out_seq = hs.execute(obj.outstr)
     local in_diff = in_seq - obj.inseq
     local out_diff = out_seq - obj.outseq
+    -- Fixed-width output (%7.2f, monospaced font): a title whose width keeps
+    -- changing makes macOS 27's MenuBarAgent leak animation state (29 GB
+    -- after two days of uptime)
     if in_diff/1024 > 1024 then
-        obj.kbin = string.format("%6.2f", in_diff/1024/1024) .. ' mb/s'
+        obj.kbin = string.format("%7.2f", in_diff/1024/1024) .. ' mb/s'
     else
-        obj.kbin = string.format("%6.2f", in_diff/1024) .. ' kb/s'
+        obj.kbin = string.format("%7.2f", in_diff/1024) .. ' kb/s'
     end
     if out_diff/1024 > 1024 then
-        obj.kbout = string.format("%6.2f", out_diff/1024/1024) .. ' mb/s'
+        obj.kbout = string.format("%7.2f", out_diff/1024/1024) .. ' mb/s'
     else
-        obj.kbout = string.format("%6.2f", out_diff/1024) .. ' kb/s'
+        obj.kbout = string.format("%7.2f", out_diff/1024) .. ' kb/s'
     end
     local disp_str = '⥄ ' .. obj.kbout .. '\n⥂ ' .. obj.kbin
-    if obj.darkmode then
-        obj.disp_str = hs.styledtext.new(disp_str, {font={size=9.0, color={hex="#FFFFFF"}}})
-    else
-        obj.disp_str = hs.styledtext.new(disp_str, {font={size=9.0, color={hex="#000000"}}})
-    end
-    obj.menubar:setTitle(obj.disp_str)
     obj.inseq = in_seq
     obj.outseq = out_seq
+    -- Skip the redraw when nothing changed (idle network)
+    if disp_str == obj.last_str then return end
+    obj.last_str = disp_str
+    obj.disp_str = hs.styledtext.new(disp_str, {font={name="Menlo", size=9.0}})
+    obj.menubar:setTitle(obj.disp_str)
 end
 
 --- SpeedMenu:rescan()
