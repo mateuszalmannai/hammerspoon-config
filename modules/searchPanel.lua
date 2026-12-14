@@ -23,6 +23,11 @@
 -- Options for long lists: `fields(item)` returns the strings to search
 -- (default: text, combo and detail), and `maxRows` caps the rows drawn, the
 -- best matches first (default: all).
+--
+-- For results found elsewhere (a file search, say): `onQuery(query)` is called
+-- on each change to the search box; returning true takes that query over, so
+-- the panel shows "Searching…" until p:setResults(list) shows list as it is,
+-- unfiltered (p:setResults(list, emptyText) for a message when it's empty).
 
 local fuzzy = require('modules.fuzzy')
 
@@ -139,6 +144,10 @@ function searchPanel.new(opts)
       return out
     end,
     maxRows = opts.maxRows,
+    onQuery = opts.onQuery,
+    external = false,   -- the query was taken over by onQuery
+    results = nil,      -- its results; nil while searching
+    resultsEmpty = nil,
     items = nil,        -- nil while loading
     query = "",
     ready = false,      -- page finished loading
@@ -151,7 +160,13 @@ end
 -- What the page gets for the current items and query
 function searchPanel:payload(placeholder)
   local shown, empty = {}, self.emptyText
-  if self.items == nil then
+  if self.external then
+    empty = self.results and (self.resultsEmpty or self.emptyText) or "Searching…"
+    for i, it in ipairs(self.results or {}) do
+      if self.maxRows and i > self.maxRows then break end
+      shown[i] = { text = it.text, combo = it.combo, detail = it.detail, id = i }
+    end
+  elseif self.items == nil then
     empty = "Loading…"
   else
     local matches = fuzzy.filter(self.query, self.items, self.fields)
@@ -176,9 +191,13 @@ function searchPanel:onMessage(msg)
   local body = msg.body or {}
   if body.type == "query" then
     self.query = body.query or ""
+    -- onQuery may call setResults straight away
+    self.results, self.resultsEmpty = nil, nil
+    self.external = self.onQuery ~= nil and self.onQuery(self.query) == true
     self:runJS("render", self:payload())
   elseif body.type == "run" then
-    local item = self.items and self.items[body.id]
+    local list = self.external and self.results or self.items
+    local item = list and list[body.id]
     self:hide()
     if item and self.onRun then self.onRun(item, { cmd = body.cmd == true }) end
   elseif body.type == "close" then
@@ -217,6 +236,7 @@ end
 function searchPanel:show(items, opts)
   self:setItemsQuietly(items)
   self.query = ""
+  self.external, self.results = false, nil
   local view = self:getView()
   local screen = hs.screen.mainScreen():frame()
   view:topLeft({ x = screen.x + (screen.w - self.width) / 2, y = screen.y + screen.h * 0.18 })
@@ -235,6 +255,13 @@ end
 function searchPanel:setItems(items)
   self:setItemsQuietly(items)
   if self:isVisible() then self:runJS("render", self:payload()) end
+end
+
+-- Show the results of a query taken over by onQuery (see the top)
+-- (ignored by the panel unless the current query was taken over)
+function searchPanel:setResults(results, emptyText)
+  self.results, self.resultsEmpty = results or {}, emptyText
+  if self.external and self:isVisible() then self:runJS("render", self:payload()) end
 end
 
 function searchPanel:isVisible()
