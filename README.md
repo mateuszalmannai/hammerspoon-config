@@ -105,6 +105,7 @@ mindmap
       B Brave
       I IntelliJ
       W WezTerm
+      R Rex
       C Fantastical
     Secrets
       S Strongbox
@@ -270,6 +271,7 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 | Hyper+⇧I | Launch or focus IntelliJ IDEA |
 | Hyper+⇧M | Launch or focus MailMate |
 | Hyper+⇧O | Launch or focus Microsoft Outlook |
+| Hyper+⇧R | Launch or focus Rex |
 | Hyper+⇧S | Launch or focus Strongbox |
 | Hyper+⇧T | Launch or focus Microsoft Teams |
 | Hyper+⇧W | Launch or focus WezTerm |

@@ -15,6 +15,7 @@ M.apps = {
   i = 'IntelliJ IDEA',
   m = 'MailMate',
   o = 'Microsoft Outlook',
+  r = 'Rex',
   s = 'Strongbox',
   t = 'Microsoft Teams',
   w = 'WezTerm',
@@ -22,10 +23,14 @@ M.apps = {
 }
 
 function M.bindAppHotkeys()
+  -- load hs.application now: loading it in the first key press prints a
+  -- "Loading extension" line, which fails the press if a killed `hs` command
+  -- line session is still registered
+  local application = hs.application
   hotkeyCheatsheet.group("Apps")
   for key, app in pairs(M.apps) do
     hotkeyCheatsheet.bindHotkey(hyperShift, key, function()
-      hs.application.launchOrFocus(app)
+      application.launchOrFocus(app)
     end, "Launch or focus " .. app)
   end
 end
