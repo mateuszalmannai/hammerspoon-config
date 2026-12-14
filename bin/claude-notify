@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Claude Code hook: hands the hook's JSON to Hammerspoon (modules/claudeNotify.lua)
+# as a hammerspoon://claude?… URL, together with the pane the session runs in,
+# so a click on the notification can jump back to it.
+#
+#   claude-notify           run as the Stop and Notification hook (reads the hook JSON on stdin)
+#   claude-notify install   register both hooks in ~/.claude/settings.json (idempotent)
+#
+# It never fails the hook: without jq or Hammerspoon it just does nothing.
+set -uo pipefail
+
+if [[ "${1:-}" == "install" ]]; then
+  set -e
+  settings="$HOME/.claude/settings.json"
+  self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+  cmd="\"\$HOME${self#"$HOME"}\""
+  [[ -f "$settings" ]] || echo '{}' > "$settings"
+  for event in Stop Notification; do
+    if jq -e --arg e "$event" --arg c "$cmd" '[.hooks[$e][]?.hooks[]?.command] | index($c)' "$settings" >/dev/null; then
+      echo "ok       $event hook in $settings"
+    else
+      tmp="$(mktemp)"
+      jq --arg e "$event" --arg c "$cmd" \
+        '.hooks[$e] = ((.hooks[$e] // []) + [{hooks: [{type: "command", command: $c, timeout: 5}]}])' \
+        "$settings" > "$tmp" && mv "$tmp" "$settings"
+      echo "added    $event hook to $settings"
+    fi
+  done
+  exit 0
+fi
+
+query="$(jq -r \
+  --arg wp "${WEZTERM_PANE:-}" --arg tp "${TMUX_PANE:-}" --arg ts "${TMUX:-}" '
+  {
+    event: (.hook_event_name // ""),
+    kind: (.notification_type // ""),
+    message: ((.message // .last_assistant_message // "") | .[0:500]),
+    cwd: (.cwd // ""),
+    session: (.session_id // ""),
+    weztermPane: $wp,
+    tmuxPane: $tp,
+    tmuxSocket: ($ts | split(",")[0])
+  }
+  | to_entries | map("\(.key)=\(.value | tostring | @uri)") | join("&")' 2>/dev/null)" || exit 0
+
+[[ -n "$query" ]] && open -g "hammerspoon://claude?$query" 2>/dev/null
+exit 0

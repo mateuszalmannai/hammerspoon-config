@@ -241,6 +241,7 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 | Hyper+G → s | HSearch › Thesaurus |
 | Hyper+G → t | HSearch › Brave tabs |
 | Hyper+H | Search Brave tabs and history |
+| Hyper+J | Jump to the Claude Code session that last notified (its tmux and WezTerm pane) |
 | Hyper+K | Countdowns: add, edit or remove one (topic and date) |
 | Hyper+L | Lock screen |
 | Hyper+M | Search menu shortcuts of frontmost app |
@@ -417,6 +418,10 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 - **Countdown**: countdowns to dates you pick, in the style of TimeFlow, stacked upwards from the bottom-right corner of the desktop. Each shows its topic and date, the years, months and days left (zero units left out), and hours, minutes, seconds and the total number of days below; updated every second. A date can be one-off (DD.MM.YYYY) or every year (DD.MM., e.g. 24.12. for Christmas, which moves on to next year once the day is over). On the day it says "Today!", and a one-off date that has passed says how many days ago. Hyper+K opens a list, in the style of the hotkey cheatsheet, to add one (asks for the topic, then the date, in the same style), edit one (the same two steps, filled in with its current topic and date) or remove one. They're personal, so they're saved in `local/countdowns.json`, which is git-ignored; add `"startDate": "YYYY-MM-DD"` to an entry there to get a TimeFlow-style bar showing how much of the way since then is done.
 - **Desktop widgets**: CircleClock, TimeFlow, HCalendar and BingDaily (daily
   Bing wallpaper). All desktop widgets sit in one column on the left edge: MountedVolumes, TaskwarriorSummary, VPNStatus and TimebutlerStatus at the top; CircleClock, RemindAgenda, HCalendar (month) and TimeFlow (year) at the bottom. The exceptions are DWDWeather, at the top in a second column next to them, and Countdown, whose widgets stack up from the bottom-right corner.
+- **Claude Code notifications** (`modules/claudeNotify.lua`): a notification when a Claude Code session finishes or waits for you, and a click on it (or Hyper+J later) jumps back to that session's tmux and WezTerm pane.
+    - `bin/claude-notify` is the Stop and Notification hook: it passes the hook's JSON and the pane it runs in (`WEZTERM_PANE`, `TMUX_PANE`, `TMUX`) to Hammerspoon as a `hammerspoon://claude?…` URL. `bin/claude-notify install` registers it in `~/.claude/settings.json`; it needs `jq`.
+    - Stop says "Claude finished" with the start of the last message; permission prompts and questions say so with a sound. The idle reminder Claude sends a minute after it stops is skipped.
+    - Nothing is shown while you're looking at the session: WezTerm in front with its pane focused and, in tmux, its pane active. A new notification from a session replaces the old one.
 - **FadeLogo**: the Hammerspoon logo fades in on load.
 
 ## Spoons
@@ -444,7 +449,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `modules/popupLayout.lua`,
 `modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`,
 `modules/clipboardHistory.lua`, `modules/sshHosts.lua`, `modules/wezterm.lua`,
-`modules/mapsLookup.lua`) and is tested
+`modules/mapsLookup.lua`, `modules/claudeNotify.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's

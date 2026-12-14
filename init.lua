@@ -268,6 +268,15 @@ hotkeyCheatsheet.bindHotkey(hyper, "d", function()
   spoon.DecisionTools:toggle()
 end, "Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes)")
 
+-- Claude Code notifications: bin/claude-notify (the Stop and Notification
+-- hook) sends hammerspoon://claude URLs; a click on the notification or
+-- Hyper+J jumps to the session's tmux and WezTerm pane
+local claudeNotify = require('modules.claudeNotify')
+claudeNotify.start()
+hotkeyCheatsheet.bindHotkey(hyper, "j", function()
+  claudeNotify.focus()
+end, "Jump to the Claude Code session that last notified (its tmux and WezTerm pane)")
+
 -- Bring the console to the current desktop when opened (e.g. for Cherry stats),
 -- rather than switching to whichever desktop it was last on
 hs.console.behaviorAsLabels({ "fullScreenPrimary", "moveToActiveSpace" })
