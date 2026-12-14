@@ -33,9 +33,9 @@ M.actions = {
 
 function M.bindMiscHotkeys()
   hotkeyCheatsheet.group("Hammerspoon")
-  -- Hyper+/ is help: this cheatsheet. Reload, console and the other system
+  -- Hyper+/ is help: the panel listing every hotkey. Reload, console and the other system
   -- and clipboard actions are in the leader menu (modules/leader.lua).
-  hotkeyCheatsheet.bindToggle(hyper, "/", "Toggle Hammerspoon cheatsheet")
+  hotkeyCheatsheet.bindToggle(hyper, "/", "Show or hide the searchable list of every hotkey (cheatsheet)")
   hotkeyCheatsheet.group("Tools")
   hotkeyCheatsheet.bindHotkey(hyper, "l", M.actions.lockScreen, "Lock screen")
 end

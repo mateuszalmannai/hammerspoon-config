@@ -48,7 +48,7 @@ flowchart LR
   H -->|"+ letter"| T["<b>Tools</b><br>the letter names the tool"]
   H -->|"+ ⇧ + letter"| A["<b>Apps</b><br>the letter is the app's initial"]
   H -->|"+ ← → ↑ ↓ · Return · 1 2 3"| W["<b>Windows</b><br>snap · full screen · send to display"]
-  H -->|"+ /"| Q["<b>Help</b><br>this cheatsheet"]
+  H -->|"+ /"| Q["<b>Help</b><br>a panel listing every hotkey,<br>type to search, Enter runs one"]
   H -->|"+ Space"| L["<b>Leader menu</b><br>group key, then action key<br>for what's rarely used"]
 ```
 
@@ -292,7 +292,9 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 
 | Hotkey | Action |
 |---|---|
-| Hyper+/ | Toggle Hammerspoon cheatsheet |
+| Hyper+/ | Show or hide the searchable list of every hotkey (cheatsheet) |
+| Hyper+Space → h → c | Hammerspoon › Console |
+| Hyper+Space → h → r | Hammerspoon › Reload |
 
 ### Leader menu
 
@@ -302,8 +304,6 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 | Hyper+Space → c → d | Clipboard › Copy date |
 | Hyper+Space → c → e | Clipboard › Copy epoch hex |
 | Hyper+Space → c → v | Clipboard › Type clipboard |
-| Hyper+Space → h → c | Hammerspoon › Console |
-| Hyper+Space → h → r | Hammerspoon › Reload |
 | Hyper+Space → n → o | Notes › Open inbox in Marked |
 | Hyper+Space → p → s | Pomodoro › Stats |
 | Hyper+Space → s → c | System › Big clock |

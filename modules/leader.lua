@@ -60,8 +60,16 @@ function M.bindLeader()
   hotkeyCheatsheet.group("Leader menu")
   hotkeyCheatsheet.bindHotkey(hyper, "space", rb.recursiveBind(keymap),
     "Leader menu (clipboard, system, timebutler, hammerspoon, notes, pomodoro)")
-  -- each leader action also gets its own row in the cheatsheet
-  hotkeyCheatsheet.describeKeymap(hyper, "space", keymap)
+  -- each leader action also gets its own row in the cheatsheet; the
+  -- Hammerspoon ones (reload, console) go in its Hammerspoon section, next to
+  -- Hyper+/, and the rest under Leader menu
+  local own, rest = {}, {}
+  for k, v in pairs(keymap) do
+    if k[2] == "h" then own[k] = v else rest[k] = v end
+  end
+  hotkeyCheatsheet.describeKeymap(hyper, "space", rest)
+  hotkeyCheatsheet.group("Hammerspoon")
+  hotkeyCheatsheet.describeKeymap(hyper, "space", own)
 end
 
 return M
