@@ -20,7 +20,7 @@ widgets.
    (System Settings → Privacy & Security → Accessibility). Hotkeys and window
    management do not work without it.
 4. Optional: install the `hs` command-line tool by running this once in the
-   Hammerspoon console (Hyper+Y):
+   Hammerspoon console (Hyper+Space → h → c):
    ```lua
    hs.ipc.cliInstall("/opt/homebrew")
    ```
@@ -38,40 +38,155 @@ The app hotkeys assume Brave, Microsoft Teams, WhatsApp, Fantastical, WezTerm, S
 Yubico Authenticator are installed. Edit `modules/app_launcher.lua` and
 `modules/leader.lua` to change them.
 
+## Key system
+
+Every hotkey starts with Hyper (⌘⌃⌥), and what you press with it says what kind of thing happens. No app uses ⌘⌃⌥ for its own shortcuts, so none of these hide an app's shortcut; the only key outside the system is ⌃/ for mic mute, which needs to be easy to hold for push-to-talk.
+
+```mermaid
+flowchart LR
+  H(("Hyper<br>⌘⌃⌥"))
+  H -->|"+ letter"| T["<b>Tools</b><br>the letter names the tool"]
+  H -->|"+ ⇧ + letter"| A["<b>Apps</b><br>the letter is the app's initial"]
+  H -->|"+ ← → ↑ ↓ · Return · 1 2 3"| W["<b>Windows</b><br>snap · full screen · send to display"]
+  H -->|"+ /"| Q["<b>Help</b><br>this cheatsheet"]
+  H -->|"+ Space"| L["<b>Leader menu</b><br>group key, then action key<br>for what's rarely used"]
+```
+
+The rules:
+
+- **Hyper + letter opens a tool**, and the letter names it: S **s**earch notes, T **t**asks, C **c**alendar, N **n**ote, X e**x**ternal hosts (SSH).
+- **Hyper + ⇧ + letter switches to an app**, by its initial: ⇧B Brave, ⇧I IntelliJ. WezTerm has W, so WhatsApp is ⇧A.
+- **Hyper + a key that isn't a letter moves the focused window**: arrows snap it to a side (press again for 1/2, 1/3, 2/3), Return makes it full screen (again for 3/4, 1/2), 1 2 3 send it to that display.
+- **Hyper + / is help**: the searchable list of every hotkey (see [Finding your hotkeys](#finding-your-hotkeys)).
+- **Hyper + Space is the leader menu** for what's used too rarely to deserve a key: a group key, then an action key, with a bar at the bottom of the screen showing what comes next.
+
+Some letters are on both layers, and then the two belong together where they can: C is the calendar popup and ⇧C Fantastical, B bookmarks and ⇧B Brave.
+
+### Tools by kind
+
+The tools fall into four kinds. The popups take keys of their own once open, shown after the dot.
+
+```mermaid
+mindmap
+  root((Hyper + letter))
+    Search a list
+      S notes, /text inside them
+      B bookmarks
+      H Brave tabs and history
+      V clipboard history
+      X SSH hosts
+      M menu shortcuts of the app
+      G HSearch
+    Popup with its own keys
+      T tasks · n b h s
+      C calendar · d 1 2 m
+      O VPN · 1 2 3 4 o
+      D decision tools · ⌘1–⌘8
+    Capture and time
+      N quick note
+      P pomodoro
+      K countdowns
+    One shot
+      A address on Maps
+      L lock screen
+```
+
+### Apps by kind
+
+```mermaid
+mindmap
+  root((Hyper + ⇧ + letter))
+    Talk
+      A WhatsApp
+      T Teams
+      M MailMate
+      O Outlook
+    Work
+      B Brave
+      I IntelliJ
+      W WezTerm
+      C Fantastical
+    Secrets
+      S Strongbox
+      Y Yubico
+```
+
+### Leader menu groups
+
+```mermaid
+mindmap
+  root((Hyper + Space))
+    c clipboard
+      d copy date
+      e copy epoch hex
+      v type the clipboard
+    s system
+      z sleep
+      k kill Dock
+      t show time
+      c big clock
+      p network check
+      m mounted volumes
+    t Timebutler
+      o overview
+      s start · p pause · r resume
+      x stop, asks first
+      b vacation balance
+      e recent entries
+      w toggle widget
+    h Hammerspoon
+      r reload
+      c console
+    n notes
+      o open inbox in Marked
+    p pomodoro
+      s stats
+```
+
+### Learning them
+
+- Start with Hyper+/ whenever you're unsure: type a word and Enter runs the hotkey, and the row shows its keys to remember for next time.
+- Learn a layer at a time, most used first:
+    - the apps you switch to all day (Hyper+⇧B, ⇧W, ⇧I);
+    - the search panels (Hyper+S, H, V, B);
+    - window snapping (Hyper+arrows, Return);
+    - the popups (Hyper+T, C, O).
+- Leave the leader menu unlearnt: its bar shows the keys, so reading it is fine.
+
 ## Finding your hotkeys
 
-- **⌘⌥H**: searchable list of every active Hammerspoon hotkey with a
+- **Hyper+/**: searchable list of every active Hammerspoon hotkey with a
   description. Type to fuzzy-search descriptions and shortcuts (e.g. `rcal`
   finds "Remind calendar", `⌘⌃⌥` lists the Hyper bindings). Enter runs the
   selected hotkey; Esc closes. It's built from the live hotkey list, so it's
   always current.
-- The ⌘⌥H list also has a row for every leader-menu action, e.g. "System › Lock screen" with `⌘⌃⌥SPACE S L`, so searching "lock" finds it even if you've forgotten the key sequence. Enter runs the action directly. The rows are built from the leader's own keymap in `modules/leader.lua`, so they stay in sync.
+- The Hyper+/ list also has a row for every leader-menu action, e.g. "System › Lock screen" with `⌘⌃⌥SPACE S L`, so searching "lock" finds it even if you've forgotten the key sequence. Enter runs the action directly. The rows are built from the leader's own keymap in `modules/leader.lua`, so they stay in sync.
 - It also has a row for each key inside the Remind, Taskwarrior and HSearch popups, e.g. "Remind calendar › Two weeks" with `⌘⌃⌥W 2` (open the popup, then press 2). Enter opens the popup straight on that view or source. The Remind and Taskwarrior rows come from each spoon's `views` list, so they stay in sync; the HSearch sources are listed in `init.lua`.
-- With the search box empty, the list is split into sections (Windows, Apps, Tools, Clipboard, System, Hammerspoon, Leader menu) for browsing; typing switches to one list ranked by match. A hotkey's section is set by calling `hotkeyCheatsheet.group("Name")` before binding it, and the section order is `hotkeyCheatsheet.groupOrder` in `modules/hotkeyCheatsheet.lua`.
-- **Hyper+/**: the same kind of searchable list, for the menu shortcuts of the frontmost app. Each row shows the menu path (e.g. "Edit › Find › Find Next") and its shortcut, so you can search by either; Enter picks that menu item.
+- With the search box empty, the list is split into sections (Tools, Apps, Windows, Leader menu, Other), one per layer of the [key system](#key-system) for browsing; typing switches to one list ranked by match. A hotkey's section is set by calling `hotkeyCheatsheet.group("Name")` before binding it, and the section order is `hotkeyCheatsheet.groupOrder` in `modules/hotkeyCheatsheet.lua`.
+- **Hyper+M**: the same kind of searchable list, for the menu shortcuts of the frontmost app. Each row shows the menu path (e.g. "Edit › Find › Find Next") and its shortcut, so you can search by either; Enter picks that menu item.
 
 ## Layout
 
 ```
 init.lua                      entry point: loads modules and spoons
 modules/
-  hotkeyCheatsheet.lua        ⌘⌥H searchable cheatsheet + bindHotkey/describe helpers
-  appShortcuts.lua            Hyper+/ searchable menu shortcuts of the frontmost app
+  hotkeyCheatsheet.lua        Hyper+/ searchable cheatsheet + bindHotkey/describe helpers
+  appShortcuts.lua            Hyper+M searchable menu shortcuts of the frontmost app
   braveHistory.lua            Hyper+H searchable Brave tabs and history
   bookmarks.lua               Hyper+B searchable surfraw bookmarks
   notes.lua                   Hyper+S searchable Markdown notes
-  clipboardHistory.lua        Hyper+⇧V searchable clipboard history
-  sshHosts.lua                Hyper+⇧S searchable SSH hosts
+  clipboardHistory.lua        Hyper+V searchable clipboard history
+  sshHosts.lua                Hyper+X searchable SSH hosts
   mapsLookup.lua              Hyper+A an address on Google Maps in Brave
   wezterm.lua                 runs a command in a new WezTerm tab (notes, SSH hosts)
   searchPanel.lua             the dark searchable panel they all use
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
   popupLayout.lua             font fitting for the Remind and Taskwarrior popups
-  app_launcher.lua            launch-or-focus app hotkeys
-  window_management.lua       move window to display N
-  network.lua                 ping check
-  misc_hotkeys.lua            clipboard, lock/sleep, console, reload, etc.
+  app_launcher.lua            Hyper+⇧ launch-or-focus app hotkeys
+  window_management.lua       Hyper+1/2/3 move window to display N
+  network.lua                 ping check (leader s p)
+  misc_hotkeys.lua            Hyper+/ and Hyper+L, and the actions the leader menu shares
   leader.lua                  Hyper+Space leader menu (RecursiveBinder)
 Spoons/                       vendored spoons (see below)
 spec/                         busted unit tests (see Tests)
@@ -80,17 +195,17 @@ Makefile                      `make test`, `make readme`
 
 ### Adding a hotkey
 
-Bind through the cheatsheet helper so the hotkey shows up in ⌘⌥H:
+Pick the layer by the [key system](#key-system) (a tool on Hyper+letter, an app on Hyper+⇧, a rare action in the leader menu), then bind through the cheatsheet helper so the hotkey shows up in Hyper+/:
 
 ```lua
-hotkeyCheatsheet.group("Tools")  -- the ⌘⌥H section for the hotkeys bound after this
-hotkeyCheatsheet.bindHotkey(hyper, "x", function() ... end, "What it does")
+hotkeyCheatsheet.group("Tools")  -- the Hyper+/ section for the hotkeys bound after this
+hotkeyCheatsheet.bindHotkey(hyper, "e", function() ... end, "What it does")
 ```
 
 For hotkeys a spoon binds itself, add a description afterwards:
 
 ```lua
-hotkeyCheatsheet.describe(hyper, "m", "Toggle mounted volumes on desktop")
+hotkeyCheatsheet.describe(hyper, "p", "Pomodoro timer: start, or pause/resume (Cherry)")
 ```
 
 To add a leader-menu entry, add it to the `keymap` table in `modules/leader.lua`.
@@ -103,37 +218,9 @@ and its leader entry call the same function.
 
 Hyper is ⌘⌃⌥. An arrow means "then": Hyper+Space → s → l is Hyper+Space, then `s`, then `l`. For the leader menu (Hyper+Space), a helper bar at the bottom of the screen shows the next keys; Escape cancels.
 
-The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, so don't edit them by hand: change the description in the code and rerun it.
+The tables below are generated from the Hyper+/ cheatsheet with `make readme`, so don't edit them by hand: change the description in the code and rerun it.
 
 <!-- hotkeys:start -->
-
-### Windows
-
-| Hotkey | Action |
-|---|---|
-| Hyper+↓ | Snap window to bottom (repeat: 1/2, 1/3, 2/3) |
-| Hyper+F | Full screen (repeat: full, 3/4, 1/2) |
-| Hyper+← | Snap window to left (repeat: 1/2, 1/3, 2/3) |
-| Hyper+→ | Snap window to right (repeat: 1/2, 1/3, 2/3) |
-| Hyper+↑ | Snap window to top (repeat: 1/2, 1/3, 2/3) |
-| ⌘⌥1 | Move window to display 1 |
-| ⌘⌥2 | Move window to display 2 |
-| ⌘⌥3 | Move window to display 3 |
-
-### Apps
-
-| Hotkey | Action |
-|---|---|
-| ⌘⇧B | Launch or focus Brave Browser |
-| ⌘⇧I | Launch or focus IntelliJ IDEA |
-| ⌘⇧T | Launch or focus Microsoft Teams |
-| ⌘⇧W | Launch or focus WhatsApp |
-| ⌘⌥C | Launch or focus Fantastical |
-| ⌘⌥M | Launch or focus MailMate |
-| ⌘⌥O | Launch or focus Microsoft Outlook |
-| ⌘⌥S | Launch or focus Strongbox |
-| ⌘⌥W | Launch or focus WezTerm |
-| ⌘⌥Y | Launch or focus Yubico Authenticator |
 
 ### Tools
 
@@ -141,7 +228,11 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 |---|---|
 | Hyper+A | Show an address on Google Maps in Brave |
 | Hyper+B | Search bookmarks |
-| Hyper+C | Show big clock (AClock) |
+| Hyper+C | Remind calendar popup: show or hide (d/1/2/m: day, week, two weeks, month; Esc or click closes) |
+| Hyper+C → 1 | Remind calendar › Week |
+| Hyper+C → 2 | Remind calendar › Two weeks |
+| Hyper+C → d | Remind calendar › Day |
+| Hyper+C → m | Remind calendar › Month |
 | Hyper+D | Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes) |
 | Hyper+G | HSearch (d/n/s/t + Tab: dates, notes, thesaurus, Brave tabs) |
 | Hyper+G → d | HSearch › Dates |
@@ -150,7 +241,8 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+G → t | HSearch › Brave tabs |
 | Hyper+H | Search Brave tabs and history |
 | Hyper+K | Countdowns: add, edit or remove one (topic and date) |
-| Hyper+M | Toggle mounted volumes on desktop |
+| Hyper+L | Lock screen |
+| Hyper+M | Search menu shortcuts of frontmost app |
 | Hyper+N | Quick note to inbx.md (Uncategorised): Enter saves, Esc cancels |
 | Hyper+O | VPN menu with tunnel overview: connect or disconnect a vpn-switch tunnel (Esc closes the menu and the overview) |
 | Hyper+O → 1 | Dev on/off |
@@ -165,63 +257,59 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+T → h | Taskwarrior › History |
 | Hyper+T → n | Taskwarrior › Next |
 | Hyper+T → s | Taskwarrior › Summary |
-| Hyper+W | Remind calendar popup: show or hide (d/1/2/m: day, week, two weeks, month; Esc or click closes) |
-| Hyper+W → 1 | Remind calendar › Week |
-| Hyper+W → 2 | Remind calendar › Two weeks |
-| Hyper+W → d | Remind calendar › Day |
-| Hyper+W → m | Remind calendar › Month |
-| Hyper+⇧N | Open inbx.md in Marked (mk) |
-| Hyper+⇧P | Pomodoro stats overlay: show or hide (Esc or click also closes it) (Cherry) |
-| Hyper+⇧S | Search SSH hosts |
+| Hyper+V | Search clipboard history |
+| Hyper+X | Search SSH hosts |
 
-### Clipboard
+### Apps
 
 | Hotkey | Action |
 |---|---|
-| Hyper+V | Type clipboard contents: circumvent pasteblockers |
-| ⌘⌥D | Copy date to clipboard |
-| ⌘⌥T | Copy unix epoch hex value to clipboard |
-| Hyper+⇧V | Search clipboard history |
+| Hyper+⇧A | Launch or focus WhatsApp |
+| Hyper+⇧B | Launch or focus Brave Browser |
+| Hyper+⇧C | Launch or focus Fantastical |
+| Hyper+⇧I | Launch or focus IntelliJ IDEA |
+| Hyper+⇧M | Launch or focus MailMate |
+| Hyper+⇧O | Launch or focus Microsoft Outlook |
+| Hyper+⇧S | Launch or focus Strongbox |
+| Hyper+⇧T | Launch or focus Microsoft Teams |
+| Hyper+⇧W | Launch or focus WezTerm |
+| Hyper+⇧Y | Launch or focus Yubico Authenticator |
 
-### System
+### Windows
 
 | Hotkey | Action |
 |---|---|
-| ⌃/ | Toggle mic mute (hold for push-to-talk) |
-| Hyper+L | Lock screen |
-| Hyper+Z | Put system to sleep |
-| ⌘⌥K | Kill Dock |
-| ⌘⌥P | Check network speed |
-| ⌥⇧T | Show current time |
+| Hyper+1 | Move window to display 1 |
+| Hyper+2 | Move window to display 2 |
+| Hyper+3 | Move window to display 3 |
+| Hyper+↓ | Snap window to bottom (repeat: 1/2, 1/3, 2/3) |
+| Hyper+← | Snap window to left (repeat: 1/2, 1/3, 2/3) |
+| Hyper+RETURN | Full screen (repeat: full, 3/4, 1/2) |
+| Hyper+→ | Snap window to right (repeat: 1/2, 1/3, 2/3) |
+| Hyper+↑ | Snap window to top (repeat: 1/2, 1/3, 2/3) |
 
 ### Hammerspoon
 
 | Hotkey | Action |
 |---|---|
-| Hyper+/ | Search menu shortcuts of frontmost app |
-| Hyper+R | Reload Hammerspoon Config |
-| Hyper+Y | Toggle Hammerspoon Console |
-| ⌘⌥H | Toggle Hammerspoon cheatsheet |
+| Hyper+/ | Toggle Hammerspoon cheatsheet |
 
 ### Leader menu
 
 | Hotkey | Action |
 |---|---|
-| Hyper+Space | Leader menu (apps, window, clipboard, system, timebutler, hammerspoon) |
-| Hyper+Space → a → b | Apps › Brave |
-| Hyper+Space → a → f | Apps › Fantastical |
-| Hyper+Space → a → s | Apps › Strongbox |
-| Hyper+Space → a → t | Apps › WezTerm |
-| Hyper+Space → a → w | Apps › WhatsApp |
-| Hyper+Space → a → y | Apps › Yubico |
+| Hyper+Space | Leader menu (clipboard, system, timebutler, hammerspoon, notes, pomodoro) |
 | Hyper+Space → c → d | Clipboard › Copy date |
 | Hyper+Space → c → e | Clipboard › Copy epoch hex |
 | Hyper+Space → c → v | Clipboard › Type clipboard |
 | Hyper+Space → h → c | Hammerspoon › Console |
-| Hyper+Space → h → h | Hammerspoon › Cheatsheet |
 | Hyper+Space → h → r | Hammerspoon › Reload |
+| Hyper+Space → n → o | Notes › Open inbox in Marked |
+| Hyper+Space → p → s | Pomodoro › Stats |
+| Hyper+Space → s → c | System › Big clock |
 | Hyper+Space → s → k | System › Kill Dock |
-| Hyper+Space → s → l | System › Lock screen |
+| Hyper+Space → s → m | System › Mounted volumes |
+| Hyper+Space → s → p | System › Network check |
 | Hyper+Space → s → t | System › Show time |
 | Hyper+Space → s → z | System › Sleep |
 | Hyper+Space → t → b | Timebutler › Vacation balance |
@@ -232,9 +320,12 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 | Hyper+Space → t → s | Timebutler › Start clock |
 | Hyper+Space → t → w | Timebutler › Toggle widget |
 | Hyper+Space → t → x | Timebutler › Stop clock (asks) |
-| Hyper+Space → w → 1 | Window › To display 1 |
-| Hyper+Space → w → 2 | Window › To display 2 |
-| Hyper+Space → w → 3 | Window › To display 3 |
+
+### Other
+
+| Hotkey | Action |
+|---|---|
+| ⌃/ | Toggle mic mute (hold for push-to-talk) |
 
 <!-- hotkeys:end -->
 
@@ -265,10 +356,10 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
     - Starting the query with `/` searches inside the notes with ripgrep (`rg`): `/some phrase` lists the notes containing that exact text, newest first, each with its first matching line after the folder. It's case-insensitive unless the text has a capital letter, needs at least 2 characters, and runs once typing pauses (a search over 3,500 notes takes about 0.5 s). Like the name search it skips hidden folders and `skipDirs`, and ignores `.gitignore`. ⌘Enter opens Neovim at the matching line.
     - Enter or a click opens the note in Marked (its `mk` tool); ⌘Enter or ⌘-click opens it in Neovim in a new WezTerm tab, started in the note's folder (a new WezTerm window if WezTerm isn't running).
     - The folder is walked on every opening (about 0.1 s for 3,500 notes), so new notes show up straight away. Hidden folders, `graphify-out` and `node_modules` are skipped. Set `require("modules.notes").root` in `init.lua` for another folder, and `skipDirs` for other folders to skip.
-- **Search clipboard history** (Hyper+⇧V) lists the text copied since Hammerspoon started, newest first, in the same panel:
+- **Search clipboard history** (Hyper+V) lists the text copied since Hammerspoon started, newest first, in the same panel:
     - Each row is the copied text on one line, with its number of lines and characters below when it has more than one line, and when it was copied on the right. Typing fuzzy-filters on the text; Enter or a click puts the entry back on the clipboard, ready for ⌘V. Copying something again moves it to the top.
     - The history is kept in memory only, so it starts empty after every reload, and holds text only (up to 200 entries of up to 1 MB each). Nothing that password managers and similar apps mark as concealed or transient (the [nspasteboard.org](http://nspasteboard.org) types) is recorded.
-- **Search SSH hosts** (Hyper+⇧S) lists the hosts in `~/.ssh/config` in the same panel:
+- **Search SSH hosts** (Hyper+X) lists the hosts in `~/.ssh/config` in the same panel:
     - Each row is a host's name, with `user@hostname:port` below and the number of its `LocalForward` tunnels on the right. Typing fuzzy-filters on name and address; Enter or a click runs `ssh <name>` in a new WezTerm tab (a new WezTerm window if WezTerm isn't running). It runs through your login shell (`zsh -lic`), so a key agent set up in your shell startup (`SSH_AUTH_SOCK` in `.zshrc`, say) is used as in any other tab.
     - The config is read on every opening, following its `Include` lines (relative to `~/.ssh`, with `~` and `*`). Patterns with `*`, `?` or `!` aren't listed, a `Host` line with several names gives a row for each, and only the settings in a host's own block are shown, not those from `Host *` or `Match` blocks.
 - **Show an address on Google Maps** (Hyper+A) asks for an address in the dark prompt and opens the Google Maps search for it in a new Brave tab:
@@ -287,7 +378,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
 ## Automatic behaviour
 
 - **Auto-reload**: saving any `.lua` file in `~/.hammerspoon` reloads the
-  config, so Hyper+R is rarely needed. Other changes (e.g. Cherry writing
+  config, so the leader menu's reload (h r) is rarely needed. Other changes (e.g. Cherry writing
   `cherry.db`) don't trigger a reload.
 - **Cherry**: finished and abandoned pomodoros are logged to `cherry.db`
   (SQLite, git-ignored) for the stats overlay.
@@ -296,7 +387,7 @@ The tables below are generated from the ⌘⌥H cheatsheet with `make readme`, s
   dark mode.
 - **MicMute**: microphone status in the menu bar.
 - **MountedVolumes**: disks with free-space pie charts in the top-left corner of the desktop.
-- **RemindAgenda**: today's and tomorrow's reminders from remind at the bottom left of the desktop, just above the HCalendar strip; it grows upwards as the number of events changes, and CircleClock above it moves up with it. Past events are dimmed, the current one is marked "(now)" and the next one shows a countdown. It re-runs remind every 10 minutes, when a file in `~/markdown/synched_reminders` changes and after wake; clicking it opens the Hyper+W calendar popup.
+- **RemindAgenda**: today's and tomorrow's reminders from remind at the bottom left of the desktop, just above the HCalendar strip; it grows upwards as the number of events changes, and CircleClock above it moves up with it. Past events are dimmed, the current one is marked "(now)" and the next one shows a countdown. It re-runs remind every 10 minutes, when a file in `~/markdown/synched_reminders` changes and after wake; clicking it opens the Hyper+C calendar popup.
 - **TaskwarriorSummary**: below MountedVolumes (it moves down when more disks are mounted), taskwarrior's state for the active context: how many tasks are overdue and due today, and the top 5 tasks of the `next` report with project and due date ("6d late", "today", "in 3d"). Overdue counts and tasks are red. It re-reads the tasks every 2 minutes and after wake, without changing or syncing anything; clicking it opens the Hyper+T popup.
 - **VPNStatus**: the vpn-switch tunnels below TaskwarriorSummary on the left edge of the desktop, each with a coloured dot: green when the tunnel is up and the service behind it answers (a TCP connect to a host and port you give per tunnel), amber when the tunnel is up but the service doesn't answer, red when the tunnel is down. A tunnel marked `onDemand` (connected only when needed) shows a grey "off" when down instead of red; one marked `optional` only appears while connected. It checks every 30 seconds, when a tunnel starts or stops, when the network changes and after wake; clicking it opens VPN Switch and checks again. The tunnel list names internal hosts, so it lives in `local/vpn_tunnels.lua`, which is git-ignored: copy `local/vpn_tunnels.example.lua` to start one. Without it the widget isn't loaded.
 

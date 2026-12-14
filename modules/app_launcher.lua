@@ -1,41 +1,33 @@
 ---@diagnostic disable: undefined-global
+-- Apps: Hyper+⇧+letter launches or focuses an app, the letter being its
+-- initial. Every app is on this one layer, and no app uses ⌘⌃⌥⇧ for its own
+-- shortcuts, so these never shadow one (⌘⌥ and ⌘⇧ did: IntelliJ's ⌘⌥O,
+-- Brave's ⌘⇧T). WezTerm has W, so WhatsApp gets A.
 local hotkeyCheatsheet = require('modules.hotkeyCheatsheet')
 local M = {}
 
-local cmd_shift = {"cmd", "shift"}
-local cmd_opt = {"cmd", "alt"}
+local hyperShift = { "ctrl", "alt", "cmd", "shift" }
 
-local applicationHotkeys = {
+M.apps = {
+  a = 'WhatsApp',
   b = 'Brave Browser',
-  i = 'IntelliJ IDEA',
-  t = 'Microsoft Teams',
-  w = 'WhatsApp',
-}
-
-local cmdOptApps = {
   c = 'Fantastical',
+  i = 'IntelliJ IDEA',
   m = 'MailMate',
   o = 'Microsoft Outlook',
-  w = 'WezTerm',
   s = 'Strongbox',
+  t = 'Microsoft Teams',
+  w = 'WezTerm',
   y = 'Yubico Authenticator',
 }
 
 function M.bindAppHotkeys()
   hotkeyCheatsheet.group("Apps")
-
-  for key, app in pairs(applicationHotkeys) do
-    hotkeyCheatsheet.bindHotkey(cmd_shift, key, function()
-      hs.application.launchOrFocus(app)
-    end, "Launch or focus " .. app)
-  end
-
-  for key, app in pairs(cmdOptApps) do
-    hotkeyCheatsheet.bindHotkey(cmd_opt, key, function()
+  for key, app in pairs(M.apps) do
+    hotkeyCheatsheet.bindHotkey(hyperShift, key, function()
       hs.application.launchOrFocus(app)
     end, "Launch or focus " .. app)
   end
 end
-
 
 return M

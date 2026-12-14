@@ -11,7 +11,7 @@ local hotkeyGroups = {}
 --- hotkeyCheatsheet.groupOrder
 --- The order of the sections the cheatsheet shows while the search box is
 --- empty. Groups not listed come after these, in alphabetical order.
-hotkeyCheatsheet.groupOrder = { "Windows", "Apps", "Tools", "Clipboard", "System", "Hammerspoon", "Leader menu" }
+hotkeyCheatsheet.groupOrder = { "Tools", "Apps", "Windows", "Hammerspoon", "Leader menu", "Other" }
 
 -- Group for the hotkeys and rows described from now on; see hotkeyCheatsheet.group
 local currentGroup = nil

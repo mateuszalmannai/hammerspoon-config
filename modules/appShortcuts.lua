@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-global
--- Hyper+/: the frontmost app's menu shortcuts in the same searchable panel as
+-- Hyper+M: the frontmost app's menu shortcuts in the same searchable panel as
 -- the hotkey cheatsheet (replaces the KSheet spoon). Each row is the menu path
 -- ("Edit › Find › Find Next") and its shortcut; Enter or a click picks that
 -- menu item. The menus are read in the background, since big apps (Xcode,

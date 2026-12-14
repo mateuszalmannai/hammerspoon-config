@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-global
--- Hyper+⇧S: search the hosts in ~/.ssh/config in the cheatsheet's dark panel.
+-- Hyper+X: search the hosts in ~/.ssh/config in the cheatsheet's dark panel.
 -- Each row is a host's name, with user@hostname:port below and the number of
 -- its LocalForward tunnels on the right; typing fuzzy-filters on name and
 -- address. Enter (or a click) runs `ssh <name>` in a new WezTerm tab (a new

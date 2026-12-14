@@ -6,7 +6,6 @@ require("hs.ipc")
 local hotkeyCheatsheet = require('modules.hotkeyCheatsheet')
 local appLauncher = require('modules.app_launcher')
 local windowMgmt = require('modules.window_management')
-local network = require('modules.network')
 local miscHotkeys = require('modules.misc_hotkeys')
 local leader = require('modules.leader')
 
@@ -16,7 +15,6 @@ local hyper = { "ctrl", "alt", "cmd" }
 -- Bind all hotkeys from modules:
 appLauncher.bindAppHotkeys()
 windowMgmt.bindWindowHotkeys()
-network.bindPingHotkey()
 miscHotkeys.bindMiscHotkeys()
 leader.bindLeader()
 
@@ -43,19 +41,19 @@ spoon.MiroWindowsManager:bindHotkeys({
   right = {hyper, "right"},
   down = {hyper, "down"},
   left = {hyper, "left"},
-  fullscreen = {hyper, "f"}
+  fullscreen = {hyper, "return"}
 })
 hotkeyCheatsheet.group("Windows")
 hotkeyCheatsheet.describe(hyper, "up", "Snap window to top (repeat: 1/2, 1/3, 2/3)")
 hotkeyCheatsheet.describe(hyper, "right", "Snap window to right (repeat: 1/2, 1/3, 2/3)")
 hotkeyCheatsheet.describe(hyper, "down", "Snap window to bottom (repeat: 1/2, 1/3, 2/3)")
 hotkeyCheatsheet.describe(hyper, "left", "Snap window to left (repeat: 1/2, 1/3, 2/3)")
-hotkeyCheatsheet.describe(hyper, "f", "Full screen (repeat: full, 3/4, 1/2)")
+hotkeyCheatsheet.describe(hyper, "return", "Full screen (repeat: full, 3/4, 1/2)")
 
 -- Menu shortcuts of the frontmost app, in the cheatsheet's searchable panel
 local appShortcuts = require('modules.appShortcuts')
-hotkeyCheatsheet.group("Hammerspoon")
-hotkeyCheatsheet.bindHotkey(hyper, "/", appShortcuts.toggle, "Search menu shortcuts of frontmost app")
+hotkeyCheatsheet.group("Tools")
+hotkeyCheatsheet.bindHotkey(hyper, "m", appShortcuts.toggle, "Search menu shortcuts of frontmost app")
 
 hotkeyCheatsheet.group("Tools")
 
@@ -74,7 +72,7 @@ hotkeyCheatsheet.bindHotkey(hyper, "s", notes.toggle, "Search notes")
 
 -- The hosts in ~/.ssh/config: Enter runs ssh in a new WezTerm tab
 local sshHosts = require('modules.sshHosts')
-hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "s", sshHosts.toggle, "Search SSH hosts")
+hotkeyCheatsheet.bindHotkey(hyper, "x", sshHosts.toggle, "Search SSH hosts")
 
 -- An address (the selected text or the clipboard to start with) on Google
 -- Maps in a new Brave tab
@@ -85,15 +83,10 @@ hotkeyCheatsheet.bindHotkey(hyper, "a", mapsLookup.toggle, "Show an address on G
 -- managers mark as concealed); Enter puts an entry back on the clipboard
 local clipboardHistory = require('modules.clipboardHistory')
 clipboardHistory.start()
-hotkeyCheatsheet.group("Clipboard")
-hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "v", clipboardHistory.toggle, "Search clipboard history")
-hotkeyCheatsheet.group("Tools")
+hotkeyCheatsheet.bindHotkey(hyper, "v", clipboardHistory.toggle, "Search clipboard history")
 
--- AClock: big clock in the middle of the screen for a few seconds
+-- AClock: big clock in the middle of the screen for a few seconds (leader s c)
 hs.loadSpoon("AClock")
-hotkeyCheatsheet.bindHotkey(hyper, "c", function()
-  spoon.AClock:toggleShow()
-end, "Show big clock (AClock)")
 
 -- MountedVolumes: disks with free-space pie charts on the desktop
 hs.loadSpoon("MountedVolumes")
@@ -105,12 +98,11 @@ spoon.MountedVolumes.textStyle = {
   color = { hex = "#FFFFFF", alpha = 0.6 },
   paragraphStyle = { alignment = "center" },
 }
+-- shown or hidden from the leader menu (s m)
 spoon.MountedVolumes:show()
-spoon.MountedVolumes:bindHotkeys({ toggle = { hyper, "m" } })
-hotkeyCheatsheet.describe(hyper, "m", "Toggle mounted volumes on desktop")
 
 -- MicMute: menu bar mic status; tap to toggle, hold for push-to-talk
-hotkeyCheatsheet.group("System")
+hotkeyCheatsheet.group("Other")
 hs.loadSpoon("MicMute")
 spoon.MicMute:bindHotkeys({ toggle = { {"ctrl"}, "/" } }, 0.75)
 hotkeyCheatsheet.describe({"ctrl"}, "/", "Toggle mic mute (hold for push-to-talk)")
@@ -174,10 +166,10 @@ end, "Countdowns: add, edit or remove one (topic and date)")
 
 -- RemindCalendar: next two weeks from remind (same files as wyrd/rcal) in a popup
 hs.loadSpoon("RemindCalendar")
-hotkeyCheatsheet.bindHotkey(hyper, "w", function()
+hotkeyCheatsheet.bindHotkey(hyper, "c", function()
   spoon.RemindCalendar:toggle()
 end, "Remind calendar popup: show or hide (d/1/2/m: day, week, two weeks, month; Esc or click closes)")
-hotkeyCheatsheet.describeViews(hyper, "w", "Remind calendar", spoon.RemindCalendar)
+hotkeyCheatsheet.describeViews(hyper, "c", "Remind calendar", spoon.RemindCalendar)
 
 -- RemindAgenda: today's and tomorrow's reminders on the desktop, bottom left
 -- above the calendar strip (placed in layoutDesktopWidgets); click opens the popup
@@ -268,10 +260,7 @@ spoon.QuickNote.section = "Uncategorised"
 hotkeyCheatsheet.bindHotkey(hyper, "n", function()
   spoon.QuickNote:toggle()
 end, "Quick note to " .. spoon.QuickNote.file:match("[^/]+$") .. " (" .. spoon.QuickNote.section .. "): Enter saves, Esc cancels")
--- open the same file in Marked (via its `mk` command-line tool)
-hotkeyCheatsheet.bindHotkey({ "ctrl", "alt", "cmd", "shift" }, "n", function()
-  hs.task.new("/opt/homebrew/bin/mk", nil, { hs.fs.pathToAbsolute(spoon.QuickNote.file) }):start()
-end, "Open " .. spoon.QuickNote.file:match("[^/]+$") .. " in Marked (mk)")
+-- the leader menu (n o) opens the same file in Marked
 
 -- DecisionTools: decision-making tools (PMI, Eisenhower, Pareto, …) in a popup
 hs.loadSpoon("DecisionTools")
@@ -286,9 +275,9 @@ hs.console.behaviorAsLabels({ "fullScreenPrimary", "moveToActiveSpace" })
 -- Cherry: 25-minute Pomodoro timer, shown in the menu bar while running
 hs.loadSpoon("Cherry")
 spoon.Cherry.sound = hs.sound.getByName("Glass")
-spoon.Cherry:bindHotkeys({ start = { hyper, "p" }, stats = { { "ctrl", "alt", "cmd", "shift" }, "p" } })
+-- the stats overlay is in the leader menu (p s)
+spoon.Cherry:bindHotkeys({ start = { hyper, "p" } })
 hotkeyCheatsheet.describe(hyper, "p", "Pomodoro timer: start, or pause/resume (Cherry)")
-hotkeyCheatsheet.describe({ "ctrl", "alt", "cmd", "shift" }, "p", "Pomodoro stats overlay: show or hide (Esc or click also closes it) (Cherry)")
 
 -- HSearch: search box with sources picked by keyword + Tab
 -- (d dates, n notes, s thesaurus, t Brave tabs)

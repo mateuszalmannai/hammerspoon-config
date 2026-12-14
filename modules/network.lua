@@ -1,8 +1,6 @@
 ---@diagnostic disable: undefined-global
-local hotkeyCheatsheet = require('modules.hotkeyCheatsheet')
 local M = {}
 
-local cmd_opt = { "cmd", "alt" }
 
 local function pingResult(object, message)
   if message == "didFinish" then
@@ -24,16 +22,14 @@ local function pingResult(object, message)
   end
 end
 
-function M.bindPingHotkey()
-  hotkeyCheatsheet.group("System")
-  hotkeyCheatsheet.bindHotkey(cmd_opt, "p", function()
-    local success, err = pcall(function()
-      hs.network.ping.ping("8.8.8.8", 1, 0.01, 1.0, "any", pingResult)
-    end)
-    if not success then
-      hs.alert.show("Ping failed: " .. tostring(err))
-    end
-  end, "Check network speed")
+-- Pings 8.8.8.8 once and shows how good the network is (leader menu s p)
+function M.checkSpeed()
+  local success, err = pcall(function()
+    hs.network.ping.ping("8.8.8.8", 1, 0.01, 1.0, "any", pingResult)
+  end)
+  if not success then
+    hs.alert.show("Ping failed: " .. tostring(err))
+  end
 end
 
 return M

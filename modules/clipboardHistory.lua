@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-global
--- Hyper+⇧V: search the text copied since Hammerspoon started, in the
+-- Hyper+V: search the text copied since Hammerspoon started, in the
 -- cheatsheet's dark panel. Each row is the text on one line (whitespace
 -- collapsed), with its size below when it has more than one line, and when it
 -- was copied on the right; typing fuzzy-filters on the text. Enter (or a

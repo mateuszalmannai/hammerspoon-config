@@ -1,6 +1,6 @@
 ---@diagnostic disable: undefined-global
 -- Dark, rounded, translucent search-as-you-type list, shared by the hotkey
--- cheatsheet (⌘⌥H) and the app shortcuts list (Hyper+/). Each row shows a
+-- cheatsheet (Hyper+/) and the app shortcuts list (Hyper+M). Each row shows a
 -- description and a shortcut; typing fuzzy-filters on both. Enter (or a click)
 -- runs the selected item; Esc or clicking elsewhere closes.
 -- Drawn with hs.webview rather than hs.chooser, so it can be dark, slightly

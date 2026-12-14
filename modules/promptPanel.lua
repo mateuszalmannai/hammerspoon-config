@@ -1,6 +1,6 @@
 ---@diagnostic disable: undefined-global
 -- Dark, rounded, translucent one-line prompt in the style of searchPanel (the
--- ⌘⌥H cheatsheet) and QuickNote: a title, a text box and a hint line below it.
+-- Hyper+/ cheatsheet) and QuickNote: a title, a text box and a hint line below it.
 -- Enter submits, Esc or clicking elsewhere cancels. Used instead of
 -- hs.dialog's grey system dialogs so all popups look alike.
 --

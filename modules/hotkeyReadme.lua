@@ -1,6 +1,6 @@
 ---@diagnostic disable: undefined-global
 -- Writes the README's hotkey tables from the cheatsheet's rows, so the README
--- and ⌘⌥H can't disagree. Run `make readme` (Hammerspoon must be running with
+-- and Hyper+/ can't disagree. Run `make readme` (Hammerspoon must be running with
 -- the current config): it replaces everything between the
 -- <!-- hotkeys:start --> and <!-- hotkeys:end --> lines in README.md.
 -- Everything except write() is plain Lua; see spec/hotkey_readme_spec.lua.
