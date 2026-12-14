@@ -93,6 +93,13 @@ hotkeyCheatsheet.bindHotkey(hyper, "e", selectionActions.run, "Open what the sel
 
 -- Text copied since Hammerspoon started (in memory only, never what password
 -- managers mark as concealed); Enter puts an entry back on the clipboard
+-- (nor text with a card number; the test card numbers of your own test
+-- systems, kept like the networks' documented ones, are in the git-ignored
+-- local/test_pans.lua, format: local/test_pans.example.lua)
+local testPANs = hs.configdir .. "/local/test_pans.lua"
+if hs.fs.attributes(testPANs) then
+  require('modules.panGuard').addTestPANs(dofile(testPANs))
+end
 local clipboardHistory = require('modules.clipboardHistory')
 clipboardHistory.start()
 hotkeyCheatsheet.bindHotkey(hyper, "v", clipboardHistory.toggle, "Search clipboard history")

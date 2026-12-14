@@ -8,10 +8,13 @@
 -- The history is kept in memory only, so it starts empty after every reload,
 -- and holds text only. It never records what password managers and similar
 -- apps mark as concealed or transient (the nspasteboard.org types), nor text
--- over clipboardHistory.maxBytes. Copying an entry again moves it to the top.
+-- over clipboardHistory.maxBytes, nor text with a card number in it (see
+-- modules/panGuard.lua; the documented test card numbers are kept). Copying
+-- an entry again moves it to the top.
 
 local searchPanel = require('modules.searchPanel')
 local braveHistory = require('modules.braveHistory')
+local panGuard = require('modules.panGuard')
 
 local clipboardHistory = {}
 
@@ -105,6 +108,11 @@ end
 
 local function record(text)
   if clipboardHistory.isConcealed(hs.pasteboard.pasteboardTypes()) then return end
+  -- a card number stays on the clipboard to paste, but isn't kept
+  if type(text) == "string" and #panGuard.realPANs(text) > 0 then
+    hs.alert.show("Card number on the clipboard: not kept in its history", 2)
+    return
+  end
   clipboardHistory.push(entries, text, os.time())
 end
 

@@ -24,13 +24,17 @@ widgets.
    ```lua
    hs.ipc.cliInstall("/opt/homebrew")
    ```
-5. Optional, on a Mac with a notch: reduce the gap between menu bar icons, so the Hammerspoon items (Wi-Fi name, SpeedMenu, MicMute) aren't hidden behind the notch. Log out and back in for it to take effect:
+5. Optional, on a Mac with a notch: reduce the gap between menu bar icons, so the Hammerspoon items (SpeedMenu, MicMute) aren't hidden behind the notch. Log out and back in for it to take effect:
    ```sh
    defaults -currentHost write -globalDomain NSStatusItemSpacing -int 6
    defaults -currentHost write -globalDomain NSStatusItemSelectionPadding -int 6
    ```
    To go back to the macOS default spacing, run the same commands with `delete` instead of `write` (and without `-int 6`).
 6. Optional, for the Brave history search (Hyper+H): grant Hammerspoon **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access) and restart it. macOS protects other apps' data, so Hammerspoon can't read Brave's history file without it. Bear in mind that this lets any Lua in `~/.hammerspoon` read everything on the Mac.
+7. Optional, for the Claude Code notifications (Hyper+J): install `jq` (`brew install jq`), register the hooks in `~/.claude/settings.json` and allow notifications for Hammerspoon (System Settings → Notifications → Hammerspoon). New Claude Code sessions pick the hooks up:
+   ```sh
+   ~/.hammerspoon/bin/claude-notify install
+   ```
 
 On load you get a "Hammerspoon config loaded" alert and a sound.
 
@@ -88,6 +92,8 @@ mindmap
       K countdowns
     One shot
       A address on Maps
+      E open what's selected
+      J jump to Claude session
       L lock screen
 ```
 
@@ -177,10 +183,14 @@ modules/
   bookmarks.lua               Hyper+B searchable surfraw bookmarks
   notes.lua                   Hyper+S searchable Markdown notes
   clipboardHistory.lua        Hyper+V searchable clipboard history
+  panGuard.lua                card numbers the clipboard history leaves out
   sshHosts.lua                Hyper+X searchable SSH hosts
   mapsLookup.lua              Hyper+A an address on Google Maps in Brave
+  selectionActions.lua        Hyper+E opens what the selected text names (ticket, log search, link)
+  claudeNotify.lua            Claude Code notifications; Hyper+J jumps to the session
   wezterm.lua                 runs a command in a new WezTerm tab (notes, SSH hosts)
   searchPanel.lua             the dark searchable panel they all use
+  promptPanel.lua             the dark one-line prompt (Hyper+A, Countdown)
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
   popupLayout.lua             font fitting for the Remind and Taskwarrior popups
@@ -189,6 +199,14 @@ modules/
   network.lua                 ping check (leader s p)
   misc_hotkeys.lua            Hyper+/ and Hyper+L, and the actions the leader menu shares
   leader.lua                  Hyper+Space leader menu (RecursiveBinder)
+bin/
+  claude-notify               Claude Code hook behind claudeNotify.lua (`claude-notify install`)
+local/                        personal settings, git-ignored; copy each *.example.lua to start
+  vpn_tunnels.lua             VPNStatus tunnels
+  weather.lua                 DWDWeather place
+  selection_actions.lua       Hyper+E rules for your own servers
+  test_pans.lua               test card numbers the clipboard history may keep
+  countdowns.json             Countdown entries (written by Hyper+K)
 Spoons/                       vendored spoons (see below)
 spec/                         busted unit tests (see Tests)
 Makefile                      `make test`, `make readme`
@@ -200,7 +218,7 @@ Pick the layer by the [key system](#key-system) (a tool on Hyper+letter, an app 
 
 ```lua
 hotkeyCheatsheet.group("Tools")  -- the Hyper+/ section for the hotkeys bound after this
-hotkeyCheatsheet.bindHotkey(hyper, "e", function() ... end, "What it does")
+hotkeyCheatsheet.bindHotkey(hyper, "q", function() ... end, "What it does")
 ```
 
 For hotkeys a spoon binds itself, add a description afterwards:
@@ -368,6 +386,8 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 - **Search clipboard history** (Hyper+V) lists the text copied since Hammerspoon started, newest first, in the same panel:
     - Each row is the copied text on one line, with its number of lines and characters below when it has more than one line, and when it was copied on the right. Typing fuzzy-filters on the text; Enter or a click puts the entry back on the clipboard, ready for ⌘V. Copying something again moves it to the top.
     - The history is kept in memory only, so it starts empty after every reload, and holds text only (up to 200 entries of up to 1 MB each). Nothing that password managers and similar apps mark as concealed or transient (the [nspasteboard.org](http://nspasteboard.org) types) is recorded.
+    - Text with a card number (PAN) in it isn't recorded either: it stays on the clipboard to paste as usual, and an alert says it wasn't kept. A PAN is 13 to 19 digits, together or in groups split by single spaces or dashes, starting with 2 to 6 and passing the Luhn check, anywhere in the text (`modules/panGuard.lua`). A long numeric id can pass by chance, which is what the alert is for.
+    - The card networks' documented test numbers (`4111 1111 1111 1111`, `5555 5555 5555 4444`, `3782 822463 10005` and so on) are recorded as usual. Test numbers of your own test systems go in `local/test_pans.lua`, which is git-ignored: copy `local/test_pans.example.lua` to start one.
 - **Search SSH hosts** (Hyper+X) lists the hosts in `~/.ssh/config` in the same panel:
     - Each row is a host's name, with `user@hostname:port` below and the number of its `LocalForward` tunnels on the right. Typing fuzzy-filters on name and address; Enter or a click runs `ssh <name>` in a new WezTerm tab (a new WezTerm window if WezTerm isn't running). It runs through your login shell (`zsh -lic`), so a key agent set up in your shell startup (`SSH_AUTH_SOCK` in `.zshrc`, say) is used as in any other tab.
     - The config is read on every opening, following its `Include` lines (relative to `~/.ssh`, with `~` and `*`). Patterns with `*`, `?` or `!` aren't listed, a `Host` line with several names gives a row for each, and only the settings in a host's own block are shown, not those from `Host *` or `Match` blocks.
@@ -455,7 +475,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `modules/popupLayout.lua`,
 `modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`,
 `modules/clipboardHistory.lua`, `modules/sshHosts.lua`, `modules/wezterm.lua`,
-`modules/mapsLookup.lua`, `modules/claudeNotify.lua`, `modules/selectionActions.lua`) and is tested
+`modules/mapsLookup.lua`, `modules/claudeNotify.lua`, `modules/selectionActions.lua`, `modules/panGuard.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's
@@ -470,7 +490,7 @@ make test
 `make test` pins `TZ=Europe/Berlin` so the daylight-saving cases are
 deterministic.
 
-Code that does call `hs.*` can be tested by stubbing just the functions it uses: `spec/network_spec.lua` tests the Wi-Fi menu title with fake `hs.*` functions: `network.wifiTitle` with fake `hs.wifi` and `hs.location` for each case (connected, Wi-Fi off, no Location access, not connected), and `network.styledWifiTitle` (small font for long titles, text colour in light and dark mode) with fake `hs.host` and `hs.styledtext`.
+Modules that use `hs.*` only when they run, not when they load, can be required in a spec after setting an empty `hs` table first (`_G.hs = _G.hs or {}`, as in `spec/clipboard_history_spec.lua`), so their plain functions are tested without Hammerspoon. Code that does call `hs.*` can be tested the same way by putting fake versions of just the functions it uses into that table.
 
 ## License
 
