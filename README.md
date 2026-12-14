@@ -235,6 +235,7 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 | Hyper+C → d | Remind calendar › Day |
 | Hyper+C → m | Remind calendar › Month |
 | Hyper+D | Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes) |
+| Hyper+E | Open what the selected text names: ticket, pull request, log search, link (several: pick one) |
 | Hyper+G | HSearch (d/n/s/t + Tab: dates, notes, thesaurus, Brave tabs) |
 | Hyper+G → d | HSearch › Dates |
 | Hyper+G → n | HSearch › Notes |
@@ -350,6 +351,11 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
     - The tabs are read with AppleScript on every opening (about 65 ms for 170 tabs), and only while Brave is running. The first time, macOS asks whether Hammerspoon may control Brave.
     - Brave locks its history (a SQLite file), so it's copied to `~/Library/Caches/org.hammerspoon.Hammerspoon/` and the copy read with `sqlite3` in the background, then deleted. The pages are kept between openings and read again only when the history has changed; the 10,000 most recent are loaded and the best 100 matches drawn.
     - It needs Full Disk Access for Hammerspoon (Setup, step 6).
+- **Open what the selected text names** (Hyper+E) takes the selected text in the frontmost app and opens what it names in Brave:
+    - Apps that don't expose their selection (web pages in Brave, say) get a ⌘C once the hotkey is released, and the clipboard is put back afterwards. With nothing selected it uses the clipboard, unless a password manager marked it as concealed.
+    - Links (`http…`) are built in; the rules for anything else (ticket keys, `repo#123` pull requests, a transaction id or any short text as a log search) name your own servers, so they live in `local/selection_actions.lua`, which is git-ignored: copy `local/selection_actions.example.lua` to start one. Without it only links are opened.
+    - A rule is a Lua pattern found anywhere in the text (anchored with `^…$` for the whole selection only) and a URL template (`{1}` for a capture, `{1|rison}` quoted for a Kibana query) or a function. A rule marked `fallback` is a catch-all, used only when no other rule matches.
+    - One match opens at once; several (a paragraph naming three tickets, or a bare number that could be a page id or a transaction id) are listed in the search panel to pick from.
 - **Search bookmarks** (Hyper+B) opens the surfraw bookmarks file `~/.config/surfraw/bookmarks` in the same panel:
     - Each line is a name (spaces allowed), an address (`scheme://…`, `/…`, `~/…`, or a quoted path where `\ ` is a space) and tags (`#work oncall`: the words after the address, with their `#` dropped). A line starting with `#` is a heading, and with the search box empty the bookmarks are listed under their headings in file order.
     - Each row shows the name, the address below and the tags on the right; typing fuzzy-filters on all three. Enter or a click opens a web address in Brave and a file or folder with `open`.
@@ -449,7 +455,7 @@ or module (`Spoons/Cherry.spoon/days.lua`,
 `modules/popupLayout.lua`,
 `modules/fuzzy.lua`, `modules/braveHistory.lua`, `modules/bookmarks.lua`, `modules/notes.lua`,
 `modules/clipboardHistory.lua`, `modules/sshHosts.lua`, `modules/wezterm.lua`,
-`modules/mapsLookup.lua`, `modules/claudeNotify.lua`) and is tested
+`modules/mapsLookup.lua`, `modules/claudeNotify.lua`, `modules/selectionActions.lua`) and is tested
 with
 [busted](https://lunarmodules.github.io/busted/); specs are in `spec/`.
 Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's

@@ -79,6 +79,18 @@ hotkeyCheatsheet.bindHotkey(hyper, "x", sshHosts.toggle, "Search SSH hosts")
 local mapsLookup = require('modules.mapsLookup')
 hotkeyCheatsheet.bindHotkey(hyper, "a", mapsLookup.toggle, "Show an address on Google Maps in Brave")
 
+-- Open what the selected text (or the clipboard) names: links built in, the
+-- rules for tickets, pull requests and log searches in the git-ignored
+-- local/selection_actions.lua (format: local/selection_actions.example.lua)
+local selectionActions = require('modules.selectionActions')
+local selectionRules = hs.configdir .. "/local/selection_actions.lua"
+if hs.fs.attributes(selectionRules) then
+  selectionActions.rules = dofile(selectionRules)
+else
+  print("selectionActions: no " .. selectionRules .. ", links only")
+end
+hotkeyCheatsheet.bindHotkey(hyper, "e", selectionActions.run, "Open what the selected text names: ticket, pull request, log search, link (several: pick one)")
+
 -- Text copied since Hammerspoon started (in memory only, never what password
 -- managers mark as concealed); Enter puts an entry back on the clipboard
 local clipboardHistory = require('modules.clipboardHistory')
