@@ -154,6 +154,11 @@ select option, .data-management-section .filter-select option { background: #2a2
 }
 .modal-dialog .btn-confirm { background: var(--primary-dark) !important; }
 .context-menu { padding: 4px; border-radius: var(--radius-md); }
-.context-menu-item { background: none; border: none; color: inherit; font: inherit;
+/* Pareto's right-click menu: its script only sets this class, which the tools
+   have no rule for, and only counts clicks on the button itself, not its icon */
+.context-menu.visible { display: flex !important; flex-direction: column; }
+.context-menu-item svg { pointer-events: none; }
+.context-menu-item { display: flex; align-items: center; gap: 0.5rem; text-align: left;
+  background: none; border: none; color: inherit; font: inherit;
   padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); }
 .context-menu-item:hover, .context-menu-item:focus { background: var(--accent); }

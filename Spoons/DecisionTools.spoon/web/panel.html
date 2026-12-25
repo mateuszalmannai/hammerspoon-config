@@ -88,9 +88,9 @@
     }
   }
 
-  // A tool's own dialog (confirm, prompt, help, …) is open: Esc is theirs then
+  // A tool's own dialog or menu (confirm, prompt, help, …) is open: Esc is theirs then
   function dialogOpen(doc) {
-    const candidates = doc.querySelectorAll('[role="dialog"], [role="alertdialog"], [class*="modal"], dialog[open]');
+    const candidates = doc.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"], [class*="modal"], dialog[open]');
     for (const el of candidates) {
       if (el.getAttribute('aria-hidden') === 'true' || !el.getClientRects().length) continue;
       const style = doc.defaultView.getComputedStyle(el);
