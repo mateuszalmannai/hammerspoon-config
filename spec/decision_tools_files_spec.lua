@@ -47,6 +47,7 @@ describe("files.mimeType", function()
 end)
 
 describe("files.toolPage", function()
+  local link = '<link rel="stylesheet" href="../panel-theme.css">'
   local config = '<script src="../utils/app-config.js"></script>'
   local risk = "tools/risk-analysis-tool.html"
 
@@ -58,6 +59,15 @@ describe("files.toolPage", function()
       n, at = n + 1, to + 1
     end
   end
+
+  it("links the panel's theme after a tool page's own styles", function()
+    assert.are.equal("<head><style>a{}</style>" .. link .. "\n</head><body></body>",
+      files.toolPage("tools/pmi-tool.html", "<head><style>a{}</style></head><body></body>"))
+  end)
+
+  it("leaves a page without a head as it is", function()
+    assert.are.equal("<p>x</p>", files.toolPage("tools/x.html", "<p>x</p>"))
+  end)
 
   it("leaves the panel and other files alone", function()
     local page = '<head></head><script src="a.js"></script>'
@@ -89,6 +99,10 @@ describe("files.toolPage", function()
       local f = assert(io.open("Spoons/DecisionTools.spoon/web/" .. rel, "rb"))
       local body = files.toolPage(rel, f:read("a"))
       f:close()
+      local at = body:find(link, 1, true)
+      assert.is_truthy(at, name)
+      assert.is_nil(body:find("<style", at, true), name)
+      assert.is_nil(body:find("styles/styles.css", at, true), name)
       -- the history tool has no use for it
       assert.are.equal(name == "history" and 0 or 1, count(body, config), name)
     end

@@ -1,0 +1,159 @@
+/*
+ * Look of the tools inside the Hammerspoon panel: always dark and translucent,
+ * like the other popups (modules/searchPanel.lua). The spoon links this file
+ * into every tools/*.html as it serves it (files.toolPage), after the page's
+ * own styles, so equal selectors win here and the copied files stay unchanged.
+ *
+ * Colours that carry meaning (plus/minus, quadrants, scores) are left alone.
+ * Don't force `display` on anything the tools show and hide, and don't keep a
+ * hidden dialog rendered: panel.html looks for open ones to decide who gets Esc.
+ */
+
+/* Same color-scheme as panel.html: if they differ, the iframe turns opaque. */
+:root { color-scheme: dark; }
+
+/* Nearly all sizes are in rem, so this scales the whole tool down. */
+html { font-size: 14px; background: transparent; }
+
+/* styles.css sets its dark palette on body, so it has to be replaced there.
+   No class at all is what a tool has before (or without) its script. */
+body,
+body.dark-mode,
+body.light-mode,
+body:not(.dark-mode):not(.light-mode) {
+  --primary-color: #0a84ff;
+  --primary-dark: #0774e0;
+  --primary-light: #64b0ff;
+  --primary: var(--primary-color);        /* used but not defined by the tools */
+  --primary-hover: rgba(10, 132, 255, 0.7);
+  --danger-color: #ff7878;
+  --text-primary: #eee;
+  --text-secondary: rgba(255, 255, 255, 0.65);
+  --text-muted: rgba(255, 255, 255, 0.55);
+  --bg-primary: rgba(255, 255, 255, 0.05);
+  --bg-secondary: rgba(255, 255, 255, 0.04);
+  --bg-tertiary: rgba(255, 255, 255, 0.08);
+  --border-color: rgba(255, 255, 255, 0.12);
+  --radius-sm: 5px;
+  --radius-md: 7px;
+  --radius-lg: 10px;
+  --accent: rgba(10, 132, 255, 0.55);     /* selected, as in searchPanel */
+  --accent-soft: rgba(10, 132, 255, 0.12);
+  --accent-ring: 0 0 0 3px rgba(10, 132, 255, 0.3);
+  background: transparent;
+  color: var(--text-primary);
+  padding: 0;
+  line-height: 1.5;
+}
+
+/* The page is the panel: no card around it, and full width */
+.container { max-width: none; background: transparent; border-radius: 0; box-shadow: none; }
+/* these had the card's margin, not their own */
+.matrix-grid, .risk-stats, .summary-cards, .items-grid { padding: 0 1.25rem; }
+.matrix-grid, .items-grid { padding-bottom: 1.25rem; }
+
+/* --- header ------------------------------------------------------------- */
+.app-header { background: none; color: var(--text-primary); padding: 1rem 1.25rem 0.75rem; }
+.header-content { align-items: center; }
+.app-header h1 { font-size: 1.25rem; font-weight: 600; letter-spacing: 0; margin-bottom: 0; }
+.subtitle { font-size: 0.875rem; color: var(--text-muted); opacity: 1; }
+/* the panel replaces the start page that .back-link leads to, and is always dark */
+.back-link, .theme-toggle { display: none !important; }
+.help-toggle, body.light-mode .help-toggle { width: 2rem; height: 2rem; border: none;
+  background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); }
+.help-toggle:hover, body.light-mode .help-toggle:hover { background: rgba(255, 255, 255, 0.18); transform: none; }
+body.light-mode .help-toggle svg { stroke: currentColor; }
+
+.data-management-section { background: none; color: var(--text-primary);
+  padding: 0 1.25rem 1rem; border-bottom: 1px solid var(--border-color); }
+.data-management-section .btn-text,
+.data-management-section .category-transfer,
+.data-management-section .filter-select {
+  background: rgba(255, 255, 255, 0.1); border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.data-management-section .btn-text:hover,
+.data-management-section .category-transfer:hover,
+.data-management-section .filter-select:hover {
+  background: rgba(255, 255, 255, 0.18); border-color: transparent; color: #fff; }
+.data-management-section .btn-text svg,
+.data-management-section .category-transfer svg { stroke: currentColor; }
+.data-management-buttons .storage-indicator { border-color: transparent; }
+
+/* The Pareto chart is drawn with fixed dark greys, which vanish when a bright
+   window shines through */
+.chart-container { background: rgba(0, 0, 0, 0.6); }
+
+/* --- fields -------------------------------------------------------------- */
+input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.35); }
+/* the pop-up list of a select can't be translucent */
+select option, .data-management-section .filter-select option { background: #2a2a2e; color: #eee; }
+
+/* the Eisenhower matrix's text box, which its own stylesheet misses */
+.input-with-counter textarea { box-sizing: border-box; display: block; width: 100%; min-height: 3rem;
+  padding: 0.75rem 4.5rem 0.75rem 1.25rem; font: inherit; color: var(--text-primary); resize: vertical;
+  border: 2px solid var(--border-color); border-radius: var(--radius-md); outline: none; }
+.input-with-counter:has(textarea) { margin-bottom: 0.75rem; }
+.input-with-counter textarea:focus { border-color: var(--primary-color); }
+
+.input-with-counter textarea,
+#task-input,
+.task-input-section #item-input,
+.task-input-section .scoring-select,
+.input-with-counter input,
+.form-group input, .form-group select,
+.group-name-input, .group-selector, .group-transfer, .category-transfer,
+.quadrant-transfer, .score-selector { background: rgba(255, 255, 255, 0.07); }
+
+.input-with-counter textarea:focus,
+#task-input:focus,
+.task-input-section #item-input:focus,
+.task-input-section .scoring-select:focus,
+.input-with-counter input:focus,
+.form-group input:focus, .form-group select:focus,
+.group-name-input:focus, .group-selector:focus, .group-transfer:focus,
+.category-transfer:focus, .quadrant-transfer:focus,
+.score-selector:focus { box-shadow: var(--accent-ring); }
+
+/* --- buttons ------------------------------------------------------------- */
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover, .btn-primary:hover:not(:disabled) { background: var(--primary-hover); box-shadow: none; }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--border-color); }
+.btn-text:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--border-color); }
+.weight-btn:hover, .impact-btn:hover, .rating-btn:hover { background: var(--accent-soft); color: #fff; }
+.weight-btn.active, .impact-btn.active, .rating-btn.active,
+.type-toggle button.active { background: var(--accent); color: #fff; }
+.type-toggle button.cost.active { background: #ef4444; }
+.type-toggle button.benefit.active { background: #22c55e; }
+.delete-btn:hover { background: rgba(239, 68, 68, 0.15); }
+
+/* --- blue where the tools have indigo or a gradient ----------------------- */
+.item-weight, .item-impact, .weight-badge { background: var(--accent); }
+.item-impact:hover { background: var(--primary-hover); }
+.priority-badge { background: var(--accent); box-shadow: none; }
+.progress-fill, .win-rate-fill { background: var(--primary-color); }
+.winner-card { background: var(--accent); }
+.rankings-table th { background: var(--bg-tertiary); }
+.group-card.priority, .ungrouped-item:hover, .top-choice,
+.paired-comparison .option-item:hover,
+.rankings-table .priority-row { background: var(--accent-soft); }
+.rankings-table .priority-row:hover, .group-name-editable:hover,
+.quadrant.drag-over { background: rgba(10, 132, 255, 0.2); }
+.priority-summary { background: var(--accent-soft); border-color: var(--accent); box-shadow: none; }
+.item-badge.one-time, .session-tool-badge { background: rgba(10, 132, 255, 0.18); color: var(--primary-light); }
+
+/* --- same hue, lighter, where the text is too dark for a dark page --------- */
+.risk-badge.score { color: #b9a5fb; }
+.quadrant-btn[data-quadrant="eliminate"]:not(.active) { color: #a7adb8; }
+.group-score, .rank, .weight-display, .score-matrix .total-score.has-score { color: var(--primary-light); }
+
+/* --- on top of the page: near-opaque, or the text below shows through ----- */
+.help-modal-content, .sample-modal, .context-menu, .modal-dialog {
+  background: rgba(36, 36, 40, 0.98) !important;   /* .modal-dialog is styled inline */
+  border: 1px solid var(--border-color);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5) !important;
+}
+.modal-dialog .btn-confirm { background: var(--primary-dark) !important; }
+.context-menu { padding: 4px; border-radius: var(--radius-md); }
+.context-menu-item { background: none; border: none; color: inherit; font: inherit;
+  padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); }
+.context-menu-item:hover, .context-menu-item:focus { background: var(--accent); }

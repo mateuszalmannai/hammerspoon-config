@@ -1,12 +1,16 @@
 # Decision tools web app
 
 `tools/`, `scripts/`, `utils/` and `styles/` are copied unchanged from the
-Decision-Making Tools Framework (commit 33b594c), a client-side web app. Only
-`panel.html` was written for Hammerspoon: it shows the tools in an iframe, adds
+Decision-Making Tools Framework (commit 33b594c), a client-side web app. Two
+files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds
 the bar to switch between them, and bridges import and export to Lua. A plain
 webview can't download files or open file pickers on its own.
 
-The spoon adapts the risk analysis page as it serves it (`files.toolPage` in `files.lua`), so the copied file doesn't need editing: it adds `utils/app-config.js`, which the page doesn't load although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
+`panel-theme.css` gives the tools the look of the other popups: always dark, translucent, blue instead of purple. How see-through the panel is is set by `--bg` in `panel.html`.
+
+The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files.lua`), so the copied files don't need editing:
+- It links `panel-theme.css` after the page's own styles.
+- It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
 
 To update the tools, copy those four folders over again; the panel needs no
-changes unless a tool is added or renamed (see `TOOLS` in `panel.html`).
+changes unless a tool is added or renamed (see `TOOLS` in `panel.html`). If the new version has new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`.

@@ -9,12 +9,13 @@
   Esc closes the panel unless a tool's own dialog is open; ⌘1–⌘8 switch tools.
 -->
 <html><head><meta charset="utf-8"><title>Decision tools</title><style>
-  :root { --bg: rgba(250, 250, 252, 0.97); --bar: rgba(0, 0, 0, 0.04); --line: rgba(0, 0, 0, 0.1);
-    --text: #222; --dim: rgba(0, 0, 0, 0.45); --sel: rgba(99, 102, 241, 0.16); --selText: #4f46e5; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: rgba(24, 24, 27, 0.97); --bar: rgba(255, 255, 255, 0.04); --line: rgba(255, 255, 255, 0.12);
-      --text: #eee; --dim: rgba(255, 255, 255, 0.45); --sel: rgba(129, 140, 248, 0.25); --selText: #c7d2fe; }
-  }
+  /* The look of the other popups (modules/searchPanel.lua), always dark. --bg is
+     the translucency of the whole panel: the tools have no background of their
+     own (panel-theme.css). color-scheme has to match theirs, or the iframe
+     turns opaque. */
+  :root { color-scheme: dark;
+    --bg: rgba(24, 24, 27, 0.86); --bar: rgba(255, 255, 255, 0.04); --line: rgba(255, 255, 255, 0.12);
+    --text: #eee; --dim: rgba(255, 255, 255, 0.55); --sel: rgba(10, 132, 255, 0.55); --selText: #fff; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
     font: 13px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text); }
   #panel { box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
@@ -29,6 +30,7 @@
   .tab:hover { background: var(--bar); }
   .tab.sel { background: var(--sel); color: var(--selText); font-weight: 600; }
   .key { font-size: 11px; color: var(--dim); font-weight: normal; }
+  .tab.sel .key { color: rgba(255, 255, 255, 0.75); }
   #close { flex: none; width: 24px; height: 24px; border: none; border-radius: 6px; background: none;
     color: var(--dim); font-size: 16px; line-height: 1; cursor: default; }
   #close:hover { background: var(--bar); color: var(--text); }
@@ -57,6 +59,10 @@
 
   function storageGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
   function storageSet(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
+
+  // The panel is always dark, so the tools' own theme setting is too (their
+  // theme button is hidden). They read it as they load, so before openTool.
+  storageSet('theme', 'dark');
 
   TOOLS.forEach((t, i) => {
     const b = document.createElement('button');
@@ -115,12 +121,6 @@
 
   function bridge(win) {
     const doc = win.document;
-
-    // the tools' "back to all tools" links lead to the web app's start page,
-    // which the panel replaces
-    const style = doc.createElement('style');
-    style.textContent = '.back-link { display: none !important; }';
-    doc.head.append(style);
 
     // remember the Blob behind each object URL, so a download can be read back
     const blobs = new Map();
