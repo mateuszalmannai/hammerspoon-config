@@ -61,7 +61,7 @@ local function startServer()
             local rel = files.resolve(path)
             local body = rel and readFile(webRoot .. "/" .. rel)
             if not body then return "Not found", 404, { ["Content-Type"] = "text/plain" } end
-            return body, 200, {
+            return files.toolPage(rel, body), 200, {
                 ["Content-Type"] = files.mimeType(rel),
                 ["Cache-Control"] = "no-store",
             }

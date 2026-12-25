@@ -46,6 +46,55 @@ describe("files.mimeType", function()
   end)
 end)
 
+describe("files.toolPage", function()
+  local config = '<script src="../utils/app-config.js"></script>'
+  local risk = "tools/risk-analysis-tool.html"
+
+  local function count(text, part)
+    local n, at = 0, 1
+    while true do
+      local from, to = text:find(part, at, true)
+      if not from then return n end
+      n, at = n + 1, to + 1
+    end
+  end
+
+  it("leaves the panel and other files alone", function()
+    local page = '<head></head><script src="a.js"></script>'
+    assert.are.equal(page, files.toolPage("panel.html", page))
+    assert.are.equal(page, files.toolPage("scripts/pmi-script.js", page))
+    assert.are.equal(page, files.toolPage("tools/old/x.html", page))
+  end)
+
+  it("adds the missing app-config.js before the risk analysis page's scripts", function()
+    assert.are.equal(config .. '\n<script src="a.js"></script><script src="b.js"></script>',
+      files.toolPage(risk, '<script src="a.js"></script><script src="b.js"></script>'))
+  end)
+
+  it("doesn't add app-config.js when the risk analysis page loads it itself", function()
+    local page = config .. '<script src="a.js"></script>'
+    assert.are.equal(page, files.toolPage(risk, page))
+  end)
+
+  it("doesn't add app-config.js to other tools", function()
+    local page = '<script src="a.js"></script>'
+    assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
+  end)
+
+  it("works on every copied tool page", function()
+    local names = { "cost-benefit", "decision-matrix", "eisenhower-matrix", "history",
+      "paired-comparison", "pareto", "pmi", "risk-analysis" }
+    for _, name in ipairs(names) do
+      local rel = "tools/" .. name .. "-tool.html"
+      local f = assert(io.open("Spoons/DecisionTools.spoon/web/" .. rel, "rb"))
+      local body = files.toolPage(rel, f:read("a"))
+      f:close()
+      -- the history tool has no use for it
+      assert.are.equal(name == "history" and 0 or 1, count(body, config), name)
+    end
+  end)
+end)
+
 describe("files.safeName", function()
   it("keeps ordinary export names", function()
     assert.are.equal("pmi-analysis-2026-10-31.json", files.safeName("pmi-analysis-2026-10-31.json"))

@@ -33,6 +33,26 @@ function files.mimeType(path)
     return types[ext and ext:lower()] or "application/octet-stream"
 end
 
+local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
+
+-- `body` with `text` inserted before the first `marker`, or unchanged without one
+local function insertBefore(body, marker, text)
+    local at = body:find(marker, 1, true)
+    return at and body:sub(1, at - 1) .. text .. body:sub(at) or body
+end
+
+-- A tool page (tools/*.html) adapted to the panel as it is served, so the copied
+-- files stay unchanged; anything else comes back as it is.
+--   - the risk analysis page doesn't load utils/app-config.js, which its script
+--     can't start without: add it before the page's scripts, unless it's there
+function files.toolPage(path, body)
+    if not path:find("^tools/[^/]+%.html$") then return body end
+    if path == "tools/risk-analysis-tool.html" and not body:find("utils/app-config.js", 1, true) then
+        body = insertBefore(body, "<script src=", APP_CONFIG)
+    end
+    return body
+end
+
 -- A download's suggested name, reduced to a plain file name that is safe to
 -- create in the downloads folder.
 function files.safeName(name)
