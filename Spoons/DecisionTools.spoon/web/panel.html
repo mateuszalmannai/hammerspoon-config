@@ -122,6 +122,15 @@
   function bridge(win) {
     const doc = win.document;
 
+    // The tools' "Choose Sample Data" dialog keeps listening for Esc after it was
+    // closed with a click, and then fails to remove itself a second time, which
+    // shows as "An unexpected error occurred". Let that pass; it stops listening.
+    const removeChild = doc.body.removeChild;
+    doc.body.removeChild = function (node) {
+      if (!node.isConnected && node.classList?.contains('sample-modal-overlay')) return node;
+      return removeChild.call(this, node);
+    };
+
     // remember the Blob behind each object URL, so a download can be read back
     const blobs = new Map();
     const createObjectURL = win.URL.createObjectURL;
