@@ -79,9 +79,12 @@ body.light-mode .help-toggle svg { stroke: currentColor; }
 .data-management-section .category-transfer svg { stroke: currentColor; }
 .data-management-buttons .storage-indicator { border-color: transparent; }
 
-/* The Pareto chart is drawn with fixed dark greys, which vanish when a bright
-   window shines through */
+/* Darker than the panel, so that the Pareto chart (pareto-chart.js) stays
+   readable when a bright window shines through */
 .chart-container { background: rgba(0, 0, 0, 0.6); }
+
+/* messages on light grey have dark text (pareto-toasts.js); so has their × */
+.toast-close { color: inherit; }
 
 /* --- fields -------------------------------------------------------------- */
 input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.35); }
