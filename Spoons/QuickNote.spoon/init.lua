@@ -6,6 +6,7 @@
 --- but keeps what you typed for next time.
 
 local insert = dofile(hs.spoons.resourcePath("insert.lua"))
+local popupTheme = require("modules.popupTheme")
 
 local obj = {
     name    = "QuickNote",
@@ -35,14 +36,9 @@ local PANEL_W, PANEL_H = 640, 64
 local html = [==[
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
-    font: 14px -apple-system, BlinkMacSystemFont, sans-serif; }
-  #panel { box-sizing: border-box; height: 100%; display: flex; align-items: center;
-    background: rgba(24, 24, 27, 0.86); border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px; padding: 0 12px; }
-  #q { flex: 1; padding: 10px 12px; font: inherit; font-size: 17px; color: #fff;
-    background: rgba(255, 255, 255, 0.07); border: none; border-radius: 8px; outline: none; }
-  #q::placeholder { color: rgba(255, 255, 255, 0.35); }
+]==] .. popupTheme.css .. [==[
+  #panel { align-items: center; padding: 0 12px; }
+  #q { flex: 1; }
 </style></head><body>
 <div id="panel"><input id="q" placeholder="Note to inbox · Enter saves · Esc cancels" autocomplete="off" spellcheck="false"></div>
 <script>

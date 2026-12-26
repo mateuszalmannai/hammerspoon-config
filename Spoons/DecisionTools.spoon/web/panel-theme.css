@@ -1,6 +1,6 @@
 /*
  * Look of the tools inside the Hammerspoon panel: always dark and translucent,
- * like the other popups (modules/searchPanel.lua). The spoon links this file
+ * like the other popups (modules/popupTheme.lua). The spoon links this file
  * into every tools/*.html as it serves it (files.toolPage), after the page's
  * own styles, so equal selectors win here and the copied files stay unchanged.
  *
@@ -37,7 +37,7 @@ body:not(.dark-mode):not(.light-mode) {
   --radius-sm: 5px;
   --radius-md: 7px;
   --radius-lg: 10px;
-  --accent: rgba(10, 132, 255, 0.55);     /* selected, as in searchPanel */
+  --accent: rgba(10, 132, 255, 0.55);     /* selected, as in popupTheme */
   --accent-soft: rgba(10, 132, 255, 0.12);
   --accent-ring: 0 0 0 3px rgba(10, 132, 255, 0.3);
   background: transparent;

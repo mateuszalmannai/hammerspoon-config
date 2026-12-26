@@ -191,6 +191,7 @@ modules/
   wezterm.lua                 runs a command in a new WezTerm tab (notes, SSH hosts)
   searchPanel.lua             the dark searchable panel they all use
   promptPanel.lua             the dark one-line prompt (Hyper+A, Countdown)
+  popupTheme.lua              the look those two and QuickNote share
   hotkeyReadme.lua            `make readme`: writes the README's hotkey tables from the cheatsheet
   fuzzy.lua                   fuzzy matching for the cheatsheet search
   popupLayout.lua             font fitting for the Remind and Taskwarrior popups

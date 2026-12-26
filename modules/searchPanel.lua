@@ -30,6 +30,7 @@
 -- unfiltered (p:setResults(list, emptyText) for a message when it's empty).
 
 local fuzzy = require('modules.fuzzy')
+local popupTheme = require('modules.popupTheme')
 
 local searchPanel = {}
 searchPanel.__index = searchPanel
@@ -37,29 +38,22 @@ searchPanel.__index = searchPanel
 local html = [==[
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
-    font: 14px -apple-system, BlinkMacSystemFont, sans-serif; color: #eee;
-    -webkit-user-select: none; cursor: default; }
-  #panel { box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
-    background: rgba(24, 24, 27, 0.86); border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px; overflow: hidden; }
-  #q { flex: none; margin: 12px; padding: 10px 12px; font: inherit; font-size: 17px;
-    color: #fff; background: rgba(255, 255, 255, 0.07); border: none; border-radius: 8px;
-    outline: none; }
-  #q::placeholder { color: rgba(255, 255, 255, 0.35); }
+]==] .. popupTheme.css .. [==[
+  #panel { flex-direction: column; }
+  #q { flex: none; margin: 12px; }
   #list { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
   #list::-webkit-scrollbar { display: none; }
   .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 7px; }
-  .row.sel { background: rgba(10, 132, 255, 0.55); }
+  .row.sel { background: var(--accent); }
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .desc, .detail { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .detail { font-size: 12px; color: rgba(255, 255, 255, 0.45); }
   .row.sel .detail { color: rgba(255, 255, 255, 0.75); }
   .combo { flex: none; font-size: 13px; padding: 2px 7px; border-radius: 5px;
     background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); }
-  .empty { padding: 14px 10px; color: rgba(255, 255, 255, 0.4); }
+  .empty { padding: 14px 10px; color: var(--text-faint); }
   .section { padding: 12px 10px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
-    text-transform: uppercase; color: rgba(255, 255, 255, 0.4); }
+    text-transform: uppercase; color: var(--text-faint); }
   .section:first-child { padding-top: 2px; }
 </style></head><body>
 <div id="panel"><input id="q" autocomplete="off" spellcheck="false"><div id="list"></div></div>

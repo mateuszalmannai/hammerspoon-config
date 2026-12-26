@@ -18,6 +18,8 @@
 --     onCancel = function() end,  -- optional
 --   })
 
+local popupTheme = require('modules.popupTheme')
+
 local promptPanel = {}
 promptPanel.__index = promptPanel
 
@@ -26,23 +28,15 @@ local WIDTH, HEIGHT, CONFIRM_HEIGHT = 640, 132, 84
 local html = [==[
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
-  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
-    font: 14px -apple-system, BlinkMacSystemFont, sans-serif; color: #eee;
-    -webkit-user-select: none; cursor: default; }
-  #panel { box-sizing: border-box; height: 100%; display: flex; flex-direction: column;
-    justify-content: center; gap: 8px; padding: 12px;
-    background: rgba(24, 24, 27, 0.86); border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px; overflow: hidden; }
+]==] .. popupTheme.css .. [==[
+  #panel { flex-direction: column; justify-content: center; gap: 8px; padding: 12px; }
   #title { padding: 0 4px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.85);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #q { padding: 10px 12px; font: inherit; font-size: 17px; color: #fff;
-    background: rgba(255, 255, 255, 0.07); border: none; border-radius: 8px; outline: none; }
-  #q::placeholder { color: rgba(255, 255, 255, 0.35); }
   /* a confirmation has no text box, but the hidden one still takes the keys */
   #panel.confirm #q { position: absolute; opacity: 0; height: 0; padding: 0; }
-  #panel.confirm #title { font-size: 17px; font-weight: 500; color: #fff; }
-  #hint { padding: 0 4px; font-size: 12px; color: rgba(255, 255, 255, 0.4); }
-  #hint.error { color: #FF7878; }
+  #panel.confirm #title { font-size: 17px; font-weight: 500; color: var(--text-strong); }
+  #hint { padding: 0 4px; font-size: 12px; color: var(--text-faint); }
+  #hint.error { color: var(--error); }
 </style></head><body>
 <div id="panel"><div id="title"></div>
 <input id="q" autocomplete="off" spellcheck="false"><div id="hint"></div></div>
