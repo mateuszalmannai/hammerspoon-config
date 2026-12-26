@@ -11,10 +11,11 @@
 <html><head><meta charset="utf-8"><title>Decision tools</title><style>
   /* The look of the other popups (modules/searchPanel.lua), always dark. --bg is
      the translucency of the whole panel: the tools have no background of their
-     own (panel-theme.css). color-scheme has to match theirs, or the iframe
+     own (panel-theme.css). It is less see-through than theirs, as the tools have
+     far more text. color-scheme has to match theirs, or the iframe
      turns opaque. */
   :root { color-scheme: dark;
-    --bg: rgba(24, 24, 27, 0.86); --bar: rgba(255, 255, 255, 0.04); --line: rgba(255, 255, 255, 0.12);
+    --bg: rgba(24, 24, 27, 0.94); --bar: rgba(255, 255, 255, 0.04); --line: rgba(255, 255, 255, 0.12);
     --text: #eee; --dim: rgba(255, 255, 255, 0.55); --sel: rgba(10, 132, 255, 0.55); --selText: #fff; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
     font: 13px -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text); }
