@@ -152,6 +152,8 @@ select option, .data-management-section .filter-select option { background: #2a2
   border: 1px solid var(--border-color);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5) !important;
 }
+.modal-dialog p { white-space: pre-line; }   /* messages with line breaks */
+.modal-dialog .modal-input { box-sizing: border-box; }
 .modal-dialog .btn-confirm { background: var(--primary-dark) !important; }
 .context-menu { padding: 4px; border-radius: var(--radius-md); }
 /* Pareto's right-click menu: its script only sets this class, which the tools

@@ -91,10 +91,14 @@ describe("files.toolPage", function()
     assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
   end)
 
-  it("adds pareto-toasts.js after the Pareto page's scripts, and to no other tool", function()
+  it("adds the scripts Pareto and the decision matrix need after their own, and to no other tool", function()
     local page = '<body><script src="a.js"></script></body>'
-    assert.are.equal('<body><script src="a.js"></script><script src="../pareto-toasts.js"></script>\n</body>',
+    local toasts = '<script src="../pareto-toasts.js"></script>\n'
+    local dialogs = '<script src="../tool-dialogs.js"></script>\n'
+    assert.are.equal('<body><script src="a.js"></script>' .. toasts .. dialogs .. "</body>",
       files.toolPage("tools/pareto-tool.html", page))
+    assert.are.equal('<body><script src="a.js"></script>' .. dialogs .. "</body>",
+      files.toolPage("tools/decision-matrix-tool.html", page))
     assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
   end)
 

@@ -36,6 +36,7 @@ end
 local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 local PARETO_TOASTS = '<script src="../pareto-toasts.js"></script>\n'
+local DIALOGS = '<script src="../tool-dialogs.js"></script>\n'
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one
 local function insertBefore(body, marker, text)
@@ -49,6 +50,8 @@ end
 --   - the risk analysis page doesn't load utils/app-config.js, which its script
 --     can't start without: add it before the page's scripts, unless it's there
 --   - the Pareto script calls a function it doesn't define: pareto-toasts.js adds it
+--   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
+--     makes them use the tools' own
 function files.toolPage(path, body)
     if not path:find("^tools/[^/]+%.html$") then return body end
     body = insertBefore(body, "</head>", THEME)
@@ -57,6 +60,9 @@ function files.toolPage(path, body)
     end
     if path == "tools/pareto-tool.html" then
         body = insertBefore(body, "</body>", PARETO_TOASTS)
+    end
+    if path == "tools/pareto-tool.html" or path == "tools/decision-matrix-tool.html" then
+        body = insertBefore(body, "</body>", DIALOGS)
     end
     return body
 end
