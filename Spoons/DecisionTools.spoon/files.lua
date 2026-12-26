@@ -35,6 +35,7 @@ end
 
 local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
+local PARETO_TOASTS = '<script src="../pareto-toasts.js"></script>\n'
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one
 local function insertBefore(body, marker, text)
@@ -47,11 +48,15 @@ end
 --   - panel-theme.css is linked at the end of <head>, after the page's own styles
 --   - the risk analysis page doesn't load utils/app-config.js, which its script
 --     can't start without: add it before the page's scripts, unless it's there
+--   - the Pareto script calls a function it doesn't define: pareto-toasts.js adds it
 function files.toolPage(path, body)
     if not path:find("^tools/[^/]+%.html$") then return body end
     body = insertBefore(body, "</head>", THEME)
     if path == "tools/risk-analysis-tool.html" and not body:find("utils/app-config.js", 1, true) then
         body = insertBefore(body, "<script src=", APP_CONFIG)
+    end
+    if path == "tools/pareto-tool.html" then
+        body = insertBefore(body, "</body>", PARETO_TOASTS)
     end
     return body
 end

@@ -91,6 +91,13 @@ describe("files.toolPage", function()
     assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
   end)
 
+  it("adds pareto-toasts.js after the Pareto page's scripts, and to no other tool", function()
+    local page = '<body><script src="a.js"></script></body>'
+    assert.are.equal('<body><script src="a.js"></script><script src="../pareto-toasts.js"></script>\n</body>',
+      files.toolPage("tools/pareto-tool.html", page))
+    assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
+  end)
+
   it("works on every copied tool page", function()
     local names = { "cost-benefit", "decision-matrix", "eisenhower-matrix", "history",
       "paired-comparison", "pareto", "pmi", "risk-analysis" }
