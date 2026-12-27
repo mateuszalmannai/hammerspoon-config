@@ -95,7 +95,7 @@ The verdict shows the winner's own score, not its lead. Uncategorized items don'
 **Good to know:**
 
 - "Interesting" competes with the other two, so many interesting items can win the verdict. Read that as "find out more", not as yes or no.
-- The × in a category's header deletes all its items without asking.
+- The × in a category's header deletes all its items, after asking.
 
 <a id="eisenhower-matrix"></a>
 
@@ -385,7 +385,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>pmi-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
 ```
@@ -408,6 +408,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
 - It adds `sample-fixes.js` to the six tools whose "Load Sample" offers "Edge Cases" (all analysis tools but cost-benefit). The message afterwards named the everyday sample instead.
 - It adds `keyboard-fixes.js` to PMI, Eisenhower, paired comparison and the decision matrix, where a question mark couldn't be typed. It also makes Eisenhower's Ctrl+Shift+1-4 work.
+- It adds `pmi-fixes.js` to the PMI page. The × in a category's header deleted all its items without asking.
 - It adds `paired-comparison-fixes.js` to the paired comparison page. Adding an option failed on a missing method, a double-click also answered the next pair, the CSV's ranks were the order of entry, and its win rate was "NaN%" for options without comparisons.
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
 - It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, "Set Custom Score" failed on imported groups, all groups were a priority while their scores were 0, the impact buttons were missing after reopening the tool, and the group cards' screen reader label named a shortcut that doesn't work.
