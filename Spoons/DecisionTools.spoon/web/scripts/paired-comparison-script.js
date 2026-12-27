@@ -296,7 +296,7 @@ class PairedComparison {
         
         this.options.push(option);
         this.optionInput.value = '';
-        this.updateCharCounter();
+        this.charCounterUtil.update();
         this.saveState();
         this.render();
         this.toasts.success('Option added');
@@ -376,6 +376,10 @@ class PairedComparison {
     
     // Show current pair
     showCurrentPair() {
+        this.waitingForNextPair = false;
+        // Restarted during the delay after a choice: there is no pair to show
+        if (!this.isComparing) return;
+
         if (this.currentPairIndex >= this.allPairs.length) {
             this.completeComparisons();
             return;
@@ -402,6 +406,11 @@ class PairedComparison {
     
     // Choose option
     chooseOption(side) {
+        // The answered pair stays on screen for a moment. Ignore clicks until the
+        // next one is shown, or a double-click would answer that one unseen.
+        if (this.waitingForNextPair) return;
+        this.waitingForNextPair = true;
+
         const pair = this.allPairs[this.currentPairIndex];
         const winnerId = side === 'left' ? pair.optionA : pair.optionB;
         const loserId = side === 'left' ? pair.optionB : pair.optionA;
@@ -440,6 +449,8 @@ class PairedComparison {
     
     // Skip comparison
     skipComparison() {
+        if (this.waitingForNextPair) return;
+
         // Move to next pair without recording
         this.currentPairIndex++;
         this.saveState();
@@ -472,12 +483,12 @@ class PairedComparison {
         this.renderResults();
     }
     
-    // Calculate rankings
+    // Calculate rankings. Counts the comparisons from wins and losses, because
+    // results imported from a CSV have no `comparisons`.
     calculateRankings() {
         return this.options.map(opt => {
-            const winRate = opt.comparisons > 0 
-                ? (opt.wins / opt.comparisons) * 100 
-                : 0;
+            const comparisons = opt.wins + opt.losses;
+            const winRate = comparisons > 0 ? (opt.wins / comparisons) * 100 : 0;
             return {...opt, winRate};
         }).sort((a, b) => {
             if (b.winRate !== a.winRate) return b.winRate - a.winRate;
@@ -736,7 +747,6 @@ class PairedComparison {
             return;
         }
 
-        const results = this.calculateRankings();
         const headers = ['Rank', 'Option', 'Wins', 'Losses', 'Win Rate'];
         
         const rowMapper = (item) => [
@@ -747,16 +757,13 @@ class PairedComparison {
             item.winRate + '%'
         ];
 
-        const items = this.options.map((option, index) => {
-            const result = results.find(r => r.name === option.name);
-            return {
-                rank: index + 1,
-                text: option.name,
-                wins: result?.wins || 0,
-                losses: result?.losses || 0,
-                winRate: result ? ((result.wins / (result.wins + result.losses)) * 100).toFixed(1) : 0
-            };
-        });
+        const items = this.calculateRankings().map((option, index) => ({
+            rank: index + 1,
+            text: option.name,
+            wins: option.wins,
+            losses: option.losses,
+            winRate: option.wins + option.losses > 0 ? option.winRate.toFixed(1) : 0
+        }));
 
         this.importExportManager.exportToCSV(items, headers, rowMapper);
     }

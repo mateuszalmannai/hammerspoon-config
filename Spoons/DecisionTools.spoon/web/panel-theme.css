@@ -2,7 +2,7 @@
  * Look of the tools inside the Hammerspoon panel: always dark and translucent,
  * like the other popups (modules/popupTheme.lua). The spoon links this file
  * into every tools/*.html as it serves it (files.toolPage), after the page's
- * own styles, so equal selectors win here and the copied files stay unchanged.
+ * own styles, so equal selectors win here and the pages keep their own look in a browser.
  *
  * Colours that carry meaning (plus/minus, quadrants, scores) are left alone.
  * Don't force `display` on anything the tools show and hide, and don't keep a
