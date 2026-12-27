@@ -46,6 +46,7 @@ class PairedComparison {
         this.winnerName = document.getElementById('winner-name');
         this.winnerStats = document.getElementById('winner-stats');
         this.rerunComparisonBtn = document.getElementById('rerun-comparison-btn');
+        this.useAsCriteriaBtn = document.getElementById('use-as-criteria-btn');
         this.restartBtn = document.getElementById('restart-btn');
         
         this.themeToggle = document.getElementById('theme-toggle');
@@ -140,6 +141,7 @@ class PairedComparison {
         
         // Results buttons
         this.rerunComparisonBtn.addEventListener('click', () => this.rerunComparison());
+        this.useAsCriteriaBtn.addEventListener('click', () => this.useAsCriteria());
         this.restartBtn.addEventListener('click', () => this.confirmRestart());
         
         // Theme toggle
@@ -580,6 +582,20 @@ class PairedComparison {
         this.toasts.info('Starting new comparison with same options');
     }
     
+    // Open the decision matrix with the options as criteria, weighted from 1 (never
+    // won) to 10 (always won). It picks them up in takeOverCriteria().
+    useAsCriteria() {
+        const rankings = this.calculateRankings();
+        const compared = opt => opt.wins + opt.losses > 0;
+        const weight = opt => compared(opt) ? Math.round(1 + 9 * opt.wins / (opt.wins + opt.losses)) : 5;
+
+        localStorage.setItem('criteria_decision-matrix', JSON.stringify({
+            criteria: rankings.map(opt => ({ name: opt.name, weight: weight(opt) })),
+            notCompared: rankings.filter(opt => !compared(opt)).map(opt => opt.name)
+        }));
+        window.location.href = HistoryManager.getToolUrl('decision-matrix');
+    }
+
     // Restart
     restart() {
         this.options = [];

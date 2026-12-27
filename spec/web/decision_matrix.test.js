@@ -70,3 +70,63 @@ test('a sample added to existing data keeps scores of names that have another ID
   assert.equal(tool.options.length, options.length);
   assert.deepEqual(table(tool), table(sample));
 });
+
+// The criteria that "Use as criteria" in paired comparison leaves for the matrix
+async function takeOver(state, handover, answer) {
+  const { page, tool } = open(state, answer);
+  page.storage['criteria_decision-matrix'] = JSON.stringify({ notCompared: [], ...handover });
+  await tool.takeOverCriteria();
+  return { page, tool, weights: plain(tool.criteria.map(c => `${c.name} ${c.weight}`)) };
+}
+const ranked = { criteria: [{ name: 'cost', weight: 10 }, { name: 'Support', weight: 1 }] };
+const empty = { criteria: [], options: [], scores: {} };
+
+test('an empty matrix takes over the ranked criteria without asking, once', async () => {
+  const { page, tool, weights } = await takeOver(empty, ranked);
+  assert.deepEqual(weights, ['cost 10', 'Support 1']);
+  assert.equal(new Set(tool.criteria.map(c => c.id)).size, 2);
+  assert.deepEqual(page.dialogs, []);
+  assert.deepEqual(page.saved.criteria.map(c => c.name), ['cost', 'Support']);
+  assert.deepEqual(page.messages.map(m => m.message), ['2 criteria taken over from the paired comparison']);
+  await tool.takeOverCriteria();
+  assert.equal(tool.criteria.length, 2);
+  assert.equal(page.messages.length, 1);
+});
+
+test('a message names the criteria that were never compared', async () => {
+  const { page } = await takeOver(empty, { ...ranked, notCompared: ['Support'] });
+  assert.equal(page.messages[0].message, '2 criteria taken over from the paired comparison. Never compared, so weight 5: Support');
+});
+
+test('ranked criteria added to a matrix with data set the weight and keep the scores', async () => {
+  const { page, tool, weights } = await takeOver(mine, ranked, 'Add to Existing');
+  assert.deepEqual(page.dialogs[0].buttons.sort(), ['Add to Existing', 'Cancel', 'Replace All']);
+  assert.deepEqual(weights, ['Cost 10', 'Speed 5', 'Support 1']);
+  assert.deepEqual(table(tool), { A: { Cost: 6 } });
+  assert.equal(tool.options[0].weightedScore, 60);
+});
+
+test('ranked criteria can replace a matrix with data', async () => {
+  const { page, tool, weights } = await takeOver(mine, ranked, 'Replace All');
+  assert.deepEqual(weights, ['cost 10', 'Support 1']);
+  assert.deepEqual(plain([tool.options, tool.scores]), [[], {}]);
+  assert.deepEqual(page.saved.options, []);
+});
+
+for (const answer of ['Cancel', 'Esc']) {
+  test(`"${answer}" leaves the matrix as it was`, async () => {
+    const { page, tool, weights } = await takeOver(mine, ranked, answer);
+    assert.deepEqual(weights, ['Cost 8', 'Speed 5']);
+    assert.deepEqual(table(tool), { A: { Cost: 6 } });
+    assert.equal(page.saved, undefined);
+    assert.equal(page.storage['criteria_decision-matrix'], undefined);
+  });
+}
+
+test('ranked criteria that would exceed the maximum of 10 change nothing', async () => {
+  const criteria = Array.from({ length: 9 }, (_, i) => ({ name: `New ${i}`, weight: 5 }));
+  const { page, weights } = await takeOver(mine, { criteria }, 'Add to Existing');
+  assert.deepEqual(weights, ['Cost 8', 'Speed 5']);
+  assert.equal(page.saved, undefined);
+  assert.deepEqual(page.messages, [{ message: 'That would make 11 criteria, but the maximum is 10. Nothing was changed.', type: 'error' }]);
+});

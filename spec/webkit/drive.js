@@ -119,6 +119,26 @@ if (phase === 'reopen') {
   await answer('Replace All');
   await step('the export can be imported', allShown);
   await pause(300);   // some tools save after a delay
+
+  if (tool === 'paired-comparison') {
+    $('#start-btn').click();
+    await until(() => $('#option-left').getClientRects().length);
+    const winner = $('#option-left-name').textContent;
+    $('#option-left').click();
+    await until(() => $('#use-as-criteria-btn').getClientRects().length);
+    // Clicked by the tool's page, as for a user: called from here, the click would
+    // resolve the matrix's address against the panel's
+    const button = $('#use-as-criteria-btn');
+    frame.contentWindow.setTimeout(button.click.bind(button));
+    const weight = entry => [...doc().querySelectorAll('#criteria-list .item')]
+      .find(item => item.querySelector('.item-text').textContent === entry)?.querySelector('.item-weight').dataset.weight;
+    await step('"Use as criteria" opens the matrix with the weights', () =>
+      ENTRIES.every(entry => weight(entry) === (entry === winner ? '10' : '1')));
+    await step('and marks its tab', () => document.querySelector('.tab.sel')?.dataset.file === 'decision-matrix-tool.html');
+    // Back, because the same tool is expected when the panel opens again
+    tab.click();
+    await step('the comparison is still there', () => tab.classList.contains('sel') && allShown());
+  }
 }
 } catch (error) {
   steps['no step fails'] = `${error}, after: ${Object.keys(steps).at(-1)}`;

@@ -160,6 +160,7 @@ Which of these options do I actually prefer? The tool shows two options at a tim
 3. For each pair, click the option you prefer, or press ⌘← or ⌘→.
 4. If you can't decide, click "Skip This Comparison" or press ⌘S.
 5. After the last pair, read the "Results". "Run New Comparison" starts again with the same options.
+6. If the options are criteria for another decision, click "Use as criteria". The decision matrix opens with them as weighted criteria.
 
 **How to read the result:** *n* options give n × (n − 1) / 2 pairs, in random order: 5 options make 10 pairs, 10 options make 45. The ranking uses win rate = wins / (wins + losses) × 100. Equal win rates are ordered by number of wins, then by the order in which you added the options. The first row is the "Top Choice".
 
@@ -185,6 +186,9 @@ flowchart LR
 **Good to know:**
 
 - A skipped pair is left out of the calculation, so an option with few comparisons can rank high.
+- **"Use as criteria"** turns win rates into weights: 1 + 9 × win rate, rounded.
+    - Price, Battery, Screen and Weight with win rates of 100%, 67%, 33% and 0% become criteria with the weights 10, 7, 4 and 1. In the matrix you then only add the laptops and score them.
+    - An option that was never compared gets the weight 5, and a message names it.
 - There is no undo. A second click right after a choice is ignored until the next pair appears.
 - Both export formats can be imported again with their results. The CSV lists the options by rank.
 
@@ -223,6 +227,10 @@ B and A are practically tied. C could still win: a 10 for support would bring it
 - ⌘C switches to adding a criterion (so it doesn't copy text here), ⌘O to adding an option, and ⌘E exports JSON.
 - "Reset Scores" clears the scores but keeps criteria and options.
 - "Add to Existing" matches criteria and options by name. It keeps your scores and only fills empty cells from the file.
+- If you can't say how much each criterion matters, compare the criteria in [paired comparison](#paired-comparison) and click "Use as criteria" there.
+    - An empty matrix takes them over at once. Otherwise you choose between "Add to Existing", "Replace All" and "Cancel".
+    - "Add to Existing" gives a criterion with the same name the new weight and keeps its scores. "Replace All" also removes your options and scores.
+    - If that would make more than 10 criteria, nothing changes and a message says so.
 
 ### Pareto
 

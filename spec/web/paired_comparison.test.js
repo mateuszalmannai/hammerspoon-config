@@ -76,3 +76,21 @@ test('results imported from a CSV, which has no number of comparisons, keep thei
   tool.renderResults();
   assert.equal(tool.winnerStats.textContent, '2 wins, 100.0% win rate');
 });
+
+test('"Use as criteria" opens the decision matrix with a weight from 1 to 10 by win rate', () => {
+  const { page, tool } = open({ options: [option('weight', 0, 3), option('price', 3, 0), option('screen', 1, 2), option('battery', 2, 1)] });
+  tool.useAsCriteria();
+  assert.deepEqual(JSON.parse(page.storage['criteria_decision-matrix']), {
+    criteria: [{ name: 'PRICE', weight: 10 }, { name: 'BATTERY', weight: 7 }, { name: 'SCREEN', weight: 4 }, { name: 'WEIGHT', weight: 1 }],
+    notCompared: [],
+  });
+  assert.equal(page.get('location').href, 'decision-matrix-tool.html');
+});
+
+test('"Use as criteria" gives options that were never compared the weight 5', () => {
+  const { page, tool } = open({ options: [option('a', 0, 1), option('b'), option('c', 1, 0)] });
+  tool.useAsCriteria();
+  const { criteria, notCompared } = JSON.parse(page.storage['criteria_decision-matrix']);
+  assert.deepEqual(criteria.map(c => `${c.name} ${c.weight}`), ['C 10', 'A 1', 'B 5']);
+  assert.deepEqual(notCompared, ['B']);
+});

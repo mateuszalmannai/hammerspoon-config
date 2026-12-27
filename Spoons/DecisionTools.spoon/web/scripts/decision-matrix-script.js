@@ -43,6 +43,7 @@ class DecisionMatrix {
         this.themeManager.loadTheme();
         this.loadState();
         this.render();
+        this.takeOverCriteria();
 
         // Render storage indicator (tool-specific)
         this.storage.renderToolIndicator('#storage-indicator-container');
@@ -922,6 +923,69 @@ class DecisionMatrix {
                 if (score && !row[criterion]) row[criterion] = score;
             });
         });
+    }
+
+    /**
+     * Take over the criteria that "Use as criteria" in paired comparison left
+     * (useAsCriteria()). Unlike mergeImport(), a criterion that exists gets the
+     * new weight. It keeps its scores.
+     */
+    async takeOverCriteria() {
+        const key = 'criteria_decision-matrix';
+        const handover = JSON.parse(localStorage.getItem(key));
+        if (!handover) return;
+        localStorage.removeItem(key);
+
+        const { criteria, notCompared } = handover;
+        const count = `${criteria.length} ${criteria.length === 1 ? 'criterion' : 'criteria'}`;
+        let add = true;
+        if (this.criteria.length > 0 || this.options.length > 0) {
+            add = await ModalManager.confirm(
+                `Take over ${count} from the paired comparison.\n\nClick OK to ADD to existing criteria.\nClick Cancel to REPLACE all data.`,
+                {
+                    title: 'Use as Criteria',
+                    confirmText: 'Add to Existing',
+                    cancelText: 'Replace All'
+                }
+            );
+            // import-export-fixes.js adds the real "Cancel" to this dialog
+            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+        }
+
+        const result = add ? this.criteria.map(c => ({ ...c })) : [];
+        criteria.forEach(({ name, weight }) => {
+            const sameName = result.find(c => c.name.toLowerCase() === name.toLowerCase());
+            if (sameName) {
+                sameName.weight = weight;
+            } else {
+                result.push({ id: this.generateId('crit'), name, weight, createdAt: new Date().toISOString() });
+            }
+        });
+        if (result.length > CONFIG.MAX_CRITERIA) {
+            this.toasts.show(`That would make ${result.length} criteria, but the maximum is ${CONFIG.MAX_CRITERIA}. Nothing was changed.`, { type: 'error' });
+            return;
+        }
+
+        this.importExportManager.createBackup(CONFIG.BACKUP_KEY, {
+            options: this.options,
+            criteria: this.criteria,
+            scores: this.scores
+        }, 3);
+        this.criteria = result;
+        if (!add) {
+            this.options = [];
+            this.scores = {};
+        }
+
+        this.calculateScores();
+        this.saveState();
+        this.render();
+        const unranked = notCompared.length > 0 ? `. Never compared, so weight 5: ${notCompared.join(', ')}` : '';
+        this.toasts.show(`${count} taken over from the paired comparison${unranked}`, {
+            type: 'success',
+            duration: unranked ? 8000 : 3000
+        });
+        this.logger.info('Criteria taken over from the paired comparison', { add });
     }
 
     /**
