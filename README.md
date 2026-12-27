@@ -405,7 +405,7 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
   - Export saves to `~/Downloads` (set `spoon.DecisionTools.downloadDir`).
   - Import opens a file dialog.
   - Which tool answers which question, and how to use each: [web/README.md](Spoons/DecisionTools.spoon/web/README.md).
-  - How the tools are adapted to the popup, and how to update them: [web/DEVELOPMENT.md](Spoons/DecisionTools.spoon/web/DEVELOPMENT.md).
+  - How the tools are adapted to the popup, and how to change them: [web/DEVELOPMENT.md](Spoons/DecisionTools.spoon/web/DEVELOPMENT.md).
 
 ## Automatic behaviour
 

@@ -46,7 +46,7 @@ Risk analysis,Risks sorted by urgency,1
 History,Saved analyses to reopen,1
 ```
 
-What works the same everywhere is under [What all tools share](#what-all-tools-share). How the web app is adapted to the popup and updated is in [DEVELOPMENT.md](DEVELOPMENT.md).
+What works the same everywhere is under [What all tools share](#what-all-tools-share). How the web app is adapted to the popup, and how to change it, is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 <a id="what-all-tools-share"></a>
 

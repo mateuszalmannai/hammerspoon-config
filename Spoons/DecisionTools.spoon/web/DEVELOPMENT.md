@@ -1,24 +1,24 @@
-# How the web app is adapted and updated
+# How the web app is adapted and changed
 
-This is for changing or updating the decision tools. How to use them is in the [guide](README.md).
+This is for changing the decision tools. How to use them is in the [guide](README.md).
 
 ## How it fits together
 
 ```mermaid
 flowchart LR
-    C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
+    C["From the original web app:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
     O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>pmi-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
 ```
 
-`tools/`, `scripts/`, `utils/` and `styles/` are copied unchanged from the Decision-Making Tools Framework (commit 33b594c), a client-side web app. The other files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds the bar to switch between them, and bridges import and export to Lua. A plain webview can't download files or open file pickers on its own.
+`tools/`, `scripts/`, `utils/` and `styles/` come from the Decision-Making Tools Framework (commit 33b594c), a client-side web app. So far they are unchanged. The other files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds the bar to switch between them, and bridges import and export to Lua. A plain webview can't download files or open file pickers on its own.
 
 `panel-theme.css` gives the tools the look of the other popups: always dark, translucent, blue instead of purple. How see-through the panel is is set by `--bg` in `panel.html`.
 
 ## What is adapted
 
-The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files.lua`), so the copied files don't need editing:
+The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files.lua`), so far without editing the original files:
 
 - It corrects help texts and hints that describe missing features or shortcuts the panel takes. `texts.lua` lists them; a spec fails when an updated page no longer has one, so that it can be checked and removed.
 - It links `panel-theme.css` after the page's own styles.
@@ -37,6 +37,8 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `copy-markdown.js` to the seven analysis tools, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
-## Updating the tools
+## This copy is the source
 
-To update the tools, copy `tools/`, `scripts/`, `utils/` and `styles/` over again; the panel needs no changes unless a tool is added or renamed (see `TOOLS` in `panel.html`). If the new version has new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`. Then run `make test` and `make test-web`.
+Since 2026-12-27 this copy is the basis for any further work on the web app: nothing is copied over from the original any more, so `tools/`, `scripts/`, `utils/` and `styles/` may be edited. Fix new bugs there. The fixes listed above are still in files of their own and can be moved into the scripts they correct. What only the popup needs, such as `panel-theme.css` and the shortcuts in `texts.lua`, stays separate, so that the tools also work in a browser.
+
+When a tool is added or renamed, change `TOOLS` in `panel.html` too. For new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`. Then run `make test` and `make test-web`.
