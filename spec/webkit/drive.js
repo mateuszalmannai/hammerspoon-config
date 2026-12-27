@@ -202,6 +202,11 @@ if (phase === 'reopen') {
     steps['the due entry comes first'] = $('.journal-entry').matches('.due') && $('.journal-entry h3').textContent === 'Zebra one';
     $('.review-btn').click();
     $('.review-form [name="outcome"]').value = 'It worked';
+    $('.review-form [name="outcome"]').dispatchEvent(new Event('input', { bubbles: true }));
+    openToolFile({ file: 'pmi-tool.html' });
+    await until(() => document.querySelector('.tab.sel')?.dataset.file === 'pmi-tool.html');
+    openToolFile({ file: 'decision-journal-tool.html' });
+    await step('an unsaved review survives a look at another tool', () => tab.classList.contains('sel') && $('.review-form [name="outcome"]')?.value === 'It worked');
     $('.review-form [name="result"]').value = 'yes';
     $('.review-form [name="quality"]').value = 'good';
     $('.review-form').requestSubmit();

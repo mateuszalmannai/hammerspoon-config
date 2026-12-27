@@ -8,6 +8,7 @@
 const CONFIG = {
     STORAGE_KEY: APP_CONFIG.DECISION_JOURNAL.STORAGE_KEY,
     DRAFT_KEY: 'decision_journal_draft',
+    REVIEW_DRAFTS_KEY: 'decision_journal_review_drafts',
     BACKUP_KEY: 'decision_journal_backup',
     DEFAULT_CONFIDENCE: 70,
     DEFAULT_REVIEW_MONTHS: 3,
@@ -54,6 +55,7 @@ class DecisionJournal {
         this.setupEventListeners();
         this.loadState();
         this.loadDraft();
+        this.loadReviewDraft();
         this.render();
         this.takeOverDecision();
         this.storage.renderToolIndicator('#storage-indicator-container');
@@ -280,6 +282,49 @@ class DecisionJournal {
         this.listEl.querySelector('.review-form textarea')?.focus();
     }
 
+    // The unsaved reviews by entry id, the one typed in last at the end
+    readReviewDrafts() {
+        try {
+            return JSON.parse(localStorage.getItem(CONFIG.REVIEW_DRAFTS_KEY)) ?? {};
+        } catch (error) {
+            this.logger.warn('Unreadable review drafts dropped', error);
+            return {};
+        }
+    }
+
+    writeReviewDrafts(drafts) {
+        if (Object.keys(drafts).length > 0) {
+            localStorage.setItem(CONFIG.REVIEW_DRAFTS_KEY, JSON.stringify(drafts));
+        } else {
+            localStorage.removeItem(CONFIG.REVIEW_DRAFTS_KEY);
+        }
+    }
+
+    // Keep what the review form holds; an empty form leaves no draft
+    saveReviewDraft(id, values = {}) {
+        const { [id]: previous, ...drafts } = this.readReviewDrafts();
+        if (Object.values(values).some(value => value.trim())) drafts[id] = values;
+        this.writeReviewDrafts(drafts);
+    }
+
+    // Only an entry that still awaits its review can have a draft of it
+    pruneReviewDrafts() {
+        const open = new Set(this.entries.filter(entry => !entry.review).map(entry => entry.id));
+        this.writeReviewDrafts(Object.fromEntries(Object.entries(this.readReviewDrafts()).filter(([id]) => open.has(id))));
+    }
+
+    // Open the review again that you were in the middle of
+    loadReviewDraft() {
+        this.pruneReviewDrafts();
+        this.reviewingId = Object.keys(this.readReviewDrafts()).at(-1) ?? null;
+    }
+
+    cancelReview(id) {
+        this.saveReviewDraft(id);
+        this.reviewingId = null;
+        this.render();
+    }
+
     saveReview(id, { outcome, result, quality }) {
         const entry = this.entries.find(e => e.id === id);
         if (!entry || entry.review) return;
@@ -415,10 +460,15 @@ class DecisionJournal {
             this.element('p', { className: 'journal-hint', text: 'After saving, the entry can no longer be edited.' }),
             this.element('div', { className: 'journal-actions' },
                 this.element('button', { type: 'submit', className: 'btn-primary', text: 'Save review' }),
-                this.button('Cancel', 'btn-text', () => this.startReview(entry.id))));
+                this.button('Cancel', 'btn-text', () => this.cancelReview(entry.id))));
+        const values = () => Object.fromEntries(new FormData(form));
+        for (const [name, value] of Object.entries(this.readReviewDrafts()[entry.id] ?? {})) {
+            form.querySelector(`[name="${name}"]`).value = value;
+        }
+        form.addEventListener('input', () => this.saveReviewDraft(entry.id, values()));
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            this.saveReview(entry.id, Object.fromEntries(new FormData(form)));
+            this.saveReview(entry.id, values());
         });
         return form;
     }
@@ -551,6 +601,7 @@ class DecisionJournal {
 
     saveState() {
         this.storage.save({ entries: this.entries });
+        this.pruneReviewDrafts();
         this.storage.updateToolIndicator();
         StorageManager.checkStorageAndWarn(this.toasts);
     }

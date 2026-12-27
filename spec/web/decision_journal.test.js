@@ -81,6 +81,26 @@ test('a reviewed entry is locked', async () => {
   assert.equal(tool.entries[0].review.outcome, 'Fine');
 });
 
+test('an unsaved review is kept per entry until it is saved, emptied or its entry is gone', () => {
+  const { page, tool } = journal([open('a', '2020-01-01'), open('b', '2020-01-01'), open('c', '2020-01-01')]);
+  const drafts = () => Object.keys(JSON.parse(page.storage.decision_journal_review_drafts ?? '{}'));
+  tool.saveReviewDraft('a', { outcome: 'Half', result: '', quality: '' });
+  tool.saveReviewDraft('b', { outcome: '', result: 'no', quality: '' });
+  tool.saveReviewDraft('c', { outcome: 'Third', result: '', quality: '' });
+  tool.saveReviewDraft('a', { outcome: 'Half typed', result: '', quality: '' });
+  assert.equal(tool.readReviewDrafts().a.outcome, 'Half typed');
+
+  tool.loadReviewDraft();
+  assert.equal(tool.reviewingId, 'a', 'the review typed in last opens again');
+
+  tool.saveReview('a', { outcome: 'Half typed', result: 'yes', quality: 'good' });
+  assert.deepEqual(drafts(), ['b', 'c']);
+  tool.saveReviewDraft('b', { outcome: ' ', result: '', quality: '' });
+  assert.deepEqual(drafts(), ['c']);
+  tool.replaceEntries([]);
+  assert.deepEqual(drafts(), []);
+});
+
 test('calibration needs three reviews and counts per confidence', () => {
   const list = [reviewed('1', 80, 'yes'), reviewed('2', 80, 'no'), reviewed('3', 80, 'partly'), reviewed('4', 95, 'yes')];
   assert.equal(journal(list.slice(0, 2)).tool.getCalibration().length, 0);

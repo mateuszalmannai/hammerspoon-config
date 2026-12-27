@@ -455,6 +455,6 @@ Was that a good decision? The journal keeps what you decided, what you expected 
 
 - The result and the quality of the decision are separate questions, because a good decision can turn out badly.
 - You can edit an entry until it is reviewed, for example to move the date. After that you can only delete it.
-- What you type in the form for a decision is kept while you look at another tool. A review isn't, so save it before you switch.
+- What you type is kept while you look at another tool, both in the form for a decision and in a review. "Cancel" in a review discards it.
 - "Import" with "Add to Existing" skips entries you already have, even if the file has a review for them. A CSV file has no line breaks within a text; JSON keeps them.
 - The reminder needs Hammerspoon. In a browser, the due entries are only at the top of the list.
