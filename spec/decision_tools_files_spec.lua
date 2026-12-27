@@ -102,7 +102,7 @@ describe("files.toolPage", function()
     end
     assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js copy-markdown.js pmi-markdown.js",
       added("pmi"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js", added("eisenhower-matrix"))
+    assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js copy-markdown.js eisenhower-matrix-markdown.js", added("eisenhower-matrix"))
     assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js", added("risk-analysis"))
     assert.are.equal("import-export-fixes.js restore-fixes.js", added("cost-benefit"))
     assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js paired-comparison-fixes.js",

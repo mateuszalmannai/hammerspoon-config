@@ -44,7 +44,7 @@ local IMPORT_EXPORT, RESTORE, DIALOGS = "import-export-fixes.js", "restore-fixes
 local KEYBOARD, SAMPLES, COPY = "keyboard-fixes.js", "sample-fixes.js", "copy-markdown.js"
 local SCRIPTS = {
     ["pmi"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "pmi-markdown.js" },
-    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD },
+    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "eisenhower-matrix-markdown.js" },
     ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "paired-comparison-fixes.js" },
     ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "decision-matrix-fixes.js", DIALOGS,
         COPY, "decision-matrix-markdown.js" },

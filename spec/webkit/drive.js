@@ -2,7 +2,7 @@
 // run.swift runs this as the body of an async function with `tool` and `phase`.
 // `steps` maps each step to true, or to what was seen instead.
 const ENTRIES = ['Zebra one', 'Zebra two'];
-const COPIES = ['pmi', 'decision-matrix'];   // the tools with "Copy as Markdown"
+const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix'];   // the tools with "Copy as Markdown"
 const steps = {};
 const doc = () => frame.contentDocument;
 const $ = selector => doc().querySelector(selector);
@@ -46,6 +46,13 @@ if (phase === 'reopen') {
 } else {
   steps['it starts empty'] = !ENTRIES.some(shown);
 
+  if (COPIES.includes(tool)) {
+    const before = messages().length;
+    $('#copy-markdown-btn').click();
+    await step('without a result there is nothing to copy', () => toasts().some(t => t.includes('Nothing to copy yet')));
+    steps['and nothing is copied'] = !messages().slice(before).some(m => m.type === 'copy');
+  }
+
   for (const [i, entry] of ENTRIES.entries()) {
     if (tool === 'decision-matrix') {
       $('#input-type').value = [...$('#input-type').options][i].value;   // one criterion, one option
@@ -69,13 +76,6 @@ if (phase === 'reopen') {
     });
   }
 
-  if (COPIES.includes(tool)) {
-    const before = messages().length;
-    $('#copy-markdown-btn').click();
-    await step('without a result there is nothing to copy', () => toasts().some(t => t.includes('Nothing to copy yet')));
-    steps['and nothing is copied'] = !messages().slice(before).some(m => m.type === 'copy');
-  }
-
   const samples = tool === 'cost-benefit' ? ['technical', 'everyday'] : ['technical', 'everyday', 'edge-cases'];
   for (const type of samples) {
     $('#load-sample-btn').click();
@@ -87,7 +87,7 @@ if (phase === 'reopen') {
     if (COPIES.includes(tool) && type === 'everyday') {
       const before = messages().length;
       $('#copy-markdown-btn').click();
-      await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n\*\*Result:\*\* /.test(m.text)));
+      await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n(\*\*Result:\*\* |### )/.test(m.text)));
     }
   }
 

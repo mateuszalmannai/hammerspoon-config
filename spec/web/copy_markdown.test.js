@@ -99,3 +99,20 @@ test('PMI: nothing to copy while no item is sorted', () => {
   assert.equal(pmi([]).toMarkdown(), null);
   assert.equal(pmi([arguments_[5]]).toMarkdown(), null);
 });
+
+test('Eisenhower: the tasks by quadrant, without empty quadrants', () => {
+  const tasks = [{ text: 'Book a room', quadrant: 'schedule' }, { text: 'Fix the *login*\nthen tell support', quadrant: 'do-first' }, { text: 'Plan the budget', quadrant: 'schedule' }];
+  const eisenhower = list => openPage('eisenhower-matrix').tool('EisenhowerMatrix', { tasks: list });
+  assert.equal(eisenhower(tasks).toMarkdown(), `## Eisenhower Matrix
+
+### Do First (Urgent & Important)
+
+- Fix the \\*login\\* then tell support
+
+### Schedule (Not Urgent & Important)
+
+- Book a room
+- Plan the budget
+`);
+  assert.equal(eisenhower([]).toMarkdown(), null);
+});
