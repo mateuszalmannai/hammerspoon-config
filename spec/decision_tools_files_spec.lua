@@ -107,9 +107,9 @@ describe("files.toolPage", function()
     assert.are.equal("import-export-fixes.js copy-markdown.js cost-benefit-markdown.js", added("cost-benefit"))
     assert.are.equal("import-export-fixes.js copy-markdown.js paired-comparison-markdown.js",
       added("paired-comparison"))
-    assert.are.equal("import-export-fixes.js tool-dialogs.js copy-markdown.js decision-matrix-markdown.js",
+    assert.are.equal("import-export-fixes.js copy-markdown.js decision-matrix-markdown.js",
       added("decision-matrix"))
-    assert.are.equal("import-export-fixes.js tool-dialogs.js copy-markdown.js pareto-markdown.js",
+    assert.are.equal("import-export-fixes.js copy-markdown.js pareto-markdown.js",
       added("pareto"))
     assert.are.equal("", added("history"))
     assert.are.equal("", added("new"))

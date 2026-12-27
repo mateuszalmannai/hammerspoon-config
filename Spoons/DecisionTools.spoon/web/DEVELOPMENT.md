@@ -7,7 +7,7 @@ This is for changing the decision tools. How to use them is in the [guide](READM
 ```mermaid
 flowchart LR
     C["From the original web app:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css<br>tool-dialogs.js<br>import-export-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css<br>import-export-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
 ```
@@ -25,10 +25,9 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
 - It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
 - It adds `copy-markdown.js` to the seven analysis tools, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
-- It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 ## This copy is the source
 
-Since 2026-12-27 this copy is the basis for any further work on the web app: nothing is copied over from the original any more, so `tools/`, `scripts/`, `utils/` and `styles/` may be edited. Fix new bugs there. `import-export-fixes.js` can still be moved into the scripts it corrects. What only the popup needs, such as `panel-theme.css` and the shortcuts in `texts.lua`, stays separate, so that the tools also work in a browser.
+Since 2026-12-27 this copy is the basis for any further work on the web app: nothing is copied over from the original any more, so `tools/`, `scripts/`, `utils/` and `styles/` may be edited. Fix new bugs there. Ask with `ModalManager`, not `prompt()` or `confirm()`: Hammerspoon shows those as white system dialogs. `import-export-fixes.js` can still be moved into the scripts it corrects. What only the popup needs, such as `panel-theme.css` and the shortcuts in `texts.lua`, stays separate, so that the tools also work in a browser.
 
 When a tool is added or renamed, change `TOOLS` in `panel.html` too. For new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`. Then run `make test` and `make test-web`.

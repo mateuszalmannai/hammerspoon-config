@@ -40,13 +40,13 @@ local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
-local IMPORT_EXPORT, DIALOGS, COPY = "import-export-fixes.js", "tool-dialogs.js", "copy-markdown.js"
+local IMPORT_EXPORT, COPY = "import-export-fixes.js", "copy-markdown.js"
 local SCRIPTS = {
     ["pmi"] = { IMPORT_EXPORT, COPY, "pmi-markdown.js" },
     ["eisenhower-matrix"] = { IMPORT_EXPORT, COPY, "eisenhower-matrix-markdown.js" },
     ["paired-comparison"] = { IMPORT_EXPORT, COPY, "paired-comparison-markdown.js" },
-    ["decision-matrix"] = { IMPORT_EXPORT, DIALOGS, COPY, "decision-matrix-markdown.js" },
-    ["pareto"] = { IMPORT_EXPORT, DIALOGS, COPY, "pareto-markdown.js" },
+    ["decision-matrix"] = { IMPORT_EXPORT, COPY, "decision-matrix-markdown.js" },
+    ["pareto"] = { IMPORT_EXPORT, COPY, "pareto-markdown.js" },
     ["risk-analysis"] = { IMPORT_EXPORT, COPY, "risk-analysis-markdown.js" },
     ["cost-benefit"] = { IMPORT_EXPORT, COPY, "cost-benefit-markdown.js" },
 }
@@ -74,8 +74,6 @@ end
 --   - panel-theme.css is linked at the end of <head>, after the page's own styles
 --   - the risk analysis page doesn't load utils/app-config.js, which its script
 --     can't start without: add it before the page's scripts, unless it's there
---   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
---     makes them use the tools' own
 --   - import-export-fixes.js corrects bugs in import and export; it says which
 --   - copy-markdown.js adds a "Copy as Markdown" button; the *-markdown.js files
 --     say what each tool copies

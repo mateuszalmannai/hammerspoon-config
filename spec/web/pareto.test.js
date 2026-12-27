@@ -32,7 +32,6 @@ test('an imported group can get a custom score', async () => {
     await tool.handleImport(file('x.json', JSON.stringify({ data: [{ id: 'g', type: 'group', text: 'Billing' }] })));
     assert.equal(plain(tool.groups)[0].customScore, 0, answer);
     let asked;
-    page.get('window').prompt = (_, value) => { asked = value; return '7'; };
     page.get('ModalManager').prompt = async (_, value) => { asked = value; return '7'; };
     await tool.setCustomScore(tool.groups[0].id);
     assert.equal(asked, '0');

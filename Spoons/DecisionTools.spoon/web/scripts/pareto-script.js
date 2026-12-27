@@ -273,8 +273,10 @@ class ParetoAnalyzer {
     }
 
     // Create new group
-    createGroup(providedName = null) {
-        const name = providedName || prompt('Enter group name:');
+    async createGroup(providedName = null) {
+        const name = providedName || await ModalManager.prompt('Enter group name:', '', {
+            title: 'New group', confirmText: 'Create'
+        });
         if (!name || !name.trim()) return;
         
         const group = {
@@ -553,18 +555,18 @@ class ParetoAnalyzer {
     }
 
     // Delete group
-    deleteGroup(groupId) {
+    async deleteGroup(groupId) {
         const group = this.groups.find(g => g.id === groupId);
         if (!group) return;
         
         const itemsInGroup = this.items.filter(i => i.groupId === groupId);
         if (itemsInGroup.length > 0) {
-            const confirm = window.confirm(`This group has ${itemsInGroup.length} items. Move them to ungrouped?`);
-            if (confirm) {
-                itemsInGroup.forEach(item => item.groupId = null);
-            } else {
-                return;
-            }
+            const confirmed = await ModalManager.confirm(
+                `This group has ${itemsInGroup.length} items. Move them to ungrouped?`,
+                { title: 'Delete group', confirmText: 'Delete' }
+            );
+            if (!confirmed) return;
+            itemsInGroup.forEach(item => item.groupId = null);
         }
         
         this.groups = this.groups.filter(g => g.id !== groupId);
@@ -573,11 +575,13 @@ class ParetoAnalyzer {
     }
 
     // Rename group
-    renameGroup(groupId) {
+    async renameGroup(groupId) {
         const group = this.groups.find(g => g.id === groupId);
         if (!group) return;
         
-        const newName = prompt('Enter new group name:', group.name);
+        const newName = await ModalManager.prompt('Enter new group name:', group.name, {
+            title: 'Rename group', confirmText: 'Rename'
+        });
         if (!newName || !newName.trim()) return;
         
         group.name = newName.trim();
@@ -633,11 +637,13 @@ class ParetoAnalyzer {
     }
 
     // Change group color
-    changeGroupColor(groupId) {
+    async changeGroupColor(groupId) {
         const group = this.groups.find(g => g.id === groupId);
         if (!group) return;
         
-        const newColor = prompt('Enter color (hex):', group.color);
+        const newColor = await ModalManager.prompt('Enter color (hex):', group.color || '', {
+            title: 'Change color', confirmText: 'Change'
+        });
         if (!newColor || !newColor.trim()) return;
         
         group.color = newColor.trim();
@@ -647,11 +653,13 @@ class ParetoAnalyzer {
     }
 
     // Set custom score
-    setCustomScore(groupId) {
+    async setCustomScore(groupId) {
         const group = this.groups.find(g => g.id === groupId);
         if (!group) return;
         
-        const scoreStr = prompt('Enter custom score (0-10000):', group.customScore.toString());
+        const scoreStr = await ModalManager.prompt('Enter custom score (0-10000):', group.customScore.toString(), {
+            title: 'Set custom score', confirmText: 'Set'
+        });
         if (scoreStr === null) return;
         
         const score = parseFloat(scoreStr);

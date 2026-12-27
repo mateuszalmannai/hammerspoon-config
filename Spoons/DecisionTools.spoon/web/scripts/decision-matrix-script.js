@@ -308,12 +308,15 @@ class DecisionMatrix {
     /**
      * Delete criterion
      */
-    deleteCriteria(id) {
+    async deleteCriteria(id) {
         const criterion = this.criteria.find(c => c.id === id);
         if (!criterion) return;
 
-        const confirmDelete = confirm(`Delete criterion "${criterion.name}"?\n\nThis will remove all scores for this criterion.`);
-        if (!confirmDelete) return;
+        const confirmed = await ModalManager.confirm(
+            `Delete criterion "${criterion.name}"?\n\nThis will remove all scores for this criterion.`,
+            { title: 'Delete criterion', confirmText: 'Delete' }
+        );
+        if (!confirmed) return;
 
         // Remove criterion
         this.criteria = this.criteria.filter(c => c.id !== id);
@@ -376,12 +379,15 @@ class DecisionMatrix {
     /**
      * Delete option
      */
-    deleteOption(id) {
+    async deleteOption(id) {
         const option = this.options.find(o => o.id === id);
         if (!option) return;
 
-        const confirmDelete = confirm(`Delete option "${option.name}"?\n\nThis will remove all scores for this option.`);
-        if (!confirmDelete) return;
+        const confirmed = await ModalManager.confirm(
+            `Delete option "${option.name}"?\n\nThis will remove all scores for this option.`,
+            { title: 'Delete option', confirmText: 'Delete' }
+        );
+        if (!confirmed) return;
 
         // Remove option
         this.options = this.options.filter(o => o.id !== id);
