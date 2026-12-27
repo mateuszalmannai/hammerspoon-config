@@ -1,0 +1,32 @@
+// Fixes for the paired comparison tool. The spoon adds this file after its
+// script (files.toolPage), before the tool starts.
+(() => {
+  // After a choice the pair stays on screen for a moment, but the tool has
+  // already moved on: a second click answered the next pair, unseen. Ignore
+  // choices until that pair is shown.
+  const { chooseOption, skipComparison, showCurrentPair, handleExportCSV } = PairedComparison.prototype;
+  PairedComparison.prototype.chooseOption = function (side) {
+    if (this.waitingForNextPair) return;
+    this.waitingForNextPair = true;
+    chooseOption.call(this, side);
+  };
+  PairedComparison.prototype.skipComparison = function () {
+    if (!this.waitingForNextPair) skipComparison.call(this);
+  };
+  PairedComparison.prototype.showCurrentPair = function () {
+    this.waitingForNextPair = false;
+    // Restarted in the meantime: there is no pair to show
+    if (this.isComparing) showCurrentPair.call(this);
+  };
+
+  // The CSV numbers the options in the order they were added; give it the ranking
+  PairedComparison.prototype.handleExportCSV = function () {
+    const { options } = this;
+    this.options = this.calculateRankings();
+    try {
+      return handleExportCSV.call(this);
+    } finally {
+      this.options = options;
+    }
+  };
+})();

@@ -77,7 +77,7 @@ function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
   }
 
   const show = (message, options = {}) => { page.messages.push({ message, type: options.type }); };
-  page.toasts = { show, success: m => show(m, { type: 'success' }), error: m => show(m, { type: 'error' }) };
+  page.toasts = { show, success: m => show(m, { type: 'success' }), info: m => show(m, { type: 'info' }), error: m => show(m, { type: 'error' }) };
   page.get = expression => vm.runInContext(expression, context);
   // A tool that hasn't started. `managerOptions` are those its constructor passes.
   page.tool = (className, fields, managerOptions = () => ({})) => {
