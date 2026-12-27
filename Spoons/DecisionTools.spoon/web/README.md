@@ -13,6 +13,39 @@ Eight small tools for making and recording decisions, in one popup: Hyper+D show
 | A plan: what could go wrong? | [Risk analysis](#risk-analysis) | Risks sorted by urgency | ⌘6 |
 | An earlier decision: why? | [History](#history) | Saved analyses to reopen | ⌘8 |
 
+The same as a picture: your question on the left, the tool in the middle and what you get on the right. The widths mean nothing.
+
+```mermaid
+---
+config:
+  sankey:
+    showValues: false
+    width: 1000
+    height: 520
+    linkColor: source
+    nodeAlignment: justify
+---
+sankey-beta
+
+One idea: should I do it?,PMI,1
+One idea: should I do it?,Cost-benefit,1
+Several options: which one?,Decision matrix,1
+Several options: which one?,Paired comparison,1
+Many tasks: what first?,Paired comparison,1
+Many tasks: what first?,Eisenhower matrix,1
+Many problems: where to start?,Pareto,1
+A plan: what could go wrong?,Risk analysis,1
+An earlier decision: why?,History,1
+PMI,Arguments weighed up,1
+Cost-benefit,Net benefit in euros,1
+Decision matrix,Ranking by weighted criteria,1
+Paired comparison,Ranking by gut preference,2
+Eisenhower matrix,"Do, schedule, delegate or drop",1
+Pareto,The few groups that matter most,1
+Risk analysis,Risks sorted by urgency,1
+History,Saved analyses to reopen,1
+```
+
 What works the same everywhere is under [What all tools share](#what-all-tools-share). How the web app is adapted to the popup and updated is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 <a id="what-all-tools-share"></a>
