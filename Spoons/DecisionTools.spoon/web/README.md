@@ -58,6 +58,7 @@ The seven analysis tools (all but History) also have the same row of buttons:
 - **"History"** saves a copy of the current state under a title you enter. To reopen it, go to the History tab.
 - **"Load Sample"** fills the tool with example data.
 - **"Export..."** saves a JSON or CSV file to `~/Downloads`.
+- **"Copy as Markdown"** copies the result and what it is based on, for pasting into your notes. If something is missing, such as scores or skipped pairs, the text says so. Add the question yourself, because the tools don't ask for one.
 - **"Import"** reads JSON or CSV, up to 5 MB and 1,000 entries.
 - **"Clear All"** empties the tool, after asking.
 
@@ -94,7 +95,6 @@ The verdict shows the winner's own score, not its lead. Uncategorized items don'
 **Good to know:**
 
 - "Interesting" competes with the other two, so many interesting items can win the verdict. Read that as "find out more", not as yes or no.
-- "Copy as Markdown", next to "Export...", copies the verdict, the three scores and the items of each category for pasting into your notes.
 - The × in a category's header deletes all its items without asking.
 
 <a id="eisenhower-matrix"></a>
@@ -217,7 +217,6 @@ B and A are practically tied. C could still win: a 10 for support would bring it
 - An unscored cell (`-`) counts as 0, so fill in every cell before you trust the ranking.
 - You can add up to 10 criteria and 10 options.
 - ⌘C switches to adding a criterion (so it doesn't copy text here), ⌘O to adding an option, and ⌘E exports JSON.
-- "Copy as Markdown", next to "Export...", copies the ranking and the score table for pasting into your notes, and says how many scores are missing.
 - "Reset Scores" clears the scores but keeps criteria and options.
 - "Add to Existing" matches criteria and options by name. It keeps your scores and only fills empty cells from the file.
 
@@ -386,7 +385,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>pmi-markdown.js<br>decision-matrix-markdown.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
 ```
@@ -413,7 +412,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
 - It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, "Set Custom Score" failed on imported groups, all groups were a priority while their scores were 0, the impact buttons were missing after reopening the tool, and the group cards' screen reader label named a shortcut that doesn't work.
 - It adds `history-fixes.js` to the History page, which didn't know the cost-benefit tool and had no place for its messages.
-- It adds `copy-markdown.js` to PMI and the decision matrix, and after it the tool's own `pmi-markdown.js` or `decision-matrix-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
+- It adds `copy-markdown.js` to the seven analysis tools, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no
