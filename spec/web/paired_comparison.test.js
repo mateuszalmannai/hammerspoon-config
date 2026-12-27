@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage, file } = require('./page.js');
+const { openPage, file, plain } = require('./page.js');
 
 const option = (id, wins = 0, losses = 0) => ({ id, name: id.toUpperCase(), wins, losses, comparisons: wins + losses });
 
@@ -94,3 +94,77 @@ test('"Use as criteria" gives options that were never compared the weight 5', ()
   assert.deepEqual(criteria.map(c => `${c.name} ${c.weight}`), ['C 10', 'A 1', 'B 5']);
   assert.deepEqual(notCompared, ['B']);
 });
+
+// The tasks that "Compare in pairs" in the Eisenhower matrix leaves
+const KEY = 'options_paired-comparison';
+async function takeOver(names, { answer, ...fields } = {}) {
+  const page = openPage('paired-comparison', { answer, storage: { [KEY]: JSON.stringify({ options: names }) } });
+  const tool = page.tool('PairedComparison', {
+    options: [], comparisons: [], allPairs: [], currentPairIndex: 0, isComparing: false,
+    showInputSection() { this.inputShown = true; }, ...fields,
+  });
+  await tool.takeOverOptions();
+  return { page, tool, list: plain(tool.options.map(o => `${o.name} ${o.wins}-${o.losses}`)) };
+}
+// A finished comparison of A and B
+const finished = () => ({
+  options: [option('a', 1, 0), option('b', 0, 1)], allPairs: [{ optionA: 'a', optionB: 'b' }], comparisons: [{ winner: 'a' }], currentPairIndex: 1,
+});
+
+test('an empty comparison takes over the tasks without asking, once', async () => {
+  const { page, tool, list } = await takeOver(['Taxes', 'Billing']);
+  assert.deepEqual(list, ['Taxes 0-0', 'Billing 0-0']);
+  assert.equal(new Set(tool.options.map(o => o.id)).size, 2);
+  assert.deepEqual(page.dialogs, []);
+  assert.equal(page.saved.options.length, 2);
+  assert.deepEqual(page.messages.map(m => m.message), ['2 tasks taken over from the Eisenhower matrix']);
+  await tool.takeOverOptions();
+  assert.equal(tool.options.length, 2);
+});
+
+test('added tasks clear the results, which lack their pairs', async () => {
+  const { page, tool, list } = await takeOver(['a', 'Taxes'], { answer: 'Add to Existing', ...finished() });
+  assert.deepEqual(page.dialogs[0].buttons.sort(), ['Add to Existing', 'Cancel', 'Replace All']);
+  assert.match(page.dialogs[0].message, /The comparisons made so far are cleared/);
+  assert.deepEqual(list, ['A 0-0', 'B 0-0', 'Taxes 0-0']);
+  assert.deepEqual(page.saved, { options: plain(tool.options), comparisons: [], allPairs: [], currentPairIndex: 0, isComparing: false });
+  assert.ok(tool.inputShown);
+  assert.equal(page.messages[0].message, '1 task taken over from the Eisenhower matrix. Already there: 1');
+});
+
+test('the question only mentions comparisons when there are some', async () => {
+  const { page } = await takeOver(['Taxes'], { answer: 'Add to Existing', options: [option('a')] });
+  assert.doesNotMatch(page.dialogs[0].message, /cleared/);
+});
+
+test('when every task is already there, the results stay', async () => {
+  const { page, tool, list } = await takeOver(['a', 'b'], { answer: 'Add to Existing', ...finished() });
+  assert.deepEqual(list, ['A 1-0', 'B 0-1']);
+  assert.equal(tool.comparisons.length, 1);
+  assert.equal(page.saved, undefined);
+  assert.equal(page.messages[0].message, 'No new tasks from the Eisenhower matrix. Already there: 2');
+});
+
+test('the tasks can replace the options', async () => {
+  const { tool, list } = await takeOver(['a', 'Taxes'], { answer: 'Replace All', ...finished() });
+  assert.deepEqual(list, ['a 0-0', 'Taxes 0-0']);
+  assert.equal(tool.comparisons.length, 0);
+});
+
+test('more than 10 options change nothing', async () => {
+  const options = Array.from({ length: 9 }, (_, i) => option(`o${i}`));
+  const { page, tool } = await takeOver(['Taxes', 'Billing'], { answer: 'Add to Existing', options });
+  assert.equal(tool.options.length, 9);
+  assert.equal(page.saved, undefined);
+  assert.deepEqual(page.messages, [{ message: 'That would make 11 options, but the maximum is 10. Nothing was changed.', type: 'error' }]);
+});
+
+for (const answer of ['Cancel', 'Esc']) {
+  test(`"${answer}" leaves the comparison as it was`, async () => {
+    const { page, tool, list } = await takeOver(['Taxes'], { answer, ...finished() });
+    assert.deepEqual(list, ['A 1-0', 'B 0-1']);
+    assert.equal(tool.comparisons.length, 1);
+    assert.equal(page.saved, undefined);
+    assert.equal(page.storage[KEY], undefined);
+  });
+}

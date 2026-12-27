@@ -108,6 +108,7 @@ class EisenhowerMatrix {
 
         // Save to history button
         this.saveHistoryBtn = document.getElementById('save-history-btn');
+        this.compareInPairsBtn = document.getElementById('compare-in-pairs-btn');
     }
     
     setupEventListeners() {
@@ -142,6 +143,7 @@ class EisenhowerMatrix {
         this.importFile.addEventListener('change', (e) => this.handleImportFile(e));
         this.exportSelect.addEventListener('change', (e) => this.handleExport(e));
         this.saveHistoryBtn.addEventListener('click', () => this.handleSaveToHistory());
+        this.compareInPairsBtn.addEventListener('click', () => this.compareInPairs());
 
         // Help modal
         this.helpToggle.addEventListener('click', () => {
@@ -514,6 +516,8 @@ class EisenhowerMatrix {
                 countEl.textContent = `(${count})`;
             }
         });
+        const doFirst = this.tasks.filter(t => t.quadrant === QUADRANTS.DO_FIRST).length;
+        this.compareInPairsBtn.style.display = doFirst >= APP_CONFIG.PAIRED_COMPARISON.MIN_OPTIONS ? '' : 'none';
     }
     
     updateEmptyStates() {
@@ -909,6 +913,26 @@ class EisenhowerMatrix {
         if (added.length < tasks.length) parts.push(`Already there: ${tasks.length - added.length}`);
         this.toasts.show(parts.join('. '), { type: 'success', duration: 5000 });
         this.logger.info('Tasks taken over', { source, count: added.length, add });
+    }
+
+    /**
+     * Open the paired comparison with the tasks in Do First as options.
+     * takeOverOptions() there reads them.
+     */
+    compareInPairs() {
+        const texts = new Map();
+        for (const { text, quadrant } of this.tasks) {
+            const key = text.toLowerCase();
+            if (quadrant === QUADRANTS.DO_FIRST && !texts.has(key)) texts.set(key, text);
+        }
+        const max = APP_CONFIG.PAIRED_COMPARISON.MAX_OPTIONS;
+        if (texts.size > max) {
+            this.toasts.show(`Do First has ${texts.size} tasks, but the paired comparison takes up to ${max}. Move or delete some first`, { type: 'error', duration: 5000 });
+            return;
+        }
+
+        localStorage.setItem('options_paired-comparison', JSON.stringify({ options: [...texts.values()] }));
+        window.location.href = HistoryManager.getToolUrl('paired-comparison');
     }
 
     generateId(prefix) {

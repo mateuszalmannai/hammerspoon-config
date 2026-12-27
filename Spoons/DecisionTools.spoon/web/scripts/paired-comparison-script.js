@@ -104,6 +104,7 @@ class PairedComparison {
         this.setupEventListeners();
         this.loadState();
         this.render();
+        this.takeOverOptions();
 
         // Render storage indicator (tool-specific)
         this.storage.renderToolIndicator('#storage-indicator-container');
@@ -660,6 +661,63 @@ class PairedComparison {
     
 
     // Generate unique ID
+    /**
+     * Take over the tasks that "Compare in pairs" in the Eisenhower matrix left.
+     * New options clear the comparisons made so far, which lack their pairs.
+     */
+    async takeOverOptions() {
+        const key = 'options_paired-comparison';
+        const handover = JSON.parse(localStorage.getItem(key));
+        if (!handover) return;
+        localStorage.removeItem(key);
+
+        const names = handover.options;
+        const count = n => `${n} ${n === 1 ? 'task' : 'tasks'}`;
+        let add = true;
+        if (this.options.length > 0) {
+            const compared = this.comparisons.length > 0 || this.options.some(opt => opt.comparisons > 0);
+            add = await ModalManager.confirm(
+                `Take over ${count(names.length)} from the Eisenhower matrix.${compared ? ' The comparisons made so far are cleared.' : ''}\n\nClick OK to ADD to existing options.\nClick Cancel to REPLACE all options.`,
+                {
+                    title: 'Compare in Pairs',
+                    confirmText: 'Add to Existing',
+                    cancelText: 'Replace All'
+                }
+            );
+            // import-export-fixes.js adds the real "Cancel" to this dialog
+            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+        }
+
+        const existing = add ? this.options : [];
+        const known = new Set(existing.map(opt => opt.name.toLowerCase()));
+        const added = names.filter(name => !known.has(name.toLowerCase()));
+        const alreadyThere = added.length < names.length ? `. Already there: ${names.length - added.length}` : '';
+        if (added.length === 0) {
+            this.toasts.show(`No new tasks from the Eisenhower matrix${alreadyThere}`, { type: 'info' });
+            return;
+        }
+        const total = existing.length + added.length;
+        if (total > CONFIG.MAX_OPTIONS) {
+            this.toasts.show(`That would make ${total} options, but the maximum is ${CONFIG.MAX_OPTIONS}. Nothing was changed.`, { type: 'error' });
+            return;
+        }
+
+        const now = new Date().toISOString();
+        this.options = [
+            ...existing,
+            ...added.map(name => ({ id: this.generateId('opt'), name, createdAt: now }))
+        ].map(opt => ({ ...opt, wins: 0, losses: 0, comparisons: 0 }));
+        this.comparisons = [];
+        this.allPairs = [];
+        this.currentPairIndex = 0;
+        this.isComparing = false;
+        this.saveState();
+        this.render();
+        this.showInputSection();
+        this.toasts.show(`${count(added.length)} taken over from the Eisenhower matrix${alreadyThere}`, { type: 'success' });
+        this.logger.info('Tasks taken over from the Eisenhower matrix', { count: added.length, add });
+    }
+
     generateId(prefix) {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     }

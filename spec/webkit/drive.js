@@ -141,6 +141,20 @@ if (phase === 'reopen') {
     await step('the comparison is still there', () => tab.classList.contains('sel') && allShown());
   }
 
+  if (tool === 'eisenhower-matrix') {
+    clickInTool($('#compare-in-pairs-btn'));
+    await until(() => document.querySelector('.tab.sel')?.dataset.file === 'paired-comparison-tool.html');
+    // Another tool's check can have left options there
+    await answer('Replace All');
+    await step('"Compare in pairs" opens the paired comparison with the tasks', () => {
+      const button = $('#start-btn');
+      return button?.getClientRects().length > 0 && !button.disabled
+        && ENTRIES.every(entry => $('#options-list').innerText.includes(entry));
+    });
+    tab.click();
+    await step('the matrix is still there', () => tab.classList.contains('sel') && allShown());
+  }
+
   if (tool === 'pareto') {
     $('#main-input').value = '/group Zebra cause';
     $('#main-input').form.requestSubmit();

@@ -72,7 +72,7 @@ The seven analysis tools (all but History) also have the same row of buttons:
 
 ## Passing results on
 
-Four tools can hand their result to another one, so that you don't type it again. The arrows are the buttons to click:
+Five tools can hand their result to another one, so that you don't type it again. The arrows are the buttons to click:
 
 ```mermaid
 flowchart LR
@@ -80,6 +80,7 @@ flowchart LR
     DM -->|Check for risks| RA["Risk analysis"]
     RA -->|Plan as tasks| EM["Eisenhower matrix"]
     PA["Pareto"] -->|Plan as tasks| EM
+    EM -->|Compare in pairs| PC
 ```
 
 | From | Button | To | What arrives |
@@ -88,11 +89,12 @@ flowchart LR
 | [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | An option's low scores as draft risks |
 | [Pareto](#pareto) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The priority groups as tasks in "Schedule" |
 | [Risk analysis](#risk-analysis) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The critical risks as tasks in "Do First" |
+| [Eisenhower matrix](#eisenhower-matrix) | "Compare in pairs" | [Paired comparison](#paired-comparison) | The "Do First" tasks as options |
 
-- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups" in Pareto and below the "Critical" risks in the risk analysis. They open the other tool, and the first one keeps its data.
+- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups" in Pareto and below the "Critical" risks in the risk analysis. "Compare in pairs" is below the "Do First" tasks. They open the other tool, and the first one keeps its data.
 - **If the other tool is empty,** it takes the result over at once.
 - **If it has data,** it asks "Add to Existing", "Replace All" or "Cancel". "Replace All" removes everything in that tool, so in the decision matrix also the options and scores.
-- **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings, and a task with the same text stays in its quadrant.
+- **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings, and a task with the same text stays in its quadrant. New options in the paired comparison clear the comparisons made so far, because their pairs are missing; if all are already there, nothing changes.
 
 ## The tools
 
@@ -169,6 +171,7 @@ quadrantChart
 **Good to know:**
 
 - Tasks stay in the order you added them within a quadrant; you can't reorder them.
+- **"Compare in pairs"** (see [Passing results on](#passing-results-on)) helps when "Do First" is full: the paired comparison ranks its tasks. The button shows from 2 tasks on and takes up to 10. The ranking stays in the paired comparison; the matrix doesn't change.
 - Shift+Enter starts a new line in a task. Export such tasks as JSON, because the CSV import reads each line as a separate row.
 
 <a id="paired-comparison"></a>

@@ -65,3 +65,29 @@ for (const answer of ['Cancel', 'Esc']) {
     assert.equal(page.storage[KEY], undefined);
   });
 }
+
+const doFirst = n => Array.from({ length: n }, (_, i) => ({ text: `Task ${i + 1}`, quadrant: 'do-first' }));
+
+test('"Compare in pairs" hands the Do First tasks to the paired comparison, each text once', () => {
+  const page = openPage('eisenhower-matrix');
+  const tool = page.tool('EisenhowerMatrix', { tasks: [...doFirst(2), { text: 'Later', quadrant: 'schedule' }, { text: 'task 1', quadrant: 'do-first' }] });
+  tool.compareInPairs();
+  assert.deepEqual(JSON.parse(page.storage['options_paired-comparison']), { options: ['Task 1', 'Task 2'] });
+  assert.equal(page.get('window.location.href'), page.get("HistoryManager.getToolUrl('paired-comparison')"));
+});
+
+test('more tasks than the paired comparison takes are not handed over', () => {
+  const page = openPage('eisenhower-matrix');
+  page.tool('EisenhowerMatrix', { tasks: doFirst(11) }).compareInPairs();
+  assert.equal(page.storage['options_paired-comparison'], undefined);
+  assert.deepEqual(page.messages, [{ message: 'Do First has 11 tasks, but the paired comparison takes up to 10. Move or delete some first', type: 'error' }]);
+});
+
+test('"Compare in pairs" only shows with two tasks or more in Do First', () => {
+  const tool = openPage('eisenhower-matrix').tool('EisenhowerMatrix', { compareInPairsBtn: { style: {} } });
+  for (const [tasks, display] of [[[...doFirst(1), { text: 'Later', quadrant: 'schedule' }], 'none'], [doFirst(2), '']]) {
+    tool.tasks = tasks;
+    tool.updateCounts();
+    assert.equal(tool.compareInPairsBtn.style.display, display);
+  }
+});
