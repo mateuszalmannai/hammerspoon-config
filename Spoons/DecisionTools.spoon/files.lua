@@ -47,8 +47,7 @@ local SCRIPTS = {
     ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "eisenhower-matrix-markdown.js" },
     ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "paired-comparison-markdown.js" },
     ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, DIALOGS, COPY, "decision-matrix-markdown.js" },
-    ["pareto"] = { IMPORT_EXPORT, SAMPLES, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS,
-        COPY, "pareto-markdown.js" },
+    ["pareto"] = { IMPORT_EXPORT, SAMPLES, DIALOGS, COPY, "pareto-markdown.js" },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE, SAMPLES, COPY, "risk-analysis-markdown.js" },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE, COPY, "cost-benefit-markdown.js" },
     ["history"] = { "history-fixes.js" },
@@ -77,8 +76,6 @@ end
 --   - panel-theme.css is linked at the end of <head>, after the page's own styles
 --   - the risk analysis page doesn't load utils/app-config.js, which its script
 --     can't start without: add it before the page's scripts, unless it's there
---   - the Pareto script calls a function it doesn't define: pareto-toasts.js adds it
---   - the Pareto chart cuts off and overlaps its labels: pareto-chart.js draws it
 --   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
 --     makes them use the tools' own
 --   - the *-fixes.js files correct bugs; each says which

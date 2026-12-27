@@ -79,11 +79,11 @@ body.light-mode .help-toggle svg { stroke: currentColor; }
 .data-management-section .category-transfer svg { stroke: currentColor; }
 .data-management-buttons .storage-indicator { border-color: transparent; }
 
-/* Darker than the panel, so that the Pareto chart (pareto-chart.js) stays
+/* Darker than the panel, so that the Pareto chart stays
    readable when a bright window shines through */
 .chart-container { background: rgba(0, 0, 0, 0.6); }
 
-/* messages on light grey have dark text (pareto-toasts.js); so has their × */
+/* messages on light grey have dark text (showToast in pareto-script.js); so has their × */
 .toast-close { color: inherit; }
 
 /* --- fields -------------------------------------------------------------- */

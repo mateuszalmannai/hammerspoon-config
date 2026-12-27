@@ -377,6 +377,9 @@ class ParetoAnalyzer {
     // Update group scores
     updateGroupScores() {
         this.groups.forEach(group => {
+            // Imported groups have none, and setCustomScore needs it
+            group.customScore ??= 0;
+            
             switch(this.scoringMethod) {
                 case SCORING_METHODS.FREQUENCY:
                     group.score = this.calculateFrequencyScore(group.id);
@@ -428,13 +431,15 @@ class ParetoAnalyzer {
     identifyPriorityGroups() {
         const sortedGroups = this.sortGroupsByScore();
         const priorityIds = [];
+        // While all scores are 0, so is every cumulative percentage: no group is a priority
+        const hasScores = sortedGroups.some(g => g.score > 0);
         
         // Mark groups whose cumulative percentage is within the threshold
         // This identifies the "vital few" that contribute to 80% of results
         for (const group of sortedGroups) {
             // Include this group if adding it keeps us at or below threshold
             // OR if it's the first group (ensure at least one priority)
-            if (group.cumulativePercentage <= this.paretoThreshold) {
+            if (hasScores && group.cumulativePercentage <= this.paretoThreshold) {
                 group.isPriority = true;
                 priorityIds.push(group.id);
             } else {
@@ -444,7 +449,7 @@ class ParetoAnalyzer {
         
         // Edge case: if no groups qualify (e.g., first group is already > 80%)
         // Mark the top group as priority
-        if (priorityIds.length === 0 && sortedGroups.length > 0) {
+        if (hasScores && priorityIds.length === 0) {
             sortedGroups[0].isPriority = true;
             priorityIds.push(sortedGroups[0].id);
         }
@@ -697,130 +702,133 @@ class ParetoAnalyzer {
     }
 
     // Draw Pareto chart
+    //   - the chart is as wide as its box, and sharp on Retina screens
+    //   - the margins are made to fit the group names, slanted if they need it
+    //   - scores are under the bars, where the line and its percentages never are
+    //   - percentages have a dark background, to be readable on any bar
     drawParetoChart() {
-        const canvas = this.paretoChart;
-        const ctx = canvas.getContext('2d');
-        const width = canvas.width;
-        const height = canvas.height;
-        
-        // Clear canvas
-        ctx.clearRect(0, 0, width, height);
-        
-        const sortedGroups = this.sortGroupsByScore().filter(g => g.score > 0);
-        if (sortedGroups.length === 0) return;
-        
-        const padding = { top: 40, right: 60, bottom: 60, left: 60 };
-        const chartWidth = width - padding.left - padding.right;
-        const chartHeight = height - padding.top - padding.bottom;
-        
-        const maxScore = Math.max(...sortedGroups.map(g => g.score));
-        const barWidth = chartWidth / sortedGroups.length;
-        
-        // Get colors based on theme
+        const FONT = '-apple-system, BlinkMacSystemFont, sans-serif';
         const isDark = document.body.classList.contains('dark-mode');
-        const textColor = isDark ? '#e5e7eb' : '#1f2937';
-        const gridColor = isDark ? '#374151' : '#e5e7eb';
-        const lineColor = '#f59e0b';
-        
-        // Draw grid and axes
-        ctx.strokeStyle = gridColor;
-        ctx.lineWidth = 1;
-        
-        // Y-axis
-        ctx.beginPath();
-        ctx.moveTo(padding.left, padding.top);
-        ctx.lineTo(padding.left, height - padding.bottom);
-        ctx.lineTo(width - padding.right, height - padding.bottom);
-        ctx.stroke();
-        
-        // Draw bars
-        sortedGroups.forEach((group, index) => {
-            const x = padding.left + (index * barWidth);
-            const barHeight = (group.score / maxScore) * chartHeight;
-            const y = height - padding.bottom - barHeight;
-            
-            // Bar
-            ctx.fillStyle = group.isPriority ? group.color : (isDark ? '#4b5563' : '#d1d5db');
-            ctx.fillRect(x + 5, y, barWidth - 10, barHeight);
-            
-            // Score label
-            ctx.fillStyle = textColor;
-            ctx.font = '12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(group.score.toString(), x + barWidth / 2, y - 5);
-        });
-        
-        // Draw cumulative line
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        
-        sortedGroups.forEach((group, index) => {
-            const x = padding.left + (index * barWidth) + barWidth / 2;
-            const y = height - padding.bottom - (group.cumulativePercentage / 100) * chartHeight;
-            
-            if (index === 0) {
-                ctx.moveTo(x, y);
-            } else {
-                ctx.lineTo(x, y);
+        const TEXT = isDark ? '#e5e7eb' : '#1f2937';
+        const AXIS = isDark ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.3)';
+        const GRID = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+        const LINE = '#f59e0b', THRESHOLD = '#ff6b6b', DARK = 'rgba(24, 24, 27, 0.9)';
+        const PLOT_HEIGHT = 300, TOP = 64, RIGHT = 56, MIN_LEFT = 56, MAX_BAR = 120;
+        const MAX_NAME = 240, NAMES_BELOW = 34;   // px: longest name, and its distance from the axis
+        const SLANT = Math.SQRT1_2;               // sin and cos of 45°
+
+        const canvas = this.paretoChart, ctx = canvas.getContext('2d');
+        const groups = this.sortGroupsByScore().filter(g => g.score > 0);
+        if (!groups.length) { ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
+
+        const box = canvas.parentElement, style = getComputedStyle(box);
+        const width = Math.max(400,
+            Math.floor(box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)));
+
+        // group names, shortened only if they are very long
+        const nameFont = `12px ${FONT}`;
+        ctx.font = nameFont;
+        const measure = text => ctx.measureText(text).width;
+        const names = groups.map(g => {
+            let name = g.name;
+            if (measure(name) > MAX_NAME) {
+                const chars = [...name];
+                while (chars.length && measure(chars.join('') + '…') > MAX_NAME) chars.pop();
+                name = chars.join('').trimEnd() + '…';
             }
-            
-            // Cumulative percentage label
-            ctx.fillStyle = lineColor;
-            ctx.font = 'bold 12px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(`${group.cumulativePercentage.toFixed(1)}%`, x, y - 10);
+            return { name, width: measure(name) };
         });
-        
-        ctx.stroke();
-        
-        // Draw 80% threshold line
-        const thresholdY = height - padding.bottom - (this.paretoThreshold / 100) * chartHeight;
-        ctx.strokeStyle = '#ef4444';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(padding.left, thresholdY);
-        ctx.lineTo(width - padding.right, thresholdY);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        
-        // Threshold label
-        ctx.fillStyle = '#ef4444';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(`${this.paretoThreshold}%`, width - padding.right + 50, thresholdY + 5);
-        
-        // Group name labels (rotated)
-        ctx.fillStyle = textColor;
-        ctx.font = '11px sans-serif';
-        ctx.textAlign = 'right';
-        sortedGroups.forEach((group, index) => {
-            const x = padding.left + (index * barWidth) + barWidth / 2;
-            const y = height - padding.bottom + 15;
-            
+        const longest = Math.max(...names.map(n => n.width));
+        const slanted = longest > (width - MIN_LEFT - RIGHT) / groups.length - 12;
+
+        // a slanted name reaches left of its bar: widen the margin until all fit
+        let left = MIN_LEFT;
+        if (slanted) names.forEach((n, i) => {
+            const across = (i + 0.5) / groups.length;
+            left = Math.max(left, (n.width * SLANT + 12 - (width - RIGHT) * across) / (1 - across));
+        });
+        const bottom = NAMES_BELOW + (slanted ? longest * SLANT + 12 : 12);
+        const height = Math.ceil(TOP + PLOT_HEIGHT + bottom);
+
+        // setting the size also clears the canvas
+        const scale = window.devicePixelRatio || 1;
+        canvas.width = Math.round(width * scale);
+        canvas.height = Math.round(height * scale);
+        canvas.style.width = width + 'px';   // the height follows (height: auto)
+        ctx.scale(scale, scale);
+
+        const right = width - RIGHT, base = TOP + PLOT_HEIGHT;
+        const slot = (right - left) / groups.length;
+        const barWidth = Math.min(slot * 0.85, MAX_BAR);
+        const centre = i => left + (i + 0.5) * slot;
+        const percentY = percent => base - percent / 100 * PLOT_HEIGHT;
+        const text = (string, x, y, { font = `12px ${FONT}`, color = TEXT, align = 'center' } = {}) => {
+            ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = 'middle';
+            ctx.fillText(string, x, y);
+        };
+        const line = (points, color, lineWidth, dash = []) => {
+            ctx.strokeStyle = color; ctx.lineWidth = lineWidth; ctx.lineJoin = 'round'; ctx.setLineDash(dash);
+            ctx.beginPath(); points.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.stroke(); ctx.setLineDash([]);
+        };
+
+        text('Pareto Chart', width / 2, 14, { font: `600 16px ${FONT}` });
+
+        // score axis, in steps of 1, 2 or 5 (× 10, 100, ...) so that no value repeats
+        const maxScore = Math.max(...groups.map(g => g.score));
+        const power = 10 ** Math.floor(Math.log10(maxScore / 5));
+        let step = [1, 2, 5, 10].map(n => n * power).find(s => maxScore / s <= 5);
+        if (groups.every(g => Number.isInteger(g.score))) step = Math.max(1, step);
+        const decimals = Math.max(0, -Math.floor(Math.log10(step)));
+        for (let n = 0; n * step <= maxScore * 1.0001; n++) {
+            const y = base - n * step / maxScore * PLOT_HEIGHT;
+            line([[left, y], [right, y]], n ? GRID : AXIS, 1);
+            text((n * step).toFixed(decimals), left - 10, y, { align: 'right' });
+        }
+        line([[left, TOP], [left, base]], AXIS, 1);
+
+        groups.forEach((g, i) => {
+            const barHeight = g.score / maxScore * PLOT_HEIGHT;
+            ctx.fillStyle = g.isPriority ? g.color : '#6b7280';
+            ctx.fillRect(centre(i) - barWidth / 2, base - barHeight, barWidth, barHeight);
+
+            ctx.font = `600 12px ${FONT}`;
+            if (measure(String(g.score)) < slot) text(String(g.score), centre(i), base + 14, { font: ctx.font });
+
             ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(-Math.PI / 4);
-            ctx.fillText(group.name.substring(0, 20), 0, 0);
+            ctx.translate(centre(i), base + NAMES_BELOW);
+            if (slanted) ctx.rotate(-Math.PI / 4);
+            text(names[i].name, 0, 0, { font: nameFont, align: slanted ? 'right' : 'center' });
             ctx.restore();
         });
-        
-        // Y-axis labels
-        ctx.fillStyle = textColor;
-        ctx.font = '11px sans-serif';
-        ctx.textAlign = 'right';
-        for (let i = 0; i <= 5; i++) {
-            const y = height - padding.bottom - (i / 5) * chartHeight;
-            const value = Math.round((i / 5) * maxScore);
-            ctx.fillText(value.toString(), padding.left - 10, y + 5);
+
+        const thresholdY = percentY(this.paretoThreshold);
+        line([[left, thresholdY], [right, thresholdY]], THRESHOLD, 2, [5, 5]);
+        text(`${this.paretoThreshold}%`, right + 8, thresholdY,
+            { font: `600 12px ${FONT}`, color: THRESHOLD, align: 'left' });
+
+        // the cumulative line, edged so that it shows on a bar of the same colour
+        const points = groups.map((g, i) => [centre(i), percentY(g.cumulativePercentage)]);
+        line(points, DARK, 6);
+        line(points, LINE, 3);
+        points.forEach(([x, y]) => {
+            ctx.beginPath(); ctx.arc(x, y, 4, 0, 2 * Math.PI);
+            ctx.fillStyle = LINE; ctx.fill();
+            ctx.strokeStyle = DARK; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+
+        // its percentages, from the last (100%) back; with many groups, those that
+        // would cover one already drawn are left out (the table below has them all)
+        const labelFont = `600 12px ${FONT}`, drawn = [];
+        for (let i = groups.length - 1; i >= 0; i--) {
+            const label = `${groups[i].cumulativePercentage.toFixed(1)}%`;
+            ctx.font = labelFont;
+            const w = measure(label) + 10, h = 18, [x, pointY] = points[i], y = pointY - 18;
+            if (drawn.some(d => Math.abs(d.x - x) < (d.w + w) / 2 + 2 && Math.abs(d.y - y) < h + 2)) continue;
+            drawn.push({ x, y, w });
+            ctx.fillStyle = DARK;
+            ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 5); ctx.fill();
+            text(label, x, y, { font: labelFont, color: LINE });
         }
-        
-        // Chart title
-        ctx.fillStyle = textColor;
-        ctx.font = 'bold 16px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Pareto Chart', width / 2, 25);
     }
 
     // Clear all data
@@ -841,6 +849,15 @@ class ParetoAnalyzer {
         this.saveState();
         this.render();
         this.toasts.info('All data cleared');
+    }
+
+    // Show a message on a background colour, such as that of its group
+    showToast(message, type, backgroundColor, textColor) {
+        // White text is too faint on light grey
+        if (backgroundColor === '#9ca3af') textColor ??= '#1f2937';
+        const options = { backgroundColor, textColor };
+        if (type === 'error') this.toasts.error(message, options);
+        else this.toasts.show(message, { ...options, type });
     }
 
     // Handle keyboard shortcuts
@@ -1013,7 +1030,7 @@ class ParetoAnalyzer {
         // Make card focusable in Custom scoring mode for keyboard shortcuts
         if (this.scoringMethod === SCORING_METHODS.CUSTOM) {
             card.tabIndex = 0;
-            card.setAttribute('aria-label', `${group.name} - Score: ${group.customScore}. Press Cmd+1-9,0 to set score`);
+            card.setAttribute('aria-label', `${group.name} - Score: ${group.customScore}. Press Enter to set score`);
         }
         
         const items = this.items.filter(i => i.groupId === group.id);
@@ -1105,8 +1122,18 @@ class ParetoAnalyzer {
             });
         }
         
-        // Add keyboard shortcut for custom scoring (Cmd+1-9,0)
+        // Add keyboard shortcuts for custom scoring: Enter, and Alt+1-9,0 (not on
+        // a Mac, where Option+number types other characters)
         if (this.scoringMethod === SCORING_METHODS.CUSTOM) {
+            card.addEventListener('keydown', async (e) => {
+                // Not on the name or a button inside the card: Enter has its own use there
+                if (e.key !== 'Enter' || e.target !== card || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+                e.preventDefault();
+                await this.setCustomScore(group.id);
+                // A new score redraws the cards, and the dialog took the focus
+                [...this.groupsContainer.children].find(c => c.dataset.groupId === group.id)?.focus();
+            });
+            
             card.addEventListener('keydown', (e) => {
                 if (e.altKey) {
                     let scoreValue = null;
@@ -1305,6 +1332,7 @@ class ParetoAnalyzer {
                     this.analysis = restored.data.analysis || { totalScore: 0, priorityGroupCount: 0, priorityGroupIds: [] };
                     // Update UI
                     this.scoringMethodSelect.value = this.scoringMethod;
+                    this.updateImpactSelector();
                     this.updateAnalysis();
                     // Defer toast until after render
                     setTimeout(() => this.toasts.show('Session restored from history', { type: 'success' }), 100);
@@ -1327,9 +1355,15 @@ class ParetoAnalyzer {
 
         // Update UI
         this.scoringMethodSelect.value = this.scoringMethod;
+        this.updateImpactSelector();
 
         // Recalculate analysis
         this.updateAnalysis();
+    }
+
+    // The impact buttons are only for scoring by impact
+    updateImpactSelector() {
+        this.impactSelector.style.display = this.scoringMethod === SCORING_METHODS.IMPACT ? 'flex' : 'none';
     }
     
     // Handle JSON export
@@ -1594,59 +1628,38 @@ class ParetoAnalyzer {
             if (!confirmed) return;
         }
 
-        // Parse sample data (groups and items)
-        const importedGroups = sampleData.data.filter(i => i.type === 'group' || i.group !== undefined);
-        const importedItems = sampleData.data.filter(i => !i.type || i.type !== 'group');
+        // Sample items name their group, which may have no entry of its own
+        const groupNames = new Set();
+        for (const entry of sampleData.data) {
+            const name = entry.type === 'group' ? entry.group ?? entry.name ?? entry.text : entry.group;
+            if (name !== undefined) groupNames.add(name);
+        }
 
         // Create groups
-        const oldGroupIdToNewId = {};
-        this.groups = [];
-
-        importedGroups.forEach((g, index) => {
-            const newId = this.generateId('group');
-            if (g.id) oldGroupIdToNewId[g.id] = newId;
-
-            this.groups.push({
-                id: newId,
-                name: g.group || g.text || g.description,
-                score: 0,
-                scoreMethod: this.scoringMethod,
-                itemCount: 0,
-                percentage: 0,
-                cumulativePercentage: 0,
-                rank: 0,
-                isPriority: false,
-                customScore: 0,
-                color: CONFIG.DEFAULT_COLORS[index % CONFIG.DEFAULT_COLORS.length],
-                createdAt: g.createdAt || new Date().toISOString()
-            });
-        });
-
-        // Create a map of group names to IDs
-        const groupNameToId = {};
-        this.groups.forEach(g => {
-            groupNameToId[g.name.toLowerCase()] = g.id;
-        });
+        this.groups = [...groupNames].map((name, index) => ({
+            id: this.generateId('group'),
+            name,
+            score: 0,
+            scoreMethod: this.scoringMethod,
+            itemCount: 0,
+            percentage: 0,
+            cumulativePercentage: 0,
+            rank: 0,
+            isPriority: false,
+            customScore: 0,
+            color: CONFIG.DEFAULT_COLORS[index % CONFIG.DEFAULT_COLORS.length],
+            createdAt: new Date().toISOString()
+        }));
+        const groupIds = new Map(this.groups.map(g => [g.name, g.id]));
 
         // Create items
-        this.items = importedItems.map(i => {
-            let groupId = null;
-
-            // Map by old groupId or group name
-            if (i.groupId && oldGroupIdToNewId[i.groupId]) {
-                groupId = oldGroupIdToNewId[i.groupId];
-            } else if (i.group && groupNameToId[i.group.toLowerCase()]) {
-                groupId = groupNameToId[i.group.toLowerCase()];
-            }
-
-            return {
-                id: i.id || this.generateId('item'),
-                text: i.description || i.text,
-                groupId: groupId,
-                impact: i.impact || CONFIG.IMPACT_DEFAULT,
-                createdAt: i.createdAt || new Date().toISOString()
-            };
-        });
+        this.items = sampleData.data.filter(i => i.type !== 'group').map(i => ({
+            id: i.id || this.generateId('item'),
+            text: i.description || i.text,
+            groupId: groupIds.get(i.group) ?? null,
+            impact: i.impact || CONFIG.IMPACT_DEFAULT,
+            createdAt: i.createdAt || new Date().toISOString()
+        }));
 
         this.saveState();
         this.updateAnalysis();

@@ -115,3 +115,29 @@ test('"Plan as tasks" hands the priority groups to the Eisenhower matrix, best f
   assert.deepEqual(JSON.parse(page.storage['tasks_eisenhower-matrix']), { source: 'Pareto', quadrant: 'schedule', tasks: ['First', 'Second'] });
   assert.equal(page.get('window.location.href'), page.get("HistoryManager.getToolUrl('eisenhower-matrix')"));
 });
+
+test('messages on light grey have dark text', () => {
+  const { tool } = open();
+  const shown = [];
+  tool.toasts = { show: (message, options) => shown.push(options), error: (message, options) => shown.push({ ...options, type: 'error' }) };
+  tool.showToast('Moved to Ungrouped', 'info', '#9ca3af');
+  tool.showToast('Moved to Billing', 'info', '#ef4444');
+  tool.showToast('Score must be between 0 and 10,000', 'error');
+  assert.deepEqual(plain(shown).map(o => [o.type, o.textColor]), [['info', '#1f2937'], ['info', undefined], ['error', undefined]]);
+});
+
+test("the chart's text is readable in both themes", () => {
+  for (const [dark, color] of [[true, '#e5e7eb'], [false, '#1f2937']]) {
+    const { page, tool } = open();
+    page.get('document.body').classList = { contains: name => dark && name === 'dark-mode' };
+    page.get('window').getComputedStyle = () => ({ paddingLeft: '0', paddingRight: '0' });
+    const texts = {};
+    const ctx = new Proxy({ measureText: text => ({ width: text.length * 7 }), fillText(text) { texts[text] = this.fillStyle; } },
+      { get: (target, key) => target[key] ?? (() => {}) });
+    tool.paretoChart = { getContext: () => ctx, parentElement: { clientWidth: 600 }, style: {} };
+    tool.groups = [{ name: 'Billing', score: 3, cumulativePercentage: 100, isPriority: true, color: '#ef4444' }];
+    tool.drawParetoChart();
+    assert.equal(texts.Billing, color);
+    assert.equal(texts['Pareto Chart'], color);
+  }
+});
