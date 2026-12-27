@@ -879,36 +879,7 @@ class DecisionMatrix {
         }, 3);
 
         if (merge) {
-            // Merge: add new items, skip duplicates
-            const importedData = items[0];
-
-            // Merge criteria
-            if (importedData.criteria) {
-                importedData.criteria.forEach(newCriterion => {
-                    if (!this.criteria.some(c => c.name.toLowerCase() === newCriterion.name.toLowerCase())) {
-                        this.criteria.push(newCriterion);
-                    }
-                });
-            }
-
-            // Merge options
-            if (importedData.options) {
-                importedData.options.forEach(newOption => {
-                    if (!this.options.some(o => o.name.toLowerCase() === newOption.name.toLowerCase())) {
-                        this.options.push(newOption);
-                    }
-                });
-            }
-
-            // Merge scores
-            if (importedData.scores) {
-                Object.keys(importedData.scores).forEach(optionId => {
-                    if (!this.scores[optionId]) {
-                        this.scores[optionId] = {};
-                    }
-                    Object.assign(this.scores[optionId], importedData.scores[optionId]);
-                });
-            }
+            this.mergeImport(items[0]);
         } else {
             // Replace: clear and load
             const importedData = items[0];
@@ -925,6 +896,32 @@ class DecisionMatrix {
 
         // Reset file input
         this.importFile.value = '';
+    }
+
+    /**
+     * Add imported data to the existing. Criteria and options with a name that
+     * exists are not added again; existing weights and scores are kept, and only
+     * cells without a score are filled.
+     */
+    mergeImport(imported) {
+        // Adds the new entries and returns [ID in the import, ID here] for all
+        const merge = (entries, existing) => (entries || []).map(entry => {
+            const sameName = existing.find(e => e.name.toLowerCase() === entry.name.toLowerCase());
+            if (sameName) return [entry.id, sameName.id];
+            const id = existing.some(e => e.id === entry.id) ? this.generateId('import') : entry.id;
+            existing.push({ ...entry, id });
+            return [entry.id, id];
+        });
+        const criteriaIds = merge(imported.criteria, this.criteria);
+        const optionIds = merge(imported.options, this.options);
+
+        optionIds.forEach(([importedOption, option]) => {
+            const row = this.scores[option] ??= {};
+            criteriaIds.forEach(([importedCriterion, criterion]) => {
+                const score = imported.scores?.[importedOption]?.[importedCriterion];
+                if (score && !row[criterion]) row[criterion] = score;
+            });
+        });
     }
 
     /**
@@ -1074,31 +1071,7 @@ class DecisionMatrix {
 
         // Apply import
         if (result.merge) {
-            // Merge: Add new items, skip duplicates
-            if (importedData.criteria) {
-                importedData.criteria.forEach(newCriterion => {
-                    if (!this.criteria.some(c => c.name.toLowerCase() === newCriterion.name.toLowerCase())) {
-                        this.criteria.push(newCriterion);
-                    }
-                });
-            }
-
-            if (importedData.options) {
-                importedData.options.forEach(newOption => {
-                    if (!this.options.some(o => o.name.toLowerCase() === newOption.name.toLowerCase())) {
-                        this.options.push(newOption);
-                    }
-                });
-            }
-
-            if (importedData.scores) {
-                Object.keys(importedData.scores).forEach(optionId => {
-                    if (!this.scores[optionId]) {
-                        this.scores[optionId] = {};
-                    }
-                    Object.assign(this.scores[optionId], importedData.scores[optionId]);
-                });
-            }
+            this.mergeImport(importedData);
         } else {
             // Replace: Clear and load
             this.options = importedData.options || [];
@@ -1226,10 +1199,7 @@ class DecisionMatrix {
      * Get the winning option
      */
     getWinner() {
-        if (this.options.length === 0) return null;
-        return this.options.reduce((best, current) =>
-            (current.totalScore || 0) > (best.totalScore || 0) ? current : best
-        );
+        return this.getRankings()[0] ?? null;
     }
 
     /**

@@ -54,3 +54,19 @@ test('the winner is the "Top Choice", by weighted score', () => {
   assert.equal(tool.getWinner().name, 'B');
   assert.equal(open({ criteria: [], options: [], scores: {} }).tool.getWinner(), null);
 });
+
+test('a sample added to existing data keeps scores of names that have another ID', async () => {
+  const { tool: sample } = open({ criteria: [], options: [], scores: {} });
+  sample.showSampleTypeModal = async () => 'technical';
+  await sample.handleLoadSample();
+  const { criteria, options } = plain({ criteria: sample.criteria, options: sample.options });
+  assert.ok(criteria.length && options.length);
+
+  const { tool } = open({
+    criteria: criteria.map((c, i) => ({ ...c, id: `mine-c${i}` })), options: options.map((o, i) => ({ ...o, id: `mine-o${i}` })), scores: {},
+  });
+  tool.showSampleTypeModal = async () => 'technical';
+  await tool.handleLoadSample();
+  assert.equal(tool.options.length, options.length);
+  assert.deepEqual(table(tool), table(sample));
+});
