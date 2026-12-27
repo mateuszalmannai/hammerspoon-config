@@ -112,6 +112,6 @@ test('"Plan as tasks" hands the priority groups to the Eisenhower matrix, best f
     { name: 'Rare', rank: 3, isPriority: false }, { name: 'Second', rank: 2, isPriority: true }, { name: 'First', rank: 1, isPriority: true },
   ];
   tool.planAsTasks();
-  assert.deepEqual(JSON.parse(page.storage['tasks_eisenhower-matrix']), { tasks: ['First', 'Second'] });
+  assert.deepEqual(JSON.parse(page.storage['tasks_eisenhower-matrix']), { source: 'Pareto', quadrant: 'schedule', tasks: ['First', 'Second'] });
   assert.equal(page.get('window.location.href'), page.get("HistoryManager.getToolUrl('eisenhower-matrix')"));
 });

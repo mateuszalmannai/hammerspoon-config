@@ -72,15 +72,24 @@ The seven analysis tools (all but History) also have the same row of buttons:
 
 ## Passing results on
 
-Three tools can hand their result to another one, so that you don't type it again:
+Four tools can hand their result to another one, so that you don't type it again. The arrows are the buttons to click:
+
+```mermaid
+flowchart LR
+    PC["Paired comparison"] -->|Use as criteria| DM["Decision matrix"]
+    DM -->|Check for risks| RA["Risk analysis"]
+    RA -->|Plan as tasks| EM["Eisenhower matrix"]
+    PA["Pareto"] -->|Plan as tasks| EM
+```
 
 | From | Button | To | What arrives |
 | --- | --- | --- | --- |
 | [Paired comparison](#paired-comparison) | "Use as criteria" | [Decision matrix](#decision-matrix) | The options as criteria, weighted by win rate |
 | [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | An option's low scores as draft risks |
 | [Pareto](#pareto) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The priority groups as tasks in "Schedule" |
+| [Risk analysis](#risk-analysis) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The critical risks as tasks in "Do First" |
 
-- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups". They open the other tool, and the first one keeps its data.
+- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups" in Pareto and below the "Critical" risks in the risk analysis. They open the other tool, and the first one keeps its data.
 - **If the other tool is empty,** it takes the result over at once.
 - **If it has data,** it asks "Add to Existing", "Replace All" or "Cancel". "Replace All" removes everything in that tool, so in the decision matrix also the options and scores.
 - **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings, and a task with the same text stays in its quadrant.
@@ -345,6 +354,7 @@ quadrantChart
 **Good to know:**
 
 - The [decision matrix](#decision-matrix) can draft risks for an option: click "Check for risks" next to it there.
+- **"Plan as tasks"** (see [Passing results on](#passing-results-on)) makes a task of each critical risk, highest score first. In the example, Rain becomes "Reduce risk: Rain" in "Do First". The button only shows while there are critical risks.
 - With a risk focused (Tab to it), ↑ and ↓ change its impact, → and ← its probability.
 - Risks are listed in the order you added them, not by score. Their text can't be edited, and the delete button doesn't ask first.
 

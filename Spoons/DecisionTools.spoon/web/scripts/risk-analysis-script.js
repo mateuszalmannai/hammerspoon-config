@@ -118,6 +118,7 @@ class RiskAnalyzer {
 
         // Save to history button
         this.saveHistoryBtn = document.getElementById('save-history-btn');
+        this.planAsTasksBtn = document.getElementById('plan-as-tasks-btn');
     }
 
     setupEventListeners() {
@@ -148,6 +149,7 @@ class RiskAnalyzer {
         this.importFile.addEventListener('change', (e) => this.handleImportFile(e));
         this.exportSelect.addEventListener('change', (e) => this.handleExport(e));
         this.saveHistoryBtn.addEventListener('click', () => this.handleSaveToHistory());
+        this.planAsTasksBtn.addEventListener('click', () => this.planAsTasks());
 
         // Help modal
         this.helpToggle.addEventListener('click', () => {
@@ -440,6 +442,8 @@ class RiskAnalyzer {
                 countEl.textContent = `(${count})`;
             }
         });
+        const critical = this.risks.some(r => r.quadrant === QUADRANTS.CRITICAL);
+        this.planAsTasksBtn.style.display = critical ? '' : 'none';
     }
     
     updateEmptyStates() {
@@ -646,6 +650,18 @@ class RiskAnalyzer {
         if (notScored.length > 0) parts.push(`Not scored in the matrix: ${notScored.join(', ')}`);
         this.toasts.show(parts.join('. '), { type: 'success', duration: notScored.length > 0 ? 8000 : 5000 });
         this.logger.info('Draft risks taken over from the decision matrix', { count: added.length, add });
+    }
+
+    /**
+     * Open the Eisenhower matrix with the critical risks as tasks to do first.
+     * takeOverTasks() there reads them.
+     */
+    planAsTasks() {
+        const tasks = this.risks.filter(r => r.quadrant === QUADRANTS.CRITICAL)
+            .sort((a, b) => b.riskScore - a.riskScore)
+            .map(r => `Reduce risk: ${r.text}`);
+        localStorage.setItem('tasks_eisenhower-matrix', JSON.stringify({ source: 'the risk analysis', quadrant: 'do-first', tasks }));
+        window.location.href = HistoryManager.getToolUrl('eisenhower-matrix');
     }
 
     normalizeQuadrant(quadrantValue) {

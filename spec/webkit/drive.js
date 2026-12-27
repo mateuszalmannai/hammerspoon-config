@@ -160,6 +160,24 @@ if (phase === 'reopen') {
     await step('the analysis is still there', () => tab.classList.contains('sel') && allShown());
   }
 
+  if (tool === 'risk-analysis') {
+    const button = () => $('#plan-as-tasks-btn').getClientRects().length > 0;
+    steps['without critical risks there is nothing to plan'] = !button();
+    $('.rating-btn[data-probability="5"]').click();
+    $('.rating-btn[data-impact="5"]').click();
+    $('#main-input').value = 'Zebra storm';
+    $('#main-input').form.requestSubmit();
+    await step('a critical risk can be planned', button);
+    clickInTool($('#plan-as-tasks-btn'));
+    // The Pareto check can have left a task there
+    await answer('Add to Existing');
+    await step('"Plan as tasks" opens the Eisenhower matrix with the risk in Do First', () =>
+      document.querySelector('.tab.sel')?.dataset.file === 'eisenhower-matrix-tool.html'
+        && $('#do-first-list')?.innerText.includes('Reduce risk: Zebra storm'));
+    tab.click();
+    await step('the risks are still there', () => tab.classList.contains('sel') && allShown());
+  }
+
   if (tool === 'decision-matrix') {
     const [criterion, option] = ENTRIES;
     const check = async score => {

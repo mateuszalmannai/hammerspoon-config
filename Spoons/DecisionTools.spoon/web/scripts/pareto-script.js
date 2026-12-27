@@ -1260,12 +1260,13 @@ class ParetoAnalyzer {
     }
 
     /**
-     * Open the Eisenhower matrix with the priority groups as tasks.
+     * Open the Eisenhower matrix with the priority groups as tasks. They matter
+     * most, but how urgent they are isn't known, so they go to Schedule.
      * takeOverTasks() there reads them.
      */
     planAsTasks() {
         const tasks = this.groups.filter(g => g.isPriority).sort((a, b) => a.rank - b.rank).map(g => g.name);
-        localStorage.setItem('tasks_eisenhower-matrix', JSON.stringify({ tasks }));
+        localStorage.setItem('tasks_eisenhower-matrix', JSON.stringify({ source: 'Pareto', quadrant: 'schedule', tasks }));
         window.location.href = HistoryManager.getToolUrl('eisenhower-matrix');
     }
 

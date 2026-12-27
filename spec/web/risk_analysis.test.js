@@ -54,3 +54,24 @@ for (const answer of ['Cancel', 'Esc']) {
     assert.equal(page.storage['risks_risk-analysis'], undefined);
   });
 }
+
+test('"Plan as tasks" hands the critical risks to the Eisenhower matrix, highest score first', () => {
+  const page = openPage('risk-analysis');
+  const tool = page.tool('RiskAnalyzer', { risks: [
+    { text: 'Rain', quadrant: 'critical', riskScore: 16 }, { text: 'Power cut', quadrant: 'monitor', riskScore: 15 },
+    { text: 'Storm', quadrant: 'critical', riskScore: 25 },
+  ] });
+  tool.planAsTasks();
+  assert.deepEqual(JSON.parse(page.storage['tasks_eisenhower-matrix']),
+    { source: 'the risk analysis', quadrant: 'do-first', tasks: ['Reduce risk: Storm', 'Reduce risk: Rain'] });
+  assert.equal(page.get('window.location.href'), page.get("HistoryManager.getToolUrl('eisenhower-matrix')"));
+});
+
+test('"Plan as tasks" only shows while there are critical risks', () => {
+  const tool = openPage('risk-analysis').tool('RiskAnalyzer', { risks: [], planAsTasksBtn: { style: {} } });
+  tool.updateCounts();
+  assert.equal(tool.planAsTasksBtn.style.display, 'none');
+  tool.risks = [{ quadrant: 'critical' }];
+  tool.updateCounts();
+  assert.equal(tool.planAsTasksBtn.style.display, '');
+});

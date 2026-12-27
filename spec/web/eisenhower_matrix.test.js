@@ -2,9 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage, plain } = require('./page.js');
 
-// The priority groups that "Plan as tasks" in the Pareto analysis leaves
+// What "Plan as tasks" leaves: Pareto's priority groups, or the critical risks
 const KEY = 'tasks_eisenhower-matrix';
-const priorities = { tasks: ['Billing', 'Login'] };
+const priorities = { source: 'Pareto', quadrant: 'schedule', tasks: ['Billing', 'Login'] };
+const risks = { source: 'the risk analysis', quadrant: 'do-first', tasks: ['Reduce risk: Rain'] };
 const mine = [{ id: 't1', text: 'billing', quadrant: 'do-first' }, { id: 't2', text: 'Taxes', quadrant: 'delegate' }];
 
 async function takeOver(tasks, { handover = priorities, answer } = {}) {
@@ -25,8 +26,15 @@ test('an empty matrix schedules the priority groups without asking, once', async
   assert.equal(tool.tasks.length, 2);
 });
 
+test('critical risks go to Do First', async () => {
+  const { page, list } = await takeOver(mine, { handover: risks, answer: 'Add to Existing' });
+  assert.match(page.dialogs[0].message, /^Take over 1 task from the risk analysis\./);
+  assert.deepEqual(list, ['billing: do-first', 'Taxes: delegate', 'Reduce risk: Rain: do-first']);
+  assert.equal(page.messages[0].message, '1 task from the risk analysis added to Do First');
+});
+
 test('groups with the same name become one task', async () => {
-  const { list } = await takeOver([], { handover: { tasks: ['Billing', 'billing'] } });
+  const { list } = await takeOver([], { handover: { ...priorities, tasks: ['Billing', 'billing'] } });
   assert.deepEqual(list, ['Billing: schedule']);
 });
 
@@ -38,7 +46,7 @@ test('added to existing tasks, one with the same text stays in its quadrant', as
 });
 
 test('when every task is already there, the message says only that', async () => {
-  const { page, list } = await takeOver(mine, { handover: { tasks: ['Billing'] }, answer: 'Add to Existing' });
+  const { page, list } = await takeOver(mine, { handover: { ...priorities, tasks: ['Billing'] }, answer: 'Add to Existing' });
   assert.deepEqual(list, ['billing: do-first', 'Taxes: delegate']);
   assert.equal(page.messages[0].message, 'No new tasks from Pareto. Already there: 1');
 });
