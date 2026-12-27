@@ -41,12 +41,13 @@ local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
 local IMPORT_EXPORT, RESTORE, DIALOGS = "import-export-fixes.js", "restore-fixes.js", "tool-dialogs.js"
-local KEYBOARD, SAMPLES = "keyboard-fixes.js", "sample-fixes.js"
+local KEYBOARD, SAMPLES, COPY = "keyboard-fixes.js", "sample-fixes.js", "copy-markdown.js"
 local SCRIPTS = {
     ["pmi"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD },
     ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD },
     ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "paired-comparison-fixes.js" },
-    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "decision-matrix-fixes.js", DIALOGS },
+    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "decision-matrix-fixes.js", DIALOGS,
+        COPY, "decision-matrix-markdown.js" },
     ["pareto"] = { IMPORT_EXPORT, SAMPLES, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE, SAMPLES },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE },
@@ -81,6 +82,8 @@ end
 --   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
 --     makes them use the tools' own
 --   - the *-fixes.js files correct bugs; each says which
+--   - copy-markdown.js adds a "Copy as Markdown" button; the *-markdown.js files
+--     say what each tool copies
 --   - wrong help texts are replaced: texts.lua lists them
 function files.toolPage(path, body)
     if not path:find("^tools/[^/]+%.html$") then return body end

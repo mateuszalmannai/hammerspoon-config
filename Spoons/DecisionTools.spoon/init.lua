@@ -128,6 +128,9 @@ local function onMessage(msg)
         obj:hide()
     elseif body.type == "save" then
         saveDownload(body.name, body.text or "")
+    elseif body.type == "copy" then
+        local copied = hs.pasteboard.setContents(body.text or "")
+        hs.alert.show(copied and "Copied as Markdown" or "Decision tools: can't copy to the clipboard", 2)
     elseif body.type == "open" then
         -- not from inside the message callback, which the page is waiting on
         hs.timer.doAfter(0, function() pickImport(body.accept) end)

@@ -2,6 +2,7 @@
 // run.swift runs this as the body of an async function with `tool` and `phase`.
 // `steps` maps each step to true, or to what was seen instead.
 const ENTRIES = ['Zebra one', 'Zebra two'];
+const COPIES = ['decision-matrix'];   // the tools with "Copy as Markdown"
 const steps = {};
 const doc = () => frame.contentDocument;
 const $ = selector => doc().querySelector(selector);
@@ -68,6 +69,13 @@ if (phase === 'reopen') {
     });
   }
 
+  if (COPIES.includes(tool)) {
+    const before = messages().length;
+    $('#copy-markdown-btn').click();
+    await step('without a result there is nothing to copy', () => toasts().some(t => t.includes('Nothing to copy yet')));
+    steps['and nothing is copied'] = !messages().slice(before).some(m => m.type === 'copy');
+  }
+
   const samples = tool === 'cost-benefit' ? ['technical', 'everyday'] : ['technical', 'everyday', 'edge-cases'];
   for (const type of samples) {
     $('#load-sample-btn').click();
@@ -76,6 +84,11 @@ if (phase === 'reopen') {
     await answer({ 'paired-comparison': 'Replace', pareto: 'Load Sample' }[tool] ?? 'Replace All');
     await step(`the ${type} sample replaces the entries`, () => !ENTRIES.some(shown) && toasts().some(t => /sample.*loaded/.test(t)));
     doc().querySelectorAll('.toast').forEach(toast => toast.remove());
+    if (COPIES.includes(tool) && type === 'everyday') {
+      const before = messages().length;
+      $('#copy-markdown-btn').click();
+      await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n\*\*Result:\*\* /.test(m.text)));
+    }
   }
 
   // Back to the entries, from the exported file

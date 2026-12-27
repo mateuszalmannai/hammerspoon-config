@@ -158,6 +158,9 @@
           .catch(err => post({ type: 'error', message: 'Export failed: ' + err }));
     };
 
+    // "Copy as Markdown" (copy-markdown.js): Lua writes to the clipboard
+    win.copyText = text => post({ type: 'copy', text });
+
     // <input type=file> click: ask Lua for a file instead
     const inputClick = win.HTMLInputElement.prototype.click;
     win.HTMLInputElement.prototype.click = function () {

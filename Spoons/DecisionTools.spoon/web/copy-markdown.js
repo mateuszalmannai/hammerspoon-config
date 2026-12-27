@@ -1,0 +1,35 @@
+// "Copy as Markdown": a button after "Export..." that copies the tool's result
+// for pasting into notes. The spoon adds this file after the tool's script
+// (files.toolPage), and after it the tool's own *-markdown.js, which calls add().
+const CopyMarkdown = {
+  // A name as plain text on one line, whatever Markdown characters are in it
+  text(value) {
+    return String(value).trim().replace(/\s+/g, ' ')
+      .replace(/[\\`*_[\]<>|~]/g, '\\$&')
+      .replace(/^(\d+(?=[.)])|(?=[#+-]))/, '$1\\');   // would start a list or heading
+  },
+
+  // At most one decimal, and none for whole numbers
+  number: value => String(Math.round(value * 10) / 10),
+
+  table(header, rows) {
+    return [header, header.map(() => '---'), ...rows].map(cells => `| ${cells.join(' | ')} |`).join('\n');
+  },
+
+  // `toMarkdown` is called on the tool and returns null when it has no result yet
+  add(Tool, toMarkdown) {
+    Tool.prototype.toMarkdown = toMarkdown;
+    const setupEventListeners = Tool.prototype.setupEventListeners;
+    Tool.prototype.setupEventListeners = function () {
+      setupEventListeners.call(this);
+      const button = document.createElement('button');
+      Object.assign(button, { type: 'button', id: 'copy-markdown-btn', className: 'btn-text', textContent: 'Copy as Markdown' });
+      button.addEventListener('click', () => {
+        const markdown = this.toMarkdown();
+        if (markdown) window.copyText(markdown);   // from panel.html
+        else this.toasts.show('Nothing to copy yet', { type: 'info' });
+      });
+      document.getElementById('export-select').after(button);
+    };
+  },
+};
