@@ -799,6 +799,8 @@ class CostBenefitAnalyzer {
                     this.items = restored.data.items;
                     setTimeout(() => this.toasts.show('Session restored from history', { type: 'success' }), 100);
                     this.logger.info('Items restored from history', { count: this.items.length });
+                    // Save at once, or it's gone after switching tools without a change
+                    this.saveState();
                     return;
                 }
             } catch (e) {

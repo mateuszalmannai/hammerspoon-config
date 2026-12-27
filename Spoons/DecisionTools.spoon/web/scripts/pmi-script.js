@@ -1110,10 +1110,13 @@ class ProsConsManager {
                 if (restored.data && restored.data.items) {
                     // Defer toast until after render
                     setTimeout(() => this.toasts.show('Session restored from history', { type: 'success' }), 100);
-                    return restored.data.items.map(item => ({
+                    this.items = restored.data.items.map(item => ({
                         ...item,
                         weight: item.weight || CONFIG.WEIGHT_DEFAULT
                     }));
+                    // Save at once, or it's gone after switching tools without a change
+                    this.saveItems();
+                    return this.items;
                 }
             } catch (e) {
                 this.logger.error('Failed to restore from history:', e);

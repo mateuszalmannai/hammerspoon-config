@@ -856,6 +856,8 @@ class EisenhowerMatrix {
                     // Defer toast until after render
                     setTimeout(() => this.toasts.show('Session restored from history', { type: 'success' }), 100);
                     this.logger.info('Tasks restored from history', { count: this.tasks.length });
+                    // Save at once, or it's gone after switching tools without a change
+                    this.saveState();
                     return;
                 }
             } catch (e) {

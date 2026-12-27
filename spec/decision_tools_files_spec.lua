@@ -100,14 +100,14 @@ describe("files.toolPage", function()
       end
       return table.concat(scripts, " ")
     end
-    assert.are.equal("import-export-fixes.js restore-fixes.js copy-markdown.js pmi-markdown.js",
+    assert.are.equal("import-export-fixes.js copy-markdown.js pmi-markdown.js",
       added("pmi"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js copy-markdown.js eisenhower-matrix-markdown.js", added("eisenhower-matrix"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js copy-markdown.js risk-analysis-markdown.js", added("risk-analysis"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js copy-markdown.js cost-benefit-markdown.js", added("cost-benefit"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js copy-markdown.js paired-comparison-markdown.js",
+    assert.are.equal("import-export-fixes.js copy-markdown.js eisenhower-matrix-markdown.js", added("eisenhower-matrix"))
+    assert.are.equal("import-export-fixes.js copy-markdown.js risk-analysis-markdown.js", added("risk-analysis"))
+    assert.are.equal("import-export-fixes.js copy-markdown.js cost-benefit-markdown.js", added("cost-benefit"))
+    assert.are.equal("import-export-fixes.js copy-markdown.js paired-comparison-markdown.js",
       added("paired-comparison"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js tool-dialogs.js copy-markdown.js decision-matrix-markdown.js",
+    assert.are.equal("import-export-fixes.js tool-dialogs.js copy-markdown.js decision-matrix-markdown.js",
       added("decision-matrix"))
     assert.are.equal("import-export-fixes.js tool-dialogs.js copy-markdown.js pareto-markdown.js",
       added("pareto"))

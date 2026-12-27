@@ -757,6 +757,8 @@ class PairedComparison {
                     if (this.comparisons.length > 0 && this.comparisons.length === this.allPairs.length) {
                         this.showResultsSection();
                     }
+                    // Save at once, or it's gone after switching tools without a change
+                    this.saveState();
                     return;
                 }
             } catch (e) {
