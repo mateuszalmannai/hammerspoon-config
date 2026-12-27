@@ -38,4 +38,12 @@
     this.analysis.priorityGroupIds = [];
     this.analysis.priorityGroupCount = 0;
   };
+
+  // The impact buttons only appeared when "Impact" was chosen, not when a saved
+  // or restored analysis already used it
+  const loadState = ParetoAnalyzer.prototype.loadState;
+  ParetoAnalyzer.prototype.loadState = function () {
+    loadState.call(this);
+    this.impactSelector.style.display = this.scoringMethod === 'impact' ? 'flex' : 'none';
+  };
 })();

@@ -17,7 +17,7 @@ for (const [name, className, load, data] of tools) {
 
   test(`${name}: a restored session is saved at once`, () => {
     const page = openPage(name, { storage: { [`restore_${name}`]: JSON.stringify({ data }) } });
-    const tool = page.tool(className, { scoringMethodSelect: {} });
+    const tool = page.tool(className, { scoringMethodSelect: {}, impactSelector: { style: {} } });
     tool[load]();
     assert.equal(page.saved?.[list][0].id, 'a');
     assert.equal(page.storage[`restore_${name}`], undefined);
@@ -26,7 +26,7 @@ for (const [name, className, load, data] of tools) {
   test(`${name}: nothing is saved without a session to restore`, () => {
     for (const storage of [{}, { [`restore_${name}`]: 'broken' }]) {
       const page = openPage(name, { storage });
-      const result = page.tool(className, { scoringMethodSelect: {} })[load]();
+      const result = page.tool(className, { scoringMethodSelect: {}, impactSelector: { style: {} } })[load]();
       if (name === 'pmi') assert.deepEqual(plain(result), []);
       assert.equal(page.saved, undefined);
     }

@@ -54,3 +54,14 @@ test('no group is a priority while all scores are 0', () => {
   assert.equal(analyze([9, 6, 3, 2]), 2);
   assert.equal(analyze([9, 1]), 1);
 });
+
+test('the impact selector is shown when a saved analysis uses it', () => {
+  for (const [scoringMethod, display] of [['impact', 'flex'], ['frequency', 'none']]) {
+    const { tool } = open();
+    tool.impactSelector = { style: { display: 'none' } };
+    tool.scoringMethodSelect = {};
+    tool.storage.load = () => ({ scoringMethod });
+    tool.loadState();
+    assert.equal(tool.impactSelector.style.display, display);
+  }
+});
