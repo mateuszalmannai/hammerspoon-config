@@ -81,6 +81,7 @@ class DecisionMatrix {
         this.winnerName = document.getElementById('winner-name');
         this.winnerScore = document.getElementById('winner-score');
         this.rankingsBody = document.getElementById('rankings-body');
+        this.weightCheck = document.getElementById('weight-check');
 
         // Control elements
         this.loadSampleBtn = document.getElementById('load-sample-btn');
@@ -615,6 +616,8 @@ class DecisionMatrix {
      * Render results
      */
     renderResults() {
+        this.renderWeightCheck();
+
         if (this.options.length === 0) {
             this.winnerName.textContent = '-';
             this.winnerScore.textContent = 'Add options to see results';
@@ -680,6 +683,93 @@ class DecisionMatrix {
      */
     getRankings() {
         return [...this.options].sort((a, b) => b.weightedScore - a.weightedScore);
+    }
+
+    /**
+     * For each criterion: the nearest lower and higher weight at which another
+     * option gets more points than the winner, if only this weight changes.
+     * Null without a single winner to compare with.
+     */
+    checkWeights() {
+        const [winner, second] = this.getRankings();
+        if (!second || !winner.weightedScore || winner.weightedScore === second.weightedScore) return null;
+
+        const winnersAt = (criterion, weight) => {
+            const points = option => option.weightedScore
+                + (this.scores[option.id]?.[criterion.id] || 0) * (weight - criterion.weight);
+            const most = Math.max(...this.options.map(points));
+            return most > points(winner) ? this.options.filter(o => points(o) === most).map(o => o.name) : [];
+        };
+        const nearest = (criterion, step) => {
+            for (let weight = criterion.weight + step; weight >= 1 && weight <= 10; weight += step) {
+                const winners = winnersAt(criterion, weight);
+                if (winners.length) return { weight, winners };
+            }
+            return null;
+        };
+        return {
+            winner: winner.name,
+            criteria: this.criteria.map(c => ({
+                name: c.name, weight: c.weight, lower: nearest(c, -1), higher: nearest(c, 1)
+            }))
+        };
+    }
+
+    /**
+     * Render how far each weight can change before another option wins
+     */
+    renderWeightCheck() {
+        const list = (names, word) => names.length < 2 ? names.join('')
+            : `${names.slice(0, -1).join(', ')} ${word} ${names.at(-1)}`;
+        const esc = text => DOMHelpers.escapeHtml(text);
+        const rankings = this.getRankings();
+        const most = rankings[0]?.weightedScore;
+
+        if (rankings.length < 2 || !most) {
+            this.weightCheck.innerHTML = '';
+            return;
+        }
+
+        const title = '<h3>How stable is the result?</h3>';
+        const check = this.checkWeights();
+        if (!check) {
+            const tied = rankings.filter(o => o.weightedScore === most).map(o => o.name);
+            this.weightCheck.innerHTML = `${title}<p>${esc(list(tied, 'and'))} share first place, so there is no winner to check yet.</p>`;
+            return;
+        }
+
+        const distance = c => Math.min(...[c.lower, c.higher].filter(Boolean).map(change => Math.abs(change.weight - c.weight)));
+        const smallest = Math.min(...check.criteria.map(distance));
+        const summary = smallest === Infinity
+            ? `${check.winner} wins at every weight from 1 to 10, if you change one criterion at a time.`
+            : `A change of ${smallest} in the weight of ${list(check.criteria.filter(c => distance(c) === smallest).map(c => c.name), 'or')} is enough for another option to win.`;
+
+        const missing = this.options.length * this.criteria.length
+            - this.options.reduce((sum, o) => sum + this.criteria.filter(c => this.scores[o.id]?.[c.id]).length, 0);
+        const note = missing === 0 ? ''
+            : ` ${missing === 1 ? '1 score is missing and counts' : `${missing} scores are missing and count`} as 0.`;
+
+        const cell = change => change ? `${change.weight}: ${esc(list(change.winners, 'and'))}` : '–';
+        this.weightCheck.innerHTML = `${title}
+            <p>${esc(summary)}${note}</p>
+            <table class="rankings-table">
+                <thead>
+                    <tr>
+                        <th>Criterion</th>
+                        <th>Weight now</th>
+                        <th>Lower: who wins</th>
+                        <th>Higher: who wins</th>
+                    </tr>
+                </thead>
+                <tbody>${check.criteria.map(c => `
+                    <tr>
+                        <td>${esc(c.name)}</td>
+                        <td>${c.weight}</td>
+                        <td>${cell(c.lower)}</td>
+                        <td>${cell(c.higher)}</td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>`;
     }
 
     /**

@@ -241,7 +241,8 @@ Which option is best when several criteria matter, and some matter more than oth
 2. Switch "Add as:" to "Option" and add the options.
 3. In the "Score Matrix", choose a score from 1 to 10 for every option and criterion. 10 is always best, so a cheap option gets a high score for cost.
 4. Read the ranking under "Results", which updates with every change.
-5. To test how stable the result is, click a criterion's weight number in the list. Each click adds 1, and 10 goes back to 1.
+5. Read "How stable is the result?" under the ranking. It shows at which weight another option would win.
+6. To try another weight, click a criterion's weight number in the list. Each click adds 1, and 10 goes back to 1.
 
 **How to read the result:** the weighted score is the sum of score × weight over all criteria. "Relative %" is that score divided by the highest one, so the "Top Choice" always has 100%. It shows the distance to the leader, not how good an option is.
 
@@ -254,6 +255,19 @@ Which option is best when several criteria matter, and some matter more than oth
 | C | 7 | 6 | - | 56 + 30 + 0 = 86 | 75% |
 
 B and A are practically tied. C could still win: a 10 for support would bring it to 116.
+
+**How stable is the result?** The table under the ranking changes one weight at a time, from 1 to 10, and keeps the scores and the other weights. For each criterion it shows the nearest lower and the nearest higher weight at which another option wins, and which one. For the example above:
+
+| Criterion | Weight now | Lower: who wins | Higher: who wins |
+| --- | --- | --- | --- |
+| Cost | 8 | 7: A | – |
+| Speed | 5 | – | 6: A |
+| Support | 3 | – | 5: A |
+
+- **A small change is enough:** here, 1 point on cost or speed makes A win. Be sure of those weights before you decide, or treat the two options as equally good.
+- **"–"** means that B keeps the lead in that direction. If every cell shows it, no single weight changes the result, so there is no need to argue about the weights.
+- **A tie isn't a win:** with a weight of 4 for support, A and B have the same points, so the table shows 5. If options already share first place, there is no winner to check, and a message says so.
+- **What it doesn't check:** changes to several weights at once, and changes to scores. Missing scores count as 0, and a note says how many there are.
 
 **Good to know:**
 

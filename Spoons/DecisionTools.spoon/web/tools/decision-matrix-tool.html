@@ -36,6 +36,14 @@
             border-bottom: 1px solid var(--border-color);
         }
 
+        .weight-check {
+            margin-top: 2rem;
+        }
+
+        .weight-check p {
+            margin: 0.5rem 0 1rem;
+        }
+
         /* Separator between input and list within sections */
         .decision-matrix .section-header-inline {
             margin-top: 2rem;
@@ -514,6 +522,8 @@
                     </tbody>
                 </table>
             </div>
+
+            <div id="weight-check" class="weight-check"></div>
         </section>
     </main>
 
@@ -568,6 +578,7 @@
                             <li><strong>Add Options:</strong> Enter 2-10 choices you're considering</li>
                             <li><strong>Score:</strong> Rate each option against each criterion (1-10 scale)</li>
                             <li><strong>Review Results:</strong> See options ranked by weighted scores</li>
+                            <li><strong>Check the Weights:</strong> Under the ranking, see at which weight another option would win</li>
                         </ol>
                         <p><strong>Calculation:</strong> For each option, the weighted score = Σ(criterion score × criterion weight)</p>
                         <p><strong>Example:</strong> If Cost (weight 8) scores 7, and Quality (weight 6) scores 9, the weighted score = (7×8) + (9×6) = 110</p>

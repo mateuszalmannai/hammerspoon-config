@@ -104,6 +104,10 @@ if (phase === 'reopen') {
       const before = messages().length;
       $('#copy-markdown-btn').click();
       await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n(\*\*Result:\*\* |### )/.test(m.text)));
+      if (tool === 'decision-matrix') {
+        const rows = () => doc().querySelectorAll('#weight-check tbody tr').length;
+        steps['the weight check has a line per criterion'] = rows() > 0 && rows() === doc().querySelectorAll('#criteria-list .item').length;
+      }
       if (tool === 'pareto') {
         const score = method => {
           $('#scoring-method').value = method;
@@ -247,6 +251,7 @@ if (phase === 'reopen') {
       clickInTool($('.check-risks-btn'));
       await until(() => document.querySelector('.tab.sel')?.dataset.file === 'risk-analysis-tool.html');
     };
+    steps['one option has no rival to check the weights against'] = $('#weight-check').textContent === '';
     const risks = () => [...doc().querySelectorAll('.risk-item .risk-text')].map(risk => risk.textContent).join(' | ');
     const back = async () => {
       tab.click();

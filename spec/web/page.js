@@ -20,6 +20,9 @@ function servedPage(name) {
 // An element with just what the tests need
 class FakeElement {
   children = []; listeners = []; textContent = ''; className = ''; value = '';
+  // DOMHelpers.escapeHtml reads the text back as HTML
+  get innerHTML() { return this.html ?? String(this.textContent).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  set innerHTML(html) { this.html = html; }
   append(...elements) { this.children.push(...elements); }
   addEventListener(_, listener) { this.listeners.push(listener); }
   click() { this.listeners.forEach(listener => listener()); }

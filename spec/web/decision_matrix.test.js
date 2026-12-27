@@ -184,3 +184,59 @@ test('"Check for risks" works for an option that is not the top choice', () => {
   assert.deepEqual(handover.risks.map(r => r.text), ['B: weak on Cost (3/10)']);
   assert.equal(page.get('location').href, 'risk-analysis-tool.html');
 });
+
+// The example in the guide: B 115, A 114, C 86
+const close = {
+  criteria: [{ id: 'c1', name: 'Cost', weight: 8 }, { id: 'c2', name: 'Speed', weight: 5 }, { id: 'c3', name: 'Support', weight: 3 }],
+  options: [{ id: 'o1', name: 'A' }, { id: 'o2', name: 'B' }, { id: 'o3', name: 'C' }],
+  scores: { o1: { c1: 6, c2: 9, c3: 7 }, o2: { c1: 9, c2: 5, c3: 6 }, o3: { c1: 7, c2: 6 } },
+};
+function weightCheck(state) {
+  const { tool } = open(state);
+  tool.calculateScores();
+  tool.weightCheck = { innerHTML: '' };
+  tool.renderWeightCheck();
+  const check = tool.checkWeights();
+  return { html: tool.weightCheck.innerHTML, tool, changes: check && plain(check.criteria.map(c => [c.name, c.lower, c.higher])) };
+}
+
+test('the weight check finds the nearest weight at which another option wins', () => {
+  const { changes, html, tool } = weightCheck(close);
+  assert.deepEqual(changes, [
+    ['Cost', { weight: 7, winners: ['A'] }, null],
+    ['Speed', null, { weight: 6, winners: ['A'] }],
+    ['Support', null, { weight: 5, winners: ['A'] }],   // at 4 they are only tied
+  ]);
+  assert.match(html, /A change of 1 in the weight of Cost or Speed is enough/);
+  assert.match(html, /1 score is missing/);
+  assert.deepEqual(plain(tool.criteria.map(c => c.weight)), [8, 5, 3]);
+});
+
+test('the weight check looks in both directions, and names all that share the win', () => {
+  const { changes } = weightCheck({
+    criteria: [{ id: 'c1', name: 'Cost', weight: 5 }, { id: 'c2', name: 'Speed', weight: 5 }],
+    options: ['A', 'B', 'C', 'D'].map(name => ({ id: name, name })),
+    scores: { A: { c1: 6, c2: 6 }, B: { c1: 10, c2: 1 }, C: { c1: 1, c2: 10 }, D: { c1: 1, c2: 10 } },
+  });
+  assert.deepEqual(changes[0], ['Cost', { weight: 3, winners: ['C', 'D'] }, { weight: 7, winners: ['B'] }]);
+});
+
+test('the weight check says so when no single weight changes the winner', () => {
+  const { html } = weightCheck({ ...close, scores: { o1: { c1: 9, c2: 9, c3: 9 }, o2: { c1: 5, c2: 5, c3: 5 }, o3: { c1: 1, c2: 1, c3: 1 } } });
+  assert.match(html, /A wins at every weight from 1 to 10/);
+  assert.doesNotMatch(html, /missing/);
+});
+
+test('the weight check names a tie, and shows nothing without a result to check', () => {
+  const tie = weightCheck({ ...close, scores: { o1: { c1: 5 }, o2: { c1: 5 }, o3: { c1: 1 } } });
+  assert.equal(tie.changes, null);
+  assert.match(tie.html, /A and B share first place/);
+  assert.equal(weightCheck({ ...close, scores: {} }).html, '');
+  assert.equal(weightCheck({ ...close, options: close.options.slice(0, 1) }).html, '');
+  assert.equal(weightCheck({ criteria: [], options: [], scores: {} }).html, '');
+});
+
+test('the weight check escapes names', () => {
+  const { html } = weightCheck({ ...close, criteria: close.criteria.map(c => ({ ...c, name: `<b>${c.name}` })), options: close.options.map(o => ({ ...o, name: `<i>${o.name}` })) });
+  assert.doesNotMatch(html, /<b>|<i>/);
+});
