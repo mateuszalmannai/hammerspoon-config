@@ -22,7 +22,7 @@ CopyMarkdown.add(ParetoAnalyzer, function () {
     '## Pareto Analysis',
     `**Result:** focus on ${names(priority.map(g => text(g.name)))} (${percent(priority.at(-1).cumulativePercentage)} of the total)`,
     table(['Group', 'Score', 'Share', 'Cumulative', 'Priority'], groups.map(g =>
-      [text(g.name), number(g.score), percent(g.percentage), percent(g.cumulativePercentage), g.isPriority ? 'yes' : 'no'])),
+      [text(g.name), g.score, percent(g.percentage), percent(g.cumulativePercentage), g.isPriority ? 'yes' : 'no'])),
     `Score: ${scoring}.`,
     ...groups.flatMap(g => section(text(g.name), this.items.filter(i => i.groupId === g.id))),
     ...section('Ungrouped (not counted)', this.items.filter(i => !groups.some(g => g.id === i.groupId))),

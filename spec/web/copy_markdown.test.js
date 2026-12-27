@@ -237,3 +237,37 @@ test('cost-benefit: no ratios without costs, and nothing to copy without items',
   assert.doesNotMatch(markdown, /### Costs|Infinity/);
   assert.equal(costBenefit([]).toMarkdown(), null);
 });
+
+test('paired comparison: results imported from a CSV, which has no number of comparisons', () => {
+  const tool = paired({ D: [2, 0], A: [2, 1], B: [1, 2], C: [0, 2] });
+  for (const option of tool.options) option.comparisons = 0;
+  assert.match(tool.toMarkdown(), /\*\*Result:\*\* D \(100% win rate\)\n\n1\. D: 100% .*\n2\. A: 66\.7% /);
+});
+
+test('paired comparison: added results count as compared pairs too', () => {
+  const tool = paired({ A: [1, 0], B: [0, 1], C: [1, 0], D: [0, 1] }, [['A', 'B']]);
+  assert.match(tool.toMarkdown(), /^2 of 6 pairs compared\.$/m);
+});
+
+test('paired comparison: says when the wins include options that are gone', () => {
+  const note = /\n\nThe wins and losses include comparisons with options that are not listed here\.\n$/;
+  const one = paired({ A: [1, 0], B: [0, 0] }, [['A', 'deleted']]).toMarkdown();
+  assert.match(one, note);
+  assert.doesNotMatch(one, /pairs compared/);
+  assert.match(paired({ A: [1, 0], B: [0, 1] }, [['A', 'deleted'], ['deleted', 'B']]).toMarkdown(), note);
+});
+
+test('Pareto: custom scores are copied as they were entered', () => {
+  const groups = [2.25, 0.04].map((customScore, i) => ({ id: `g${i}`, name: `G${i}`, customScore, createdAt: `${i}` }));
+  const markdown = pareto('custom', { groups }).toMarkdown();
+  assert.match(markdown, /\| G0 \| 2\.25 \|[^]*\| G1 \| 0\.04 \|/);
+});
+
+test('links keep working, and entities and a closing # stay text', () => {
+  const { text, number } = openPage('pmi').get('CopyMarkdown');
+  assert.equal(text('see_this https://x.io/a_b~c?d=1|2'), 'see\\_this https://x.io/a_b~c?d=1%7C2');
+  assert.equal(text('&lt;b&gt; R&D & more'), '\\&lt;b\\&gt; R&D & more');
+  assert.equal(text('Issue #'), 'Issue \\#');
+  assert.equal(text('C# and #1'), 'C# and #1');
+  assert.equal(number(87 / 20), (87 / 20).toFixed(1));   // rounded as on the screen
+});

@@ -2,15 +2,19 @@
 // for pasting into notes. The spoon adds this file after the tool's script
 // (files.toolPage), and after it the tool's own *-markdown.js, which calls add().
 const CopyMarkdown = {
-  // A name as plain text on one line, whatever Markdown characters are in it
+  // A name as plain text on one line, whatever Markdown characters are in it.
+  // Links stay as they are, because a backslash would become part of them.
   text(value) {
     return String(value).trim().replace(/\s+/g, ' ')
-      .replace(/[\\`*_[\]<>|~]/g, '\\$&')
-      .replace(/^(\d+(?=[.)])|(?=[#+-]))/, '$1\\');   // would start a list or heading
+      .split(/(https?:\/\/\S+)/).map((part, i) => (i % 2
+        ? part.replace(/[|<>]/g, encodeURIComponent)
+        : part.replace(/[\\`*_[\]<>|~]|&(?=#?\w+;)/g, '\\$&'))).join('')
+      .replace(/^(\d+(?=[.)])|(?=[#+-]))/, '$1\\')   // would start a list or heading
+      .replace(/ (#+)$/, ' \\$1');                    // would be dropped from a heading
   },
 
-  // At most one decimal, and none for whole numbers
-  number: value => String(Math.round(value * 10) / 10),
+  // At most one decimal, rounded as the tools do, and none for whole numbers
+  number: value => String(Number(value.toFixed(1))),
 
   // "A", "A and B", "A, B and C"
   names: list => [list.slice(0, -1).join(', '), list.at(-1)].filter(Boolean).join(' and '),
