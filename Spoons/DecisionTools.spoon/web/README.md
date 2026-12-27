@@ -445,7 +445,7 @@ Was that a good decision? The journal keeps what you decided, what you expected 
 
 1. Fill in "What did you decide?", or click "Record decision" next to an option in the decision matrix. The matrix also fills in what you decided against and why, which are optional.
 2. Say what you expect to happen, as something you can check later, and how sure you are (70% is preselected).
-3. Pick the review date (three months ahead is preselected, and buttons set it from 1 month to 1 year) and click "Record decision" or press ⌘Enter.
+3. Pick the review date (three months ahead is preselected; it can be typed as DD.MM.YYYY, picked from the calendar or set from 1 month to 1 year with the buttons) and click "Record decision" or press ⌘Enter.
 4. When a review is due, a notification reminds you once a day, from 9:00 on. Click it to open the journal.
 5. Click "Review", which also works before the date, and say what happened, whether it came true, and whether the decision was good with what you knew then.
 

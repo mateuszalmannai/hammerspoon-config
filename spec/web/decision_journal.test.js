@@ -59,6 +59,19 @@ test('the review date a few months ahead stays within the month', () => {
   assert.equal(tool.dayInMonths(12, new Date(2028, 1, 29)), '2029-02-28');
 });
 
+test('the review date is shown and typed as DD.MM.YYYY', () => {
+  const { page, tool } = journal();
+  tool.fillForm({ decision: 'Move', expected: 'Quieter', reviewOn: '2027-03-04' });
+  assert.equal(tool.fields.reviewOn.value, '04.03.2027');
+  for (const typed of ['04.03.2027', '4.3.2027', '4.3.27', '04/03/2027']) assert.equal(tool.parseDay(typed), '2027-03-04');
+  tool.fields.reviewOn.value = '31.02.2027';
+  tool.handleSubmit();
+  assert.equal(tool.entries.length, 0);
+  tool.fields.reviewOn.value = '4.3.2027';
+  tool.handleSubmit();
+  assert.equal(page.saved.entries[0].reviewOn, '2027-03-04');
+});
+
 test('due reviews come first, then open and reviewed ones', () => {
   const { tool } = journal([reviewed('r', 80, 'yes'), open('later', '2999-01-01'), open('b', '2020-02-01'), open('a', '2020-01-01'), open('today', '')]);
   tool.entries.at(-1).reviewOn = tool.today();

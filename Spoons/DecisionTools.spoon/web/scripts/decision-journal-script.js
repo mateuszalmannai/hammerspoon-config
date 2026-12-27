@@ -72,6 +72,8 @@ class DecisionJournal {
             confidence: byId('confidence-select'),
             reviewOn: byId('review-input')
         };
+        this.calendar = byId('review-calendar');
+        this.calendarBtn = byId('review-calendar-btn');
         this.formTitle = byId('form-title');
         this.submitBtn = byId('submit-btn');
         this.cancelEditBtn = byId('cancel-edit-btn');
@@ -100,9 +102,19 @@ class DecisionJournal {
         });
         this.form.querySelectorAll('[data-months]').forEach(button => {
             button.addEventListener('click', () => {
-                this.fields.reviewOn.value = this.dayInMonths(Number(button.dataset.months));
+                this.fields.reviewOn.value = this.formatDay(this.dayInMonths(Number(button.dataset.months)));
                 this.saveDraft();
             });
+        });
+        // A date field shows the date in the Mac's language, which can be
+        // American, so it only lends its calendar to the text field
+        this.calendarBtn.addEventListener('click', () => {
+            const { reviewOn } = this.readForm();
+            this.calendar.value = this.isDay(reviewOn) ? reviewOn : '';
+            this.calendar.showPicker();
+        });
+        this.calendar.addEventListener('input', () => {
+            if (this.calendar.value) this.fields.reviewOn.value = this.formatDay(this.calendar.value);
         });
         this.cancelEditBtn.addEventListener('click', () => this.resetForm());
 
@@ -150,16 +162,21 @@ class DecisionJournal {
     }
 
     formatDay(day) {
-        const [year, month, date] = day.split('-').map(Number);
-        return new Date(year, month - 1, date)
-            .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        return this.isDay(day) ? day.split('-').reverse().join('.') : day;
+    }
+
+    // A typed DD.MM.YYYY as a day; anything else stays as it is
+    parseDay(text) {
+        const [, day, month, year] = text.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})$/) ?? [];
+        if (!day) return text;
+        return `${year.padStart(4, '20')}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     }
 
     // --- The form -----------------------------------------------------------
 
     readForm() {
         const values = Object.fromEntries(Object.entries(this.fields).map(([name, field]) => [name, field.value.trim()]));
-        return { ...values, confidence: Number(values.confidence) };
+        return { ...values, confidence: Number(values.confidence), reviewOn: this.parseDay(values.reviewOn) };
     }
 
     fillForm(values = {}) {
@@ -170,6 +187,7 @@ class DecisionJournal {
         for (const [name, field] of Object.entries(this.fields)) {
             field.value = values[name] ?? defaults[name] ?? '';
         }
+        this.fields.reviewOn.value = this.formatDay(this.fields.reviewOn.value);
         // An imported entry can have a confidence that the menu doesn't offer
         const { confidence } = this.fields;
         if (!confidence.value) {
@@ -219,7 +237,7 @@ class DecisionJournal {
     handleSubmit() {
         const values = this.readForm();
         if (!values.decision || !values.expected || !this.isDay(values.reviewOn)) {
-            this.toasts.show('Fill in the decision, what you expect and the review date', { type: 'error' });
+            this.toasts.show('Fill in the decision, what you expect and the review date (DD.MM.YYYY)', { type: 'error' });
             return;
         }
 

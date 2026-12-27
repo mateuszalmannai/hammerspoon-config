@@ -398,7 +398,9 @@ class ProsConsManager {
             this.importExportManager.escapeCsvValue(item.text),
             this.getCategoryName(item.type),
             item.weight || CONFIG.WEIGHT_DEFAULT,
-            new Date(item.createdAt).toLocaleString()
+            this.importExportManager.escapeCsvValue(new Date(item.createdAt).toLocaleString('de-DE', {
+                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            }))
         ];
 
         this.importExportManager.exportToCSV(this.items, headers, rowMapper);

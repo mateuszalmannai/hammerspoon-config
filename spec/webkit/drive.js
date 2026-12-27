@@ -58,7 +58,7 @@ if (phase === 'reopen') {
     if (tool === 'cost-benefit') $('#amount-input').value = '100';
     if (tool === 'decision-journal') {
       $('#expected-input').value = 'It works';
-      $('#review-input').value = ['2020-01-31', '2999-01-31'][i];   // one due, one open
+      $('#review-input').value = ['31.01.2020', '31.01.2999'][i];   // one due, one open
     }
     $('#main-input').value = entry;
     $('#main-input').dispatchEvent(new Event('input', { bubbles: true }));
@@ -200,6 +200,10 @@ if (phase === 'reopen') {
     const reviews = () => messages().findLast(m => m.type === 'reviews')?.reviews.map(r => `${r.day} ${r.decision}`).sort().join();
     await step('the panel tells Lua the review dates', () => reviews() === '2020-01-31 Zebra one,2999-01-31 Zebra two');
     steps['the due entry comes first'] = $('.journal-entry').matches('.due') && $('.journal-entry h3').textContent === 'Zebra one';
+    // Its button isn't clicked: WebKit opens a calendar only on a real click
+    $('#review-calendar').value = '2027-03-04';
+    $('#review-calendar').dispatchEvent(new Event('input', { bubbles: true }));
+    steps['the calendar fills in the date, day first'] = $('#review-input').value === '04.03.2027';
     $('.review-btn').click();
     $('.review-form [name="outcome"]').value = 'It worked';
     $('.review-form [name="outcome"]').dispatchEvent(new Event('input', { bubbles: true }));

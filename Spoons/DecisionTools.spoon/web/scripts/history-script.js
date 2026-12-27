@@ -136,12 +136,12 @@ class HistoryViewer {
     renderSessionCard(session) {
         const toolName = HistoryManager.getToolDisplayName(session.tool);
         const savedDate = new Date(session.savedAt);
-        const formattedDate = savedDate.toLocaleDateString('en-US', {
+        const formattedDate = savedDate.toLocaleDateString('de-DE', {
             year: 'numeric',
-            month: 'short',
-            day: 'numeric'
+            month: '2-digit',
+            day: '2-digit'
         });
-        const formattedTime = savedDate.toLocaleTimeString('en-US', {
+        const formattedTime = savedDate.toLocaleTimeString('de-DE', {
             hour: '2-digit',
             minute: '2-digit'
         });
