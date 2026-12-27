@@ -141,6 +141,25 @@ if (phase === 'reopen') {
     await step('the comparison is still there', () => tab.classList.contains('sel') && allShown());
   }
 
+  if (tool === 'pareto') {
+    $('#main-input').value = '/group Zebra cause';
+    $('#main-input').form.requestSubmit();
+    await until(() => $('.group-card'));
+    $('#scoring-method').value = 'custom';
+    $('#scoring-method').dispatchEvent(new Event('change', { bubbles: true }));
+    $('.group-card').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    await until(() => $('.prompt-modal input'));
+    $('.prompt-modal input').value = '42';
+    $('.prompt-modal .btn-confirm').click();
+    await step('a priority group can be planned', () => $('#plan-as-tasks-btn').getClientRects().length > 0);
+    clickInTool($('#plan-as-tasks-btn'));
+    await step('"Plan as tasks" opens the Eisenhower matrix with the group in Schedule', () =>
+      document.querySelector('.tab.sel')?.dataset.file === 'eisenhower-matrix-tool.html'
+        && $('#schedule-list')?.innerText.includes('Zebra cause'));
+    tab.click();
+    await step('the analysis is still there', () => tab.classList.contains('sel') && allShown());
+  }
+
   if (tool === 'decision-matrix') {
     const [criterion, option] = ENTRIES;
     const check = async score => {

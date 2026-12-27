@@ -67,6 +67,7 @@ class EisenhowerMatrix {
         this.loadTasks();
         this.setupEventListeners();
         this.render();
+        this.takeOverTasks();
 
         // Render storage indicator (tool-specific)
         this.storage.renderToolIndicator('#storage-indicator-container');
@@ -862,6 +863,53 @@ class EisenhowerMatrix {
         this.logger.debug('Tasks loaded from storage', { count: this.tasks.length });
     }
     
+    /**
+     * Take over the priority groups that "Plan as tasks" in the Pareto analysis
+     * left. They matter most, but how urgent they are isn't known: all go to
+     * Schedule.
+     */
+    async takeOverTasks() {
+        const key = 'tasks_eisenhower-matrix';
+        const handover = JSON.parse(localStorage.getItem(key));
+        if (!handover) return;
+        localStorage.removeItem(key);
+
+        const count = n => `${n} ${n === 1 ? 'task' : 'tasks'} from Pareto`;
+        let add = true;
+        if (this.tasks.length > 0) {
+            add = await ModalManager.confirm(
+                `Take over ${count(handover.tasks.length)}.\n\nClick OK to ADD to existing tasks.\nClick Cancel to REPLACE all tasks.`,
+                {
+                    title: 'Plan as Tasks',
+                    confirmText: 'Add to Existing',
+                    cancelText: 'Replace All'
+                }
+            );
+            // import-export-fixes.js adds the real "Cancel" to this dialog
+            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+        }
+
+        const existing = add ? this.tasks : [];
+        const known = new Set(existing.map(task => task.text.toLowerCase()));
+        const now = new Date().toISOString();
+        const added = [];
+        for (const text of handover.tasks) {
+            if (known.has(text.toLowerCase())) continue;
+            known.add(text.toLowerCase());
+            added.push({ id: this.generateId('task'), text, quadrant: QUADRANTS.SCHEDULE, createdAt: now, movedAt: now });
+        }
+        this.tasks = [...existing, ...added];
+        this.saveState();
+        this.render();
+
+        const parts = added.length > 0
+            ? [`${count(added.length)} added to Schedule`, 'Move what is urgent to Do First']
+            : ['No new tasks from Pareto'];
+        if (added.length < handover.tasks.length) parts.push(`Already there: ${handover.tasks.length - added.length}`);
+        this.toasts.show(parts.join('. '), { type: 'success', duration: 5000 });
+        this.logger.info('Tasks taken over from the Pareto analysis', { count: added.length, add });
+    }
+
     generateId(prefix) {
         return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`;
     }

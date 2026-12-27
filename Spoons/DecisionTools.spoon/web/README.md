@@ -72,17 +72,18 @@ The seven analysis tools (all but History) also have the same row of buttons:
 
 ## Passing results on
 
-Two tools can hand their result to another one, so that you don't type it again:
+Three tools can hand their result to another one, so that you don't type it again:
 
 | From | Button | To | What arrives |
 | --- | --- | --- | --- |
 | [Paired comparison](#paired-comparison) | "Use as criteria" | [Decision matrix](#decision-matrix) | The options as criteria, weighted by win rate |
 | [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | An option's low scores as draft risks |
+| [Pareto](#pareto) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The priority groups as tasks in "Schedule" |
 
-- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking. They open the other tool, and the first one keeps its data.
+- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups". They open the other tool, and the first one keeps its data.
 - **If the other tool is empty,** it takes the result over at once.
 - **If it has data,** it asks "Add to Existing", "Replace All" or "Cancel". "Replace All" removes everything in that tool, so in the decision matrix also the options and scores.
-- **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings.
+- **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings, and a task with the same text stays in its quadrant.
 
 ## The tools
 
@@ -291,6 +292,9 @@ xychart-beta
 
 - The group that crosses 80% is not marked, so the priority groups often cover less than 80%.
 - Ungrouped items don't count.
+- **"Plan as tasks"** (see [Passing results on](#passing-results-on)) makes one task of each priority group, not of its items.
+    - In the example, Login and Billing become tasks in "Schedule": the analysis shows that they are important, but not how urgent they are.
+    - Move the urgent ones to "Do First" in the Eisenhower matrix.
 - The × on a grouped item moves it back to "Ungrouped Items"; on an ungrouped item it deletes it.
 - Double-click a group name to rename it. With "Impact", click an item's impact number to raise it by 1 (10 goes back to 1).
 - Exports don't restore custom scores or the scoring method. Use "History" to keep them.

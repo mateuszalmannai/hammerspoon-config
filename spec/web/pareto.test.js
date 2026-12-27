@@ -105,3 +105,13 @@ test('Enter on something inside the card, or with a modifier, does not ask', asy
   await press({ key: 'a' });
   assert.deepEqual(asked, []);
 });
+
+test('"Plan as tasks" hands the priority groups to the Eisenhower matrix, best first', () => {
+  const { page, tool } = open();
+  tool.groups = [
+    { name: 'Rare', rank: 3, isPriority: false }, { name: 'Second', rank: 2, isPriority: true }, { name: 'First', rank: 1, isPriority: true },
+  ];
+  tool.planAsTasks();
+  assert.deepEqual(JSON.parse(page.storage['tasks_eisenhower-matrix']), { tasks: ['First', 'Second'] });
+  assert.equal(page.get('window.location.href'), page.get("HistoryManager.getToolUrl('eisenhower-matrix')"));
+});

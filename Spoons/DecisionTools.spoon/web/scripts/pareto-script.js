@@ -118,6 +118,7 @@ class ParetoAnalyzer {
         this.importBtn = document.getElementById('import-btn');
         this.exportSelect = document.getElementById('export-select');
         this.saveHistoryBtn = document.getElementById('save-history-btn');
+        this.planAsTasksBtn = document.getElementById('plan-as-tasks-btn');
 
         this.currentContextTarget = null;
         this.chartVisible = false;
@@ -222,6 +223,7 @@ class ParetoAnalyzer {
         });
 
         this.saveHistoryBtn.addEventListener('click', () => this.handleSaveToHistory());
+        this.planAsTasksBtn.addEventListener('click', () => this.planAsTasks());
 
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => this.handleKeyboard(e));
@@ -1255,6 +1257,16 @@ class ParetoAnalyzer {
                 ${group.name} (${group.itemCount} item${group.itemCount !== 1 ? 's' : ''}, ${group.percentage.toFixed(1)}%)
             </li>
         `).join('');
+    }
+
+    /**
+     * Open the Eisenhower matrix with the priority groups as tasks.
+     * takeOverTasks() there reads them.
+     */
+    planAsTasks() {
+        const tasks = this.groups.filter(g => g.isPriority).sort((a, b) => a.rank - b.rank).map(g => g.name);
+        localStorage.setItem('tasks_eisenhower-matrix', JSON.stringify({ tasks }));
+        window.location.href = HistoryManager.getToolUrl('eisenhower-matrix');
     }
 
     // Update counts
