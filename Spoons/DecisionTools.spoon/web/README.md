@@ -77,9 +77,9 @@ Two tools can hand their result to another one, so that you don't type it again:
 | From | Button | To | What arrives |
 | --- | --- | --- | --- |
 | [Paired comparison](#paired-comparison) | "Use as criteria" | [Decision matrix](#decision-matrix) | The options as criteria, weighted by win rate |
-| [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | The top choice's low scores as draft risks |
+| [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | An option's low scores as draft risks |
 
-- **Where to find them:** both buttons are at the top of the "Results". They open the other tool, and the first one keeps its data.
+- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking. They open the other tool, and the first one keeps its data.
 - **If the other tool is empty,** it takes the result over at once.
 - **If it has data,** it asks "Add to Existing", "Replace All" or "Cancel". "Replace All" removes everything in that tool, so in the decision matrix also the options and scores.
 - **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings.
@@ -244,11 +244,11 @@ B and A are practically tied. C could still win: a 10 for support would bring it
 - "Reset Scores" clears the scores but keeps criteria and options.
 - "Add to Existing" matches criteria and options by name. It keeps your scores and only fills empty cells from the file.
 - If you can't say how much each criterion matters, compare the criteria in [paired comparison](#paired-comparison) and click "Use as criteria" there (see [Passing results on](#passing-results-on)). If that would make more than 10 criteria, nothing changes and a message says so.
-- **"Check for risks"** drafts a risk for every criterion on which the "Top Choice" scores 5 or less, such as "B: weak on Support (3/10)". The ratings are only a starting point:
+- **"Check for risks"** next to an option in the ranking drafts a risk for every criterion on which that option scores 5 or less, such as "B: weak on Support (3/10)". The ratings are only a starting point:
     - The probability comes from the score: 1-2 gives 5, 3-4 gives 4, and 5 gives 3.
     - The impact is half the criterion's weight, rounded up.
     - A criterion without a score makes no risk, but a message names it.
-    - In a tie, only the option shown as "Top Choice" is used.
+    - To compare the runner-up's risks, go back, click its button too and choose "Add to Existing".
 
 ### Pareto
 
@@ -340,7 +340,7 @@ quadrantChart
 
 **Good to know:**
 
-- The [decision matrix](#decision-matrix) can draft risks for its "Top Choice": click "Check for risks" there.
+- The [decision matrix](#decision-matrix) can draft risks for an option: click "Check for risks" next to it there.
 - With a risk focused (Tab to it), ↑ and ↓ change its impact, → and ← its probability.
 - Risks are listed in the order you added them, not by score. Their text can't be edited, and the delete button doesn't ask first.
 

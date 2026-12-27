@@ -146,7 +146,7 @@ if (phase === 'reopen') {
     const check = async score => {
       $('.score-selector').value = score;
       $('.score-selector').dispatchEvent(new Event('change', { bubbles: true }));
-      clickInTool($('#check-risks-btn'));
+      clickInTool($('.check-risks-btn'));
       await until(() => document.querySelector('.tab.sel')?.dataset.file === 'risk-analysis-tool.html');
     };
     const risks = () => [...doc().querySelectorAll('.risk-item .risk-text')].map(risk => risk.textContent).join(' | ');

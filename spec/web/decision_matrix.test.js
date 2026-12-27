@@ -131,19 +131,20 @@ test('ranked criteria that would exceed the maximum of 10 change nothing', async
   assert.deepEqual(page.messages, [{ message: 'That would make 11 criteria, but the maximum is 10. Nothing was changed.', type: 'error' }]);
 });
 
-// "Check for risks": criteria with weights, the winner's scores and what arrives
-function checkForRisks(criteria) {
+// "Check for risks" for option B: criteria with weights and B's scores, A's scores
+// by criterion, and what arrives
+function checkForRisks(criteria, others = {}) {
   const { page, tool } = open({
     criteria: criteria.map(([name, weight], i) => ({ id: `c${i}`, name, weight })),
     options: [{ id: 'o1', name: 'A' }, { id: 'o2', name: 'B' }],
-    scores: { o2: Object.fromEntries(criteria.map(([, , score], i) => [`c${i}`, score]).filter(([, score]) => score)) },
+    scores: { o1: others, o2: Object.fromEntries(criteria.map(([, , score], i) => [`c${i}`, score]).filter(([, score]) => score)) },
   });
   tool.calculateScores();
-  tool.checkForRisks();
+  tool.checkForRisks('o2');
   return { page, handover: JSON.parse(page.storage['risks_risk-analysis'] ?? 'null') };
 }
 
-test('"Check for risks" drafts a risk for each criterion the winner scores 5 or less on', () => {
+test('"Check for risks" drafts a risk for each criterion the option scores 5 or less on', () => {
   const { page, handover } = checkForRisks([['Cost', 10, 9], ['Speed', 7, 5], ['Support', 3, 3], ['Size', 10, 1], ['Look', 1, 6]]);
   assert.deepEqual(handover, {
     option: 'B',
@@ -165,13 +166,21 @@ test('"Check for risks" makes no risk of a criterion without a score, but names 
 
 test('"Check for risks" stays in the matrix when there is nothing to draft', () => {
   for (const [criteria, message] of [
-    [[['Cost', 10]], 'Score the options first'],
-    [[['Cost', 10, 8]], 'No weak spots: B has no score of 5 or less'],
-    [[['Cost', 10, 8], ['Speed', 5]], 'No weak spots: B has no score of 5 or less. Not scored yet: Speed'],
-  ]) {
-    const { page, handover } = checkForRisks(criteria);
+    [[['Cost', 10]], 'Score B first'],
+    [[['Cost', 10, 8]], 'B has no score of 5 or less, so there are no risks to draft'],
+    [[['Cost', 10, 8], ['Speed', 5]], 'B has no score of 5 or less, so there are no risks to draft. Not scored yet: Speed'],
+    [[['Cost', 10, 8]], 'B has no score of 5 or less, so there are no risks to draft. Other options with low scores: A', { c0: 3 }],
+  ].map(([criteria, message, others]) => [[criteria, others], message])) {
+    const { page, handover } = checkForRisks(...criteria);
     assert.equal(handover, null);
     assert.equal(page.get('location').href, undefined);
     assert.deepEqual(page.messages, [{ message, type: 'info' }]);
   }
+});
+
+test('"Check for risks" works for an option that is not the top choice', () => {
+  const { page, handover } = checkForRisks([['Cost', 10, 3]], { c0: 9 });
+  assert.equal(handover.option, 'B');
+  assert.deepEqual(handover.risks.map(r => r.text), ['B: weak on Cost (3/10)']);
+  assert.equal(page.get('location').href, 'risk-analysis-tool.html');
 });
