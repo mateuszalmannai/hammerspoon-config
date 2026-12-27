@@ -147,3 +147,49 @@ test('paired comparison: ties, options without a comparison, and no result', () 
   assert.equal(paired({ A: [0, 0], B: [0, 0] }).toMarkdown(), null);
   assert.equal(paired({}).toMarkdown(), null);
 });
+
+const pareto = (scoringMethod, extra = {}) => openPage('pareto').tool('ParetoAnalyzer', {
+  scoringMethod, paretoThreshold: 80, analysis: {},
+  groups: [['g1', 'Login', 1], ['g2', 'Payment', 9], ['g3', 'Search', 0]].map(([id, name, customScore]) => ({ id, name, customScore, createdAt: id })),
+  items: [['Reset fails', 'g1', 2], ['Slow', 'g1', 3], ['Locked out', 'g1', 1], ['Card refused', 'g2', 10], ['Typo', null, 5]]
+    .map(([text, groupId, impact]) => ({ text, groupId, impact })),
+  ...extra,
+});
+
+test('Pareto: the priority groups, all shares and the items', () => {
+  assert.equal(pareto('frequency').toMarkdown(), `## Pareto Analysis
+
+**Result:** focus on Login (75% of the total)
+
+| Group | Score | Share | Cumulative | Priority |
+| --- | --- | --- | --- | --- |
+| Login | 3 | 75% | 75% | yes |
+| Payment | 1 | 25% | 100% | no |
+| Search | 0 | 0% | 100% | no |
+
+Score: number of items.
+
+### Login
+
+- Reset fails
+- Slow
+- Locked out
+
+### Payment
+
+- Card refused
+
+### Ungrouped (not counted)
+
+- Typo
+`);
+});
+
+test('Pareto: the other scoring methods, and nothing to copy without a score', () => {
+  const byImpact = pareto('impact').toMarkdown();
+  assert.match(byImpact, /focus on Payment \(62\.5% of the total\)/);
+  assert.match(byImpact, /^- Card refused \(10\)$/m);
+  assert.match(pareto('custom').toMarkdown(), /focus on Payment \(90% of the total\)[^]*Score: set by hand\./);
+  assert.equal(pareto('frequency', { items: [] }).toMarkdown(), null);
+  assert.equal(pareto('frequency', { groups: [] }).toMarkdown(), null);
+});

@@ -2,7 +2,7 @@
 // run.swift runs this as the body of an async function with `tool` and `phase`.
 // `steps` maps each step to true, or to what was seen instead.
 const ENTRIES = ['Zebra one', 'Zebra two'];
-const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix', 'paired-comparison'];   // the tools with "Copy as Markdown"
+const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix', 'paired-comparison', 'pareto'];   // the tools with "Copy as Markdown"
 const steps = {};
 const doc = () => frame.contentDocument;
 const $ = selector => doc().querySelector(selector);
