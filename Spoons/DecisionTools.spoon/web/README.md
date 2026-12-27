@@ -268,6 +268,7 @@ B and A are practically tied. C could still win: a 10 for support would bring it
     - The impact is half the criterion's weight, rounded up.
     - A criterion without a score makes no risk, but a message names it.
     - To compare the runner-up's risks, go back, click its button too and choose "Add to Existing".
+- **"Record decision"** next to an option (see [Passing results on](#passing-results-on)) works for any option with a score, not just the winner. The option's rank, its points and up to three of its strongest criteria (scored above 5) become the reasons.
 
 ### Pareto
 
@@ -407,7 +408,7 @@ What did I decide earlier, and on what basis? It lists the snapshots you saved f
 
 **How to use it:**
 
-1. In any other tool, click "History", enter a title and click "Save". Nothing is saved to the history automatically.
+1. In any of the seven analysis tools, click "History", enter a title and click "Save". Nothing is saved to the history automatically.
 2. Open the History tab and, if needed, filter the list with the "All Tools" menu.
 3. Click "View" to see the saved data as raw JSON.
 4. Click "Restore" and confirm to load the snapshot into its tool.
@@ -442,18 +443,18 @@ Was that a good decision? The journal keeps what you decided, what you expected 
 
 **How to use it:**
 
-1. Fill in "What did you decide?", or click "Record decision" next to an option in the decision matrix.
-2. Say what you expect to happen, as something you can check later, and how sure you are.
-3. Pick the review date (three months ahead is preselected) and click "Record decision".
+1. Fill in "What did you decide?", or click "Record decision" next to an option in the decision matrix. The matrix also fills in what you decided against and why, which are optional.
+2. Say what you expect to happen, as something you can check later, and how sure you are (70% is preselected).
+3. Pick the review date (three months ahead is preselected, and buttons set it from 1 month to 1 year) and click "Record decision" or press ⌘Enter.
 4. When a review is due, a notification reminds you once a day, from 9:00 on. Click it to open the journal.
-5. Click "Review", say what happened, whether it came true, and whether the decision was good with what you knew then.
+5. Click "Review", which also works before the date, and say what happened, whether it came true, and whether the decision was good with what you knew then.
 
-**How to read the result:** after three reviews, "How sure, how right" shows how often you were right at each confidence, such as "80% sure: came true 5 of 8 times, partly 1". If you are right less often than you are sure, you are overconfident.
+**How to read the result:** after three reviews, "How sure, how right" shows how often you were right at each confidence, such as "80% sure: came true 5 of 8 times, partly 1". "Partly" doesn't count as right. If you are right less often than you are sure, you are overconfident.
 
 **Good to know:**
 
 - The result and the quality of the decision are separate questions, because a good decision can turn out badly.
 - You can edit an entry until it is reviewed, for example to move the date. After that you can only delete it.
-- What you type in the form is kept while you look at another tool.
-- "Import" with "Add to Existing" skips entries you already have. A CSV file has no line breaks within a text; JSON keeps them.
+- What you type in the form for a decision is kept while you look at another tool. A review isn't, so save it before you switch.
+- "Import" with "Add to Existing" skips entries you already have, even if the file has a review for them. A CSV file has no line breaks within a text; JSON keeps them.
 - The reminder needs Hammerspoon. In a browser, the due entries are only at the top of the list.

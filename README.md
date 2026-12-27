@@ -492,9 +492,9 @@ luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" install busted
 make test
 ```
 
-The fixes for the decision tools' web pages are tested with Node's own test runner (`spec/web/`), which runs the tools' real scripts with a few faked parts of the browser.
+The decision tools' scripts are tested with Node's own test runner (`spec/web/`), which runs them with a few faked parts of the browser.
 
-`make test-web` clicks through the decision tools' real pages in an invisible WebKit window (`spec/webkit/`). For each analysis tool it starts empty, adds entries, exports them, loads each sample, imports the export again and reopens the panel, and it fails on any JavaScript error. It isn't part of `make test`, because it takes about 10 seconds and needs Swift (Xcode or its command line tools). Run it after changing or updating the web app.
+`make test-web` clicks through the decision tools' real pages in an invisible WebKit window (`spec/webkit/`). For each analysis tool and the decision journal it starts empty, adds entries, exports them, loads each sample (the journal has none), imports the export again and reopens the panel, and it fails on any JavaScript error. It isn't part of `make test`, because it takes about 10 seconds and needs Swift (Xcode or its command line tools). Run it after changing or updating the web app.
 
 `make test` pins `TZ=Europe/Berlin` so the daylight-saving cases are
 deterministic.
