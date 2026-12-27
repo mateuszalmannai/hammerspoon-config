@@ -100,11 +100,15 @@ describe("files.toolPage", function()
       end
       return table.concat(scripts, " ")
     end
-    for _, name in ipairs({ "pmi", "eisenhower-matrix", "risk-analysis", "cost-benefit" }) do
+    for _, name in ipairs({ "pmi", "eisenhower-matrix" }) do
+      assert.are.equal("import-export-fixes.js restore-fixes.js keyboard-fixes.js", added(name), name)
+    end
+    for _, name in ipairs({ "risk-analysis", "cost-benefit" }) do
       assert.are.equal("import-export-fixes.js restore-fixes.js", added(name), name)
     end
-    assert.are.equal("import-export-fixes.js restore-fixes.js paired-comparison-fixes.js", added("paired-comparison"))
-    assert.are.equal("import-export-fixes.js restore-fixes.js decision-matrix-fixes.js tool-dialogs.js",
+    assert.are.equal("import-export-fixes.js restore-fixes.js keyboard-fixes.js paired-comparison-fixes.js",
+      added("paired-comparison"))
+    assert.are.equal("import-export-fixes.js restore-fixes.js keyboard-fixes.js decision-matrix-fixes.js tool-dialogs.js",
       added("decision-matrix"))
     assert.are.equal("import-export-fixes.js pareto-toasts.js pareto-chart.js pareto-fixes.js tool-dialogs.js",
       added("pareto"))

@@ -38,11 +38,12 @@ local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
 local IMPORT_EXPORT, RESTORE, DIALOGS = "import-export-fixes.js", "restore-fixes.js", "tool-dialogs.js"
+local KEYBOARD = "keyboard-fixes.js"
 local SCRIPTS = {
-    ["pmi"] = { IMPORT_EXPORT, RESTORE },
-    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE },
-    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, "paired-comparison-fixes.js" },
-    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, "decision-matrix-fixes.js", DIALOGS },
+    ["pmi"] = { IMPORT_EXPORT, RESTORE, KEYBOARD },
+    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, KEYBOARD },
+    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, "paired-comparison-fixes.js" },
+    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, "decision-matrix-fixes.js", DIALOGS },
     ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE },
