@@ -37,15 +37,15 @@ local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
-local IMPORT_EXPORT, DIALOGS = "import-export-fixes.js", "tool-dialogs.js"
+local IMPORT_EXPORT, RESTORE, DIALOGS = "import-export-fixes.js", "restore-fixes.js", "tool-dialogs.js"
 local SCRIPTS = {
-    ["pmi"] = { IMPORT_EXPORT },
-    ["eisenhower-matrix"] = { IMPORT_EXPORT },
-    ["paired-comparison"] = { IMPORT_EXPORT },
-    ["decision-matrix"] = { IMPORT_EXPORT, DIALOGS },
+    ["pmi"] = { IMPORT_EXPORT, RESTORE },
+    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE },
+    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE },
+    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, DIALOGS },
     ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", DIALOGS },
-    ["risk-analysis"] = { IMPORT_EXPORT },
-    ["cost-benefit"] = { IMPORT_EXPORT },
+    ["risk-analysis"] = { IMPORT_EXPORT, RESTORE },
+    ["cost-benefit"] = { IMPORT_EXPORT, RESTORE },
 }
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one

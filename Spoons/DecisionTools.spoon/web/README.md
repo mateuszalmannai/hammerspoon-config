@@ -377,7 +377,7 @@ flowchart LR
 
 - It keeps the 50 newest entries. Saving another one drops the oldest without a warning.
 - An entry is a copy: later changes in the tool don't alter it, and it stays in the list after a restore.
-- A restored snapshot replaces the tool's saved data only once you change something. If you switch tools before that, the earlier data comes back.
+- A restored snapshot replaces the tool's current data at once. Save that to the history first if you want to keep it.
 - "Export History" (⌘E) saves all entries as one JSON file, even when the list is filtered. "Import History" (⌘I) adds a file's entries and skips those you already have.
 
 <a id="how-the-web-app-is-adapted-and-updated"></a>
@@ -387,7 +387,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import and export| L["Lua: files and dialogs"]
 ```
@@ -406,6 +406,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `pareto-toasts.js` to the Pareto page, whose script calls a `showToast` function it doesn't define. The file does nothing if a newer version of the script defines it.
 - It adds `pareto-chart.js` to the Pareto page, which replaces the script's `drawParetoChart`: the original cuts off long group names and draws labels over each other. If a newer version changes the chart, compare the two.
 - It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
+- It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no
