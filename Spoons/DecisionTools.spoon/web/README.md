@@ -432,6 +432,8 @@ flowchart LR
 - A restored snapshot replaces the tool's current data at once. Save that to the history first if you want to keep it.
 - "Export History" (⌘E) saves all entries as one JSON file, even when the list is filtered. "Import History" (⌘I) adds a file's entries and skips those you already have.
 
+<a id="decision-journal"></a>
+
 ### Decision journal
 
 Was that a good decision? The journal keeps what you decided, what you expected and how sure you were, and asks you later what happened.
