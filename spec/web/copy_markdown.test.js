@@ -193,3 +193,18 @@ test('Pareto: the other scoring methods, and nothing to copy without a score', (
   assert.equal(pareto('frequency', { items: [] }).toMarkdown(), null);
   assert.equal(pareto('frequency', { groups: [] }).toMarkdown(), null);
 });
+
+test('risk analysis: how many are critical, and the risks by score', () => {
+  const risk = (text, probability, impact, quadrant) => ({ text, probability, impact, quadrant, riskScore: probability * impact });
+  const analysis = risks => openPage('risk-analysis').tool('RiskAnalyzer', { risks });
+  assert.equal(analysis([risk('Office move', 2, 2, 'accept'), risk('Data loss | leak', 4, 5, 'critical')]).toMarkdown(), `## Risk Analysis
+
+**Result:** 1 of 2 risks critical (average score 12 of 25)
+
+| Risk | Probability | Impact | Score | Quadrant |
+| --- | --- | --- | --- | --- |
+| Data loss \\| leak | 4 | 5 | 20 | Critical |
+| Office move | 2 | 2 | 4 | Accept |
+`);
+  assert.equal(analysis([]).toMarkdown(), null);
+});
