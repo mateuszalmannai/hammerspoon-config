@@ -62,7 +62,7 @@ describe("files.toolPage", function()
 
   it("links the panel's theme after a tool page's own styles", function()
     assert.are.equal("<head><style>a{}</style>" .. link .. "\n</head><body></body>",
-      files.toolPage("tools/pmi-tool.html", "<head><style>a{}</style></head><body></body>"))
+      files.toolPage("tools/new-tool.html", "<head><style>a{}</style></head><body></body>"))
   end)
 
   it("leaves a page without a head as it is", function()
@@ -91,16 +91,24 @@ describe("files.toolPage", function()
     assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
   end)
 
-  it("adds the scripts Pareto and the decision matrix need after their own, and to no other tool", function()
-    local page = '<body><script src="a.js"></script></body>'
-    local toasts = '<script src="../pareto-toasts.js"></script>\n'
-    local chart = '<script src="../pareto-chart.js"></script>\n'
-    local dialogs = '<script src="../tool-dialogs.js"></script>\n'
-    assert.are.equal('<body><script src="a.js"></script>' .. toasts .. chart .. dialogs .. "</body>",
-      files.toolPage("tools/pareto-tool.html", page))
-    assert.are.equal('<body><script src="a.js"></script>' .. dialogs .. "</body>",
-      files.toolPage("tools/decision-matrix-tool.html", page))
-    assert.are.equal(page, files.toolPage("tools/pmi-tool.html", page))
+  it("adds the scripts each tool needs after its own, in order", function()
+    local function added(name)
+      local body = files.toolPage("tools/" .. name .. "-tool.html", '<body><script src="a.js"></script></body>')
+      local scripts = {}
+      for src in body:match('<script src="a.js"></script>(.*)</body>$'):gmatch('<script src="%.%./([^"]+)"></script>') do
+        scripts[#scripts + 1] = src
+      end
+      return table.concat(scripts, " ")
+    end
+    for _, name in ipairs({ "pmi", "eisenhower-matrix", "paired-comparison", "risk-analysis", "cost-benefit" }) do
+      assert.are.equal("import-export-fixes.js", added(name), name)
+    end
+    assert.are.equal("import-export-fixes.js tool-dialogs.js",
+      added("decision-matrix"))
+    assert.are.equal("import-export-fixes.js pareto-toasts.js pareto-chart.js tool-dialogs.js",
+      added("pareto"))
+    assert.are.equal("", added("history"))
+    assert.are.equal("", added("new"))
   end)
 
   it("works on every copied tool page", function()

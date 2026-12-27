@@ -1,10 +1,12 @@
 # Unit tests for the plain-Lua parts of the spoons. Uses busted installed for
-# Lua 5.4 (the version Hammerspoon runs); see "Tests" in the README.
+# Lua 5.4 (the version Hammerspoon runs), and Node for the decision tools' web
+# pages; see "Tests" in the README.
 BUSTED ?= $(HOME)/.luarocks/bin/busted
 
 .PHONY: test readme
 test:
 	TZ=Europe/Berlin $(BUSTED)
+	node --test spec/web/*.test.js
 
 # Rewrite the hotkey tables in README.md from the live ⌘⌥H cheatsheet
 # (needs Hammerspoon running with this config and its `hs` command-line tool).

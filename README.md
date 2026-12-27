@@ -485,10 +485,12 @@ Hammerspoon runs Lua 5.4, so install busted for 5.4 rather than Homebrew's
 default `lua`:
 
 ```sh
-brew install lua@5.4 luarocks
+brew install lua@5.4 luarocks node
 luarocks --lua-version 5.4 --lua-dir "$(brew --prefix lua@5.4)" install busted
 make test
 ```
+
+The fixes for the decision tools' web pages are tested with Node's own test runner (`spec/web/`), which runs the tools' real scripts with a few faked parts of the browser.
 
 `make test` pins `TZ=Europe/Berlin` so the daylight-saving cases are
 deterministic.

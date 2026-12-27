@@ -35,9 +35,18 @@ end
 
 local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
-local PARETO_TOASTS = '<script src="../pareto-toasts.js"></script>\n'
-local PARETO_CHART = '<script src="../pareto-chart.js"></script>\n'
-local DIALOGS = '<script src="../tool-dialogs.js"></script>\n'
+
+-- Our scripts that each tool page needs, in this order
+local IMPORT_EXPORT, DIALOGS = "import-export-fixes.js", "tool-dialogs.js"
+local SCRIPTS = {
+    ["pmi"] = { IMPORT_EXPORT },
+    ["eisenhower-matrix"] = { IMPORT_EXPORT },
+    ["paired-comparison"] = { IMPORT_EXPORT },
+    ["decision-matrix"] = { IMPORT_EXPORT, DIALOGS },
+    ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", DIALOGS },
+    ["risk-analysis"] = { IMPORT_EXPORT },
+    ["cost-benefit"] = { IMPORT_EXPORT },
+}
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one
 local function insertBefore(body, marker, text)
@@ -54,17 +63,15 @@ end
 --   - the Pareto chart cuts off and overlaps its labels: pareto-chart.js draws it
 --   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
 --     makes them use the tools' own
+--   - the *-fixes.js files correct bugs; each says which
 function files.toolPage(path, body)
     if not path:find("^tools/[^/]+%.html$") then return body end
     body = insertBefore(body, "</head>", THEME)
     if path == "tools/risk-analysis-tool.html" and not body:find("utils/app-config.js", 1, true) then
         body = insertBefore(body, "<script src=", APP_CONFIG)
     end
-    if path == "tools/pareto-tool.html" then
-        body = insertBefore(body, "</body>", PARETO_TOASTS .. PARETO_CHART)
-    end
-    if path == "tools/pareto-tool.html" or path == "tools/decision-matrix-tool.html" then
-        body = insertBefore(body, "</body>", DIALOGS)
+    for _, script in ipairs(SCRIPTS[path:match("^tools/(.+)%-tool%.html$")] or {}) do
+        body = insertBefore(body, "</body>", ('<script src="../%s"></script>\n'):format(script))
     end
     return body
 end

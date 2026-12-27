@@ -61,7 +61,7 @@ The seven analysis tools (all but History) also have the same row of buttons:
 - **"Import"** reads JSON or CSV, up to 5 MB and 1,000 entries.
 - **"Clear All"** empties the tool, after asking.
 
-**Careful with import:** once you have chosen a file, the dialog offers only "Add to Existing" and "Replace All", and Esc or a click beside it counts as "Replace All". Loading a sample over existing data does the same in most tools. Save to the history first if you want to keep what's there.
+**Adding or replacing:** when you import a file, and in most tools when you load a sample over existing data, you choose between "Add to Existing", "Replace All" and "Cancel". Esc or a click beside the dialog cancels.
 
 ## The tools
 
@@ -314,7 +314,6 @@ quadrantChart
 
 - With a risk focused (Tab to it), ↑ and ↓ change its impact, → and ← its probability.
 - Risks are listed in the order you added them, not by score. Their text can't be edited, and the delete button doesn't ask first.
-- "Export as CSV" doesn't work, and a JSON export can't be imported again. Use "History" to keep an analysis.
 
 <a id="cost-benefit"></a>
 
@@ -347,7 +346,6 @@ Is this worth the money? It adds up the costs and benefits of one plan in euros 
 - The result covers one year only. A one-time cost counts in full, so an investment that pays off over several years can look worse than it is.
 - With benefits but no costs, the ratio and ROI show "N/A".
 - Items can't be edited: delete and add them again.
-- "Export as CSV" doesn't work, and a JSON export can't be imported again. Use "History" to keep an analysis.
 
 ### History
 
@@ -389,14 +387,14 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import and export| L["Lua: files and dialogs"]
 ```
 
 `tools/`, `scripts/`, `utils/` and `styles/` are copied unchanged from the
-Decision-Making Tools Framework (commit 33b594c), a client-side web app. Five
-files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds
+Decision-Making Tools Framework (commit 33b594c), a client-side web app. The
+other files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds
 the bar to switch between them, and bridges import and export to Lua. A plain
 webview can't download files or open file pickers on its own.
 
@@ -407,6 +405,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
 - It adds `pareto-toasts.js` to the Pareto page, whose script calls a `showToast` function it doesn't define. The file does nothing if a newer version of the script defines it.
 - It adds `pareto-chart.js` to the Pareto page, which replaces the script's `drawParetoChart`: the original cuts off long group names and draws labels over each other. If a newer version changes the chart, compare the two.
+- It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no
