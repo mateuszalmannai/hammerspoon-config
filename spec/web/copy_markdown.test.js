@@ -116,3 +116,34 @@ test('Eisenhower: the tasks by quadrant, without empty quadrants', () => {
 `);
   assert.equal(eisenhower([]).toMarkdown(), null);
 });
+
+const paired = (stats, comparisons = []) => openPage('paired-comparison').tool('PairedComparison', {
+  options: Object.entries(stats).map(([name, [wins, losses]]) => ({ id: name, name, wins, losses, comparisons: wins + losses })),
+  comparisons: comparisons.map(([optionA, optionB]) => ({ optionA, optionB })),
+});
+
+test('paired comparison: the ranking and how many pairs were skipped', () => {
+  // The example in the guide: C against D is skipped
+  const stats = { A: [2, 1], B: [1, 2], C: [0, 2], D: [2, 0] };
+  assert.equal(paired(stats, [['D', 'A'], ['D', 'B'], ['A', 'B'], ['A', 'C'], ['B', 'C']]).toMarkdown(), `## Paired Comparison
+
+**Result:** D (100% win rate)
+
+1. D: 100% (2 wins, 0 losses)
+2. A: 66.7% (2 wins, 1 loss)
+3. B: 33.3% (1 win, 2 losses)
+4. C: 0% (0 wins, 2 losses)
+
+5 of 6 pairs compared.
+`);
+  // Imported results have no list of comparisons
+  assert.match(paired(stats).toMarkdown(), /^5 of 6 pairs compared\.$/m);
+  assert.doesNotMatch(paired({ A: [1, 0], B: [0, 1] }).toMarkdown(), /pairs compared/);
+});
+
+test('paired comparison: ties, options without a comparison, and no result', () => {
+  assert.match(paired({ A: [1, 1], B: [1, 1], C: [1, 1] }).toMarkdown(), /^\*\*Result:\*\* tie between A, B and C \(50% win rate each\)$/m);
+  assert.match(paired({ New: [0, 0], A: [1, 0], B: [0, 1] }).toMarkdown(), /1\. A: .*\n2\. B: 0% .*\n3\. New: not compared\n\n1 of 3 pairs/);
+  assert.equal(paired({ A: [0, 0], B: [0, 0] }).toMarkdown(), null);
+  assert.equal(paired({}).toMarkdown(), null);
+});

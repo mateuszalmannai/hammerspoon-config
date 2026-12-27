@@ -45,7 +45,8 @@ local KEYBOARD, SAMPLES, COPY = "keyboard-fixes.js", "sample-fixes.js", "copy-ma
 local SCRIPTS = {
     ["pmi"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "pmi-markdown.js" },
     ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, COPY, "eisenhower-matrix-markdown.js" },
-    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "paired-comparison-fixes.js" },
+    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "paired-comparison-fixes.js",
+        COPY, "paired-comparison-markdown.js" },
     ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, SAMPLES, KEYBOARD, "decision-matrix-fixes.js", DIALOGS,
         COPY, "decision-matrix-markdown.js" },
     ["pareto"] = { IMPORT_EXPORT, SAMPLES, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS },

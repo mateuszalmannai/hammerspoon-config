@@ -2,7 +2,7 @@
 // run.swift runs this as the body of an async function with `tool` and `phase`.
 // `steps` maps each step to true, or to what was seen instead.
 const ENTRIES = ['Zebra one', 'Zebra two'];
-const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix'];   // the tools with "Copy as Markdown"
+const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix', 'paired-comparison'];   // the tools with "Copy as Markdown"
 const steps = {};
 const doc = () => frame.contentDocument;
 const $ = selector => doc().querySelector(selector);
@@ -85,6 +85,11 @@ if (phase === 'reopen') {
     await step(`the ${type} sample replaces the entries`, () => !ENTRIES.some(shown) && toasts().some(t => /sample.*loaded/.test(t)));
     doc().querySelectorAll('.toast').forEach(toast => toast.remove());
     if (COPIES.includes(tool) && type === 'everyday') {
+      if (tool === 'paired-comparison') {   // the sample isn't compared yet: decide one pair
+        $('#start-btn').click();
+        await until(() => $('#option-left').getClientRects().length);
+        $('#option-left').click();
+      }
       const before = messages().length;
       $('#copy-markdown-btn').click();
       await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n(\*\*Result:\*\* |### )/.test(m.text)));
