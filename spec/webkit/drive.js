@@ -120,16 +120,17 @@ if (phase === 'reopen') {
   await step('the export can be imported', allShown);
   await pause(300);   // some tools save after a delay
 
+  // Clicked by the tool's page, as for a user: called from here, the click would
+  // resolve the other tool's address against the panel's
+  const clickInTool = button => frame.contentWindow.setTimeout(button.click.bind(button));
+
   if (tool === 'paired-comparison') {
     $('#start-btn').click();
     await until(() => $('#option-left').getClientRects().length);
     const winner = $('#option-left-name').textContent;
     $('#option-left').click();
     await until(() => $('#use-as-criteria-btn').getClientRects().length);
-    // Clicked by the tool's page, as for a user: called from here, the click would
-    // resolve the matrix's address against the panel's
-    const button = $('#use-as-criteria-btn');
-    frame.contentWindow.setTimeout(button.click.bind(button));
+    clickInTool($('#use-as-criteria-btn'));
     const weight = entry => [...doc().querySelectorAll('#criteria-list .item')]
       .find(item => item.querySelector('.item-text').textContent === entry)?.querySelector('.item-weight').dataset.weight;
     await step('"Use as criteria" opens the matrix with the weights', () =>
@@ -138,6 +139,33 @@ if (phase === 'reopen') {
     // Back, because the same tool is expected when the panel opens again
     tab.click();
     await step('the comparison is still there', () => tab.classList.contains('sel') && allShown());
+  }
+
+  if (tool === 'decision-matrix') {
+    const [criterion, option] = ENTRIES;
+    const check = async score => {
+      $('.score-selector').value = score;
+      $('.score-selector').dispatchEvent(new Event('change', { bubbles: true }));
+      clickInTool($('#check-risks-btn'));
+      await until(() => document.querySelector('.tab.sel')?.dataset.file === 'risk-analysis-tool.html');
+    };
+    const risks = () => [...doc().querySelectorAll('.risk-item .risk-text')].map(risk => risk.textContent).join(' | ');
+    const back = async () => {
+      tab.click();
+      await step('the matrix is still there', () => tab.classList.contains('sel') && $('.score-selector') && allShown());
+    };
+    const [three, two] = [3, 2].map(score => `${option}: weak on ${criterion} (${score}/10)`);
+    await check('3');
+    await step('"Check for risks" opens the risk analysis with a draft risk', () => risks() === three);
+    await back();
+    await check('2');
+    await answer('Cancel');
+    await step('"Cancel" leaves the risks as they were', () => !$('.confirm-modal') && risks() === three);
+    await back();
+    await check('2');
+    await answer('Add to Existing');
+    await step('"Add to Existing" adds the new draft', () => risks().split(' | ').sort().join() === [two, three].sort().join());
+    await back();
   }
 }
 } catch (error) {

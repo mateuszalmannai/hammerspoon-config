@@ -73,6 +73,7 @@ class RiskAnalyzer {
         // Load saved data
         this.loadState();
         this.render();
+        this.takeOverRisks();
 
         // Render storage indicator (tool-specific)
         this.storage.renderToolIndicator('#storage-indicator-container');
@@ -598,6 +599,55 @@ class RiskAnalyzer {
         event.target.value = '';
     }
     
+    // Take over the draft risks that "Check for risks" in the decision matrix
+    // left (checkForRisks()). A risk with the same text keeps its ratings.
+    async takeOverRisks() {
+        const key = 'risks_risk-analysis';
+        const handover = JSON.parse(localStorage.getItem(key));
+        if (!handover) return;
+        localStorage.removeItem(key);
+
+        const { option, risks, notScored } = handover;
+        const count = n => `${n} draft ${n === 1 ? 'risk' : 'risks'} for ${option}`;
+        let add = true;
+        if (this.risks.length > 0) {
+            add = await ModalManager.confirm(
+                `Take over ${count(risks.length)} from the decision matrix.\n\nClick OK to ADD to existing risks.\nClick Cancel to REPLACE all risks.`,
+                {
+                    title: 'Check for Risks',
+                    confirmText: 'Add to Existing',
+                    cancelText: 'Replace All'
+                }
+            );
+            // import-export-fixes.js adds the real "Cancel" to this dialog
+            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+        }
+
+        const existing = add ? this.risks : [];
+        const known = new Set(existing.map(risk => risk.text.toLowerCase()));
+        const now = new Date().toISOString();
+        const added = risks.filter(risk => !known.has(risk.text.toLowerCase())).map(({ text, probability, impact }) => ({
+            id: this.generateId('risk'),
+            text,
+            probability,
+            impact,
+            quadrant: this.calculateQuadrant(probability, impact),
+            riskScore: this.calculateRiskScore(probability, impact),
+            createdAt: now,
+            movedAt: now
+        }));
+        this.risks = [...existing, ...added];
+        this.saveState();
+        this.render();
+
+        const parts = [`${count(added.length)} taken over`];
+        if (added.length > 0) parts.push(`Adjust ${added.length === 1 ? 'its' : 'their'} ratings`);
+        if (added.length < risks.length) parts.push(`Already there: ${risks.length - added.length}`);
+        if (notScored.length > 0) parts.push(`Not scored in the matrix: ${notScored.join(', ')}`);
+        this.toasts.show(parts.join('. '), { type: 'success', duration: notScored.length > 0 ? 8000 : 5000 });
+        this.logger.info('Draft risks taken over from the decision matrix', { count: added.length, add });
+    }
+
     normalizeQuadrant(quadrantValue) {
         if (!quadrantValue) return QUADRANTS.CRITICAL;
         

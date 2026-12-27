@@ -78,6 +78,7 @@ class DecisionMatrix {
         // Results elements
         this.resultsSection = document.getElementById('results-section');
         this.winnerCard = document.getElementById('winner-card');
+        this.checkRisksBtn = document.getElementById('check-risks-btn');
         this.winnerName = document.getElementById('winner-name');
         this.winnerScore = document.getElementById('winner-score');
         this.rankingsBody = document.getElementById('rankings-body');
@@ -135,6 +136,7 @@ class DecisionMatrix {
         this.loadSampleBtn.addEventListener('click', () => this.handleLoadSample());
         this.clearAllBtn.addEventListener('click', () => this.clearAll());
         this.resetScoresBtn.addEventListener('click', () => this.resetScores());
+        this.checkRisksBtn.addEventListener('click', () => this.checkForRisks());
         this.exportSelect.addEventListener('change', () => this.handleExport());
         this.importBtn.addEventListener('click', () => this.importFile.click());
         this.importFile.addEventListener('change', (e) => this.handleImport(e.target.files[0]));
@@ -986,6 +988,36 @@ class DecisionMatrix {
             duration: unranked ? 8000 : 3000
         });
         this.logger.info('Criteria taken over from the paired comparison', { add });
+    }
+
+    /**
+     * Open the risk analysis with a draft risk for each criterion on which the
+     * winner scores 5 or less. The lower the score, the higher the probability;
+     * the higher the weight, the higher the impact. It picks them up in
+     * takeOverRisks().
+     */
+    checkForRisks() {
+        const winner = this.getWinner();
+        if (!winner?.weightedScore) {
+            this.toasts.show('Score the options first', { type: 'info' });
+            return;
+        }
+
+        const score = criterion => this.scores[winner.id]?.[criterion.id] || 0;
+        const notScored = this.criteria.filter(c => !score(c)).map(c => c.name);
+        const risks = this.criteria.filter(c => score(c) >= 1 && score(c) <= 5).map(c => ({
+            text: `${winner.name}: weak on ${c.name} (${score(c)}/10)`,
+            probability: 6 - Math.ceil(score(c) / 2),
+            impact: Math.ceil(c.weight / 2)
+        }));
+        if (risks.length === 0) {
+            const missing = notScored.length > 0 ? `. Not scored yet: ${notScored.join(', ')}` : '';
+            this.toasts.show(`No weak spots: ${winner.name} has no score of 5 or less${missing}`, { type: 'info' });
+            return;
+        }
+
+        localStorage.setItem('risks_risk-analysis', JSON.stringify({ option: winner.name, risks, notScored }));
+        window.location.href = HistoryManager.getToolUrl('risk-analysis');
     }
 
     /**
