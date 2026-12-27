@@ -43,7 +43,7 @@ local SCRIPTS = {
     ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE },
     ["paired-comparison"] = { IMPORT_EXPORT, RESTORE },
     ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, "decision-matrix-fixes.js", DIALOGS },
-    ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", DIALOGS },
+    ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE },
 }

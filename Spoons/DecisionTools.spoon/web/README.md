@@ -265,7 +265,6 @@ xychart-beta
 - The × on a grouped item moves it back to "Ungrouped Items"; on an ungrouped item it deletes it.
 - Double-click a group name to rename it. With "Impact", click an item's impact number to raise it by 1 (10 goes back to 1).
 - Exports don't restore custom scores or the scoring method. Use "History" to keep them.
-- "Load Sample" is faulty: the normal samples add an empty duplicate of each group, and "Edge Cases" fails.
 
 <a id="risk-analysis"></a>
 
@@ -387,7 +386,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js, decision-matrix-fixes.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js, decision-matrix-fixes.js,<br>pareto-fixes.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import and export| L["Lua: files and dialogs"]
 ```
@@ -408,6 +407,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
 - It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
+- It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, and "Set Custom Score" failed on imported groups.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no

@@ -1,0 +1,41 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { openPage, file, plain } = require('./page.js');
+
+function open(answer) {
+  const page = openPage('pareto', { answer });
+  const tool = page.tool('ParetoAnalyzer', {
+    groups: [], items: [], scoringMethod: 'frequency', paretoThreshold: 80,
+    analysis: { totalScore: 0, priorityGroupCount: 0, priorityGroupIds: [] },
+    updateAnalysis() { this.updateGroupScores(); },
+  }, t => ({ toastManager: t.toasts, validateItem: i => t.validateItem(i) }));
+  return { page, tool };
+}
+
+for (const [type, groups, items, ungrouped] of [['technical', 6, 12, 0], ['everyday', 6, 12, 0], ['edge-cases', 2, 6, 2]]) {
+  test(`the ${type} sample has each group once, with its items`, async () => {
+    const { tool } = open();
+    tool.showSampleTypeModal = async () => type;
+    await tool.handleLoadSample();
+    assert.equal(tool.groups.length, groups);
+    assert.equal(new Set(tool.groups.map(g => g.name)).size, groups);
+    assert.ok(tool.groups.every(g => g.name && g.itemCount === 2));
+    assert.equal(tool.items.length, items);
+    assert.ok(tool.items.every(i => i.text));
+    assert.equal(tool.items.filter(i => !i.groupId).length, ungrouped);
+  });
+}
+
+test('an imported group can get a custom score', async () => {
+  for (const answer of ['Replace All', 'Add to Existing']) {
+    const { page, tool } = open(answer);
+    await tool.handleImport(file('x.json', JSON.stringify({ data: [{ id: 'g', type: 'group', text: 'Billing' }] })));
+    assert.equal(plain(tool.groups)[0].customScore, 0, answer);
+    let asked;
+    page.get('window').prompt = (_, value) => { asked = value; return '7'; };
+    page.get('ModalManager').prompt = async (_, value) => { asked = value; return '7'; };
+    await tool.setCustomScore(tool.groups[0].id);
+    assert.equal(asked, '0');
+    assert.equal(tool.groups[0].customScore, 7);
+  }
+});
