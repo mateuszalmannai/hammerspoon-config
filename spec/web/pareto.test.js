@@ -65,3 +65,12 @@ test('the impact selector is shown when a saved analysis uses it', () => {
     assert.equal(tool.impactSelector.style.display, display);
   }
 });
+
+test("a group card's label doesn't promise a shortcut that can't work", () => {
+  const { tool } = open();
+  const group = { id: 'g', name: 'Billing', score: 7, customScore: 7, rank: 1, percentage: 100, cumulativePercentage: 100 };
+  tool.scoringMethod = 'custom';
+  assert.equal(tool.createGroupCard(group).getAttribute('aria-label'), 'Billing - Score: 7');
+  tool.scoringMethod = 'frequency';
+  assert.equal(tool.createGroupCard(group).getAttribute('aria-label'), null);
+});

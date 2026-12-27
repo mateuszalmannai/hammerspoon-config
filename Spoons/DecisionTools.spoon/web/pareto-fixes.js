@@ -46,4 +46,15 @@
     loadState.call(this);
     this.impactSelector.style.display = this.scoringMethod === 'impact' ? 'flex' : 'none';
   };
+
+  // With custom scores, a group card's screen reader label says "Press Cmd+1-9,0
+  // to set score". The panel takes Cmd+number to switch tools, and the script
+  // listens for Option+number, which types other characters on a Mac.
+  const createGroupCard = ParetoAnalyzer.prototype.createGroupCard;
+  ParetoAnalyzer.prototype.createGroupCard = function (group) {
+    const card = createGroupCard.call(this, group);
+    const label = card.getAttribute('aria-label');
+    if (label) card.setAttribute('aria-label', label.replace(/\. Press Cmd\+1-9,0 to set score$/, ''));
+    return card;
+  };
 })();

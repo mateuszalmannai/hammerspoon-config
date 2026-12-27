@@ -26,7 +26,10 @@ class FakeElement {
   cloneNode() { return Object.assign(new FakeElement(), { textContent: this.textContent, className: this.className }); }
   addEventListener(_, listener) { this.listeners.push(listener); }
   click() { this.listeners.forEach(listener => listener()); }
-  setAttribute() {}
+  attributes = {}; dataset = {};
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  getAttribute(name) { return this.attributes[name] ?? null; }
+  querySelectorAll() { return []; }
   querySelector(selector) { return this.children.find(c => `.${c.className}`.startsWith(selector)) ?? null; }
 }
 
