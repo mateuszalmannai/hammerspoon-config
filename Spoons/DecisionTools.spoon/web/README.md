@@ -182,7 +182,7 @@ flowchart LR
 
 - A skipped pair is left out of the calculation, so an option with few comparisons can rank high.
 - There is no undo. A second click right after a choice is ignored until the next pair appears.
-- Export as JSON if you want to import the results again. The CSV lists the options by rank.
+- Both export formats can be imported again with their results. The CSV lists the options by rank.
 
 <a id="decision-matrix"></a>
 
@@ -409,7 +409,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `sample-fixes.js` to the six tools whose "Load Sample" offers "Edge Cases" (all analysis tools but cost-benefit). The message afterwards named the everyday sample instead.
 - It adds `keyboard-fixes.js` to PMI, Eisenhower, paired comparison and the decision matrix, where a question mark couldn't be typed. It also makes Eisenhower's Ctrl+Shift+1-4 work.
 - It adds `pmi-fixes.js` to the PMI page. The × in a category's header deleted all its items without asking.
-- It adds `paired-comparison-fixes.js` to the paired comparison page. Adding an option failed on a missing method, a double-click also answered the next pair, the CSV's ranks were the order of entry, and its win rate was "NaN%" for options without comparisons.
+- It adds `paired-comparison-fixes.js` to the paired comparison page. Adding an option failed on a missing method, a double-click also answered the next pair, the CSV's ranks were the order of entry, its win rate was "NaN%" for options without comparisons, and results imported from a CSV all showed a win rate of 0.0%.
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
 - It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, "Set Custom Score" failed on imported groups, all groups were a priority while their scores were 0, the impact buttons were missing after reopening the tool, and the group cards' screen reader label named a shortcut that doesn't work.
 - It adds `history-fixes.js` to the History page, which didn't know the cost-benefit tool and had no place for its messages.

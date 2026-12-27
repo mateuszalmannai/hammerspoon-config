@@ -2,8 +2,8 @@
 CopyMarkdown.add(PairedComparison, function () {
   const { text, names, number } = CopyMarkdown;
   const compared = o => o.wins + o.losses > 0;
-  // Not calculateRankings(): it divides by `comparisons`, which a CSV import
-  // leaves at 0. Options without a comparison come last.
+  // Not calculateRankings(): it gives options without a comparison 0%, like those
+  // that lost every time. Here they come last.
   const rankings = this.options
     .map(o => ({ ...o, winRate: compared(o) ? o.wins / (o.wins + o.losses) * 100 : -1 }))
     .sort((a, b) => b.winRate - a.winRate || b.wins - a.wins);

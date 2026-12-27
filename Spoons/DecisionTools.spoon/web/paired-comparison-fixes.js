@@ -23,6 +23,14 @@
     if (this.isComparing) showCurrentPair.call(this);
   };
 
+  // The win rate is wins / comparisons, but a CSV has no number of comparisons:
+  // imported results all showed 0.0%. Count them from the wins and losses.
+  const { calculateRankings } = PairedComparison.prototype;
+  PairedComparison.prototype.calculateRankings = function () {
+    const options = this.options.map(o => ({ ...o, comparisons: o.wins + o.losses }));
+    return calculateRankings.call({ options });
+  };
+
   // The CSV numbers the options in the order they were added; give it the ranking.
   // Its win rate is wins / comparisons, "NaN%" without any; for options that are
   // missing from the results it writes 0, so leave those out there.
@@ -35,7 +43,7 @@
       return handleExportCSV.call(this);
     } finally {
       this.options = options;
-      delete this.calculateRankings;   // back to the class's own
+      delete this.calculateRankings;   // back to the one above
     }
   };
 })();

@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { openPage } = require('./page.js');
+const { openPage, file } = require('./page.js');
 
 const option = (id, wins = 0, losses = 0) => ({ id, name: id.toUpperCase(), wins, losses, comparisons: wins + losses });
 
@@ -60,4 +60,19 @@ test('an option without comparisons has a win rate of 0 in the CSV', async () =>
   const rows = (await page.downloads[0].blob.text()).replace('\ufeff', '').trim().split('\n').slice(1);
   assert.deepEqual(rows.map(row => row.replaceAll('"', '').trim()), ['1,B,1,1,50.0%', '2,A,0,0,0%']);
   assert.equal(tool.calculateRankings().length, 2);
+});
+
+test('results imported from a CSV, which has no number of comparisons, keep their win rates', async () => {
+  const { page, tool } = open({ options: [option('c', 0, 2), option('a', 2, 1), option('d', 2, 0), option('b', 1, 2)] });
+  tool.handleExportCSV();
+  const csv = await page.downloads[0].blob.text();
+
+  page.answer = 'Replace All';
+  Object.assign(tool, { importFile: {}, showInputSection() {}, winnerName: {}, winnerStats: {}, rankingsBody: {} });
+  tool.importExportManager.validateItem = i => tool.validateItem(i);
+  await tool.handleImport(file('x.csv', csv));
+  const rankings = Array.from(tool.calculateRankings(), o => `${o.name} ${o.winRate.toFixed(1)}`);
+  assert.deepEqual(rankings, ['D 100.0', 'A 66.7', 'B 33.3', 'C 0.0']);
+  tool.renderResults();
+  assert.equal(tool.winnerStats.textContent, '2 wins, 100.0% win rate');
 });
