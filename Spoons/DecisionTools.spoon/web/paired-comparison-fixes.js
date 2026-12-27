@@ -1,6 +1,10 @@
 // Fixes for the paired comparison tool. The spoon adds this file after its
 // script (files.toolPage), before the tool starts.
 (() => {
+  // Adding an option calls this method, which the script doesn't define: it
+  // failed before the option was shown and saved
+  PairedComparison.prototype.updateCharCounter ??= function () { this.charCounterUtil.update(); };
+
   // After a choice the pair stays on screen for a moment, but the tool has
   // already moved on: a second click answered the next pair, unseen. Ignore
   // choices until that pair is shown.

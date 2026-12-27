@@ -43,3 +43,13 @@ test('the exported CSV is in order of rank', async () => {
   assert.deepEqual(rows.map(row => row.replaceAll('"', '').split(',').slice(0, 2).join(' ')), ['1 B', '2 C', '3 A']);
   assert.equal(tool.options, options);
 });
+
+test('an option can be added', () => {
+  const { page, tool } = open({ options: [], optionInput: { value: 'A' } });
+  let counted = 0, saved = 0;
+  Object.assign(tool, { charCounterUtil: { update() { counted++; } }, saveState() { saved++; } });
+  tool.handleAddOption();
+  assert.equal(tool.options[0].name, 'A');
+  assert.deepEqual([counted, saved], [1, 1]);
+  assert.equal(page.messages[0].message, 'Option added');
+});
