@@ -3,6 +3,9 @@
 
 local files = {}
 
+-- Corrected help texts per tool, from the file next to this one
+local TEXTS = dofile(debug.getinfo(1, "S").source:match("^@(.*/)") .. "texts.lua")
+
 -- The file under web/ that a request path refers to, or nil if it isn't one
 -- the panel may serve: anything that would leave web/ (..), hidden files
 -- (.git) and odd characters are refused. "/" is the panel itself.
@@ -56,6 +59,18 @@ local function insertBefore(body, marker, text)
     return at and body:sub(1, at - 1) .. text .. body:sub(at) or body
 end
 
+-- `body` with every `old` replaced by `new`, both taken literally
+local function replaceAll(body, old, new)
+    local parts, from = {}, 1
+    while true do
+        local first, last = body:find(old, from, true)
+        if not first then break end
+        parts[#parts + 1] = body:sub(from, first - 1) .. new
+        from = last + 1
+    end
+    return table.concat(parts) .. body:sub(from)
+end
+
 -- A tool page (tools/*.html) adapted to the panel as it is served, so the copied
 -- files stay unchanged; anything else comes back as it is.
 --   - panel-theme.css is linked at the end of <head>, after the page's own styles
@@ -66,13 +81,18 @@ end
 --   - Pareto and the decision matrix ask with system dialogs: tool-dialogs.js
 --     makes them use the tools' own
 --   - the *-fixes.js files correct bugs; each says which
+--   - wrong help texts are replaced: texts.lua lists them
 function files.toolPage(path, body)
     if not path:find("^tools/[^/]+%.html$") then return body end
     body = insertBefore(body, "</head>", THEME)
     if path == "tools/risk-analysis-tool.html" and not body:find("utils/app-config.js", 1, true) then
         body = insertBefore(body, "<script src=", APP_CONFIG)
     end
-    for _, script in ipairs(SCRIPTS[path:match("^tools/(.+)%-tool%.html$")] or {}) do
+    local name = path:match("^tools/(.+)%-tool%.html$")
+    for _, text in ipairs(TEXTS[name] or {}) do
+        body = replaceAll(body, text[1], text[2])
+    end
+    for _, script in ipairs(SCRIPTS[name] or {}) do
         body = insertBefore(body, "</body>", ('<script src="../%s"></script>\n'):format(script))
     end
     return body

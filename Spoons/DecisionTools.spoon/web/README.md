@@ -48,7 +48,7 @@ History,Saved analyses to reopen,1
 
 ## What all tools share
 
-- **Switching:** ⌘1 to ⌘8 open the tools in the order above. They take precedence over the ⌘+number shortcuts that some tools' own help mentions.
+- **Switching:** ⌘1 to ⌘8 open the tools in the order above. So the tools' own number shortcuts need Ctrl: Ctrl+1-9 and 0 for a criterion's weight in the decision matrix and an item's impact in Pareto, ⌃⌘1-5 for the importance in PMI.
 - **Closing:** Esc closes an open dialog, otherwise the popup.
 - **Help:** the round "?" button explains the current tool. So does the ? key, unless you are typing in a field.
 - **Saving:** entries are saved automatically and are still there when you reopen the popup.
@@ -179,7 +179,7 @@ flowchart LR
 
 **Good to know:**
 
-- A skipped pair is left out of the calculation (the tool's help wrongly calls it a tie), so an option with few comparisons can rank high.
+- A skipped pair is left out of the calculation, so an option with few comparisons can rank high.
 - There is no undo. A second click right after a choice is ignored until the next pair appears.
 - Export as JSON if you want to import the results again. The CSV lists the options by rank.
 
@@ -398,6 +398,7 @@ webview can't download files or open file pickers on its own.
 `panel-theme.css` gives the tools the look of the other popups: always dark, translucent, blue instead of purple. How see-through the panel is is set by `--bg` in `panel.html`.
 
 The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files.lua`), so the copied files don't need editing:
+- It corrects help texts and hints that describe missing features or shortcuts the panel takes. `texts.lua` lists them; a spec fails when an updated page no longer has one, so that it can be checked and removed.
 - It links `panel-theme.css` after the page's own styles.
 - It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
 - It adds `pareto-toasts.js` to the Pareto page, whose script calls a `showToast` function it doesn't define. The file does nothing if a newer version of the script defines it.

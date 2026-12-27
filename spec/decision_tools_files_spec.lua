@@ -116,6 +116,26 @@ describe("files.toolPage", function()
     assert.are.equal("", added("new"))
   end)
 
+  it("corrects the help texts of every copied tool page", function()
+    local texts = dofile("Spoons/DecisionTools.spoon/texts.lua")
+    local tools = 0
+    for name, corrections in pairs(texts) do
+      tools = tools + 1
+      local rel = "tools/" .. name .. "-tool.html"
+      local f = assert(io.open("Spoons/DecisionTools.spoon/web/" .. rel, "rb"))
+      local page = f:read("a")
+      f:close()
+      local served = files.toolPage(rel, page)
+      for _, correction in ipairs(corrections) do
+        local old, new = correction[1], correction[2]
+        assert.is_truthy(page:find(old, 1, true), name .. ": " .. old)
+        assert.is_nil(served:find(old, 1, true), name .. ": " .. old)
+        assert.is_truthy(served:find(new, 1, true), name .. ": " .. new)
+      end
+    end
+    assert.are.equal(8, tools)
+  end)
+
   it("works on every copied tool page", function()
     local names = { "cost-benefit", "decision-matrix", "eisenhower-matrix", "history",
       "paired-comparison", "pareto", "pmi", "risk-analysis" }
