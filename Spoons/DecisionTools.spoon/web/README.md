@@ -244,7 +244,7 @@ Which few groups of problems, tasks or causes make up most of the total? It rank
 | Impact | Sum of its items' impact values |
 | Custom | The score you set |
 
-"Share %" is the group's part of the total, and "Cumulative %" the running total from the highest score down. A group is "★ Priority" if its cumulative share is 80% or less; if even the top group is above 80%, only that one is marked. In the chart, bars are scores (priority groups in colour, the others grey), the orange line is the cumulative share and the dashed line is 80%.
+"Share %" is the group's part of the total, and "Cumulative %" the running total from the highest score down. A group is "★ Priority" if its cumulative share is 80% or less; if even the top group is above 80%, only that one is marked, and while all scores are 0, none is. In the chart, bars are scores (priority groups in colour, the others grey), the orange line is the cumulative share and the dashed line is 80%.
 
 **Example:** with "Frequency", 20 complaints split into Login 9, Billing 6, Delivery 3 and Other 2. The cumulative shares are 45%, 75%, 90% and 100%, so Login and Billing are the priority: half of the groups, 75% of the complaints.
 
@@ -408,7 +408,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
 - It adds `paired-comparison-fixes.js` to the paired comparison page. A double-click also answered the next pair, and the CSV's ranks were the order of entry.
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
-- It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, and "Set Custom Score" failed on imported groups.
+- It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, "Set Custom Score" failed on imported groups, and all groups were a priority while their scores were 0.
 - It adds `history-fixes.js` to the History page, which didn't know the cost-benefit tool and had no place for its messages.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 

@@ -27,4 +27,15 @@
     for (const group of this.groups) group.customScore ??= 0;
     return updateGroupScores.call(this);
   };
+
+  // While all scores are 0, every group's cumulative share is 0% and so within
+  // the 80%: all were marked "★ Priority"
+  const identifyPriorityGroups = ParetoAnalyzer.prototype.identifyPriorityGroups;
+  ParetoAnalyzer.prototype.identifyPriorityGroups = function () {
+    identifyPriorityGroups.call(this);
+    if (this.groups.some(group => group.score > 0)) return;
+    for (const group of this.groups) group.isPriority = false;
+    this.analysis.priorityGroupIds = [];
+    this.analysis.priorityGroupCount = 0;
+  };
 })();

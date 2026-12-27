@@ -39,3 +39,18 @@ test('an imported group can get a custom score', async () => {
     assert.equal(tool.groups[0].customScore, 7);
   }
 });
+
+test('no group is a priority while all scores are 0', () => {
+  const { tool } = open();
+  const analyze = scores => {
+    tool.groups = scores.map((score, i) => ({ id: `g${i}`, score, createdAt: `${i}` }));
+    tool.calculatePercentages();
+    tool.identifyPriorityGroups();
+    return tool.groups.filter(g => g.isPriority).length;
+  };
+  assert.equal(analyze([0, 0, 0]), 0);
+  assert.equal(tool.analysis.priorityGroupCount, 0);
+  assert.equal(plain(tool.analysis.priorityGroupIds).length, 0);
+  assert.equal(analyze([9, 6, 3, 2]), 2);
+  assert.equal(analyze([9, 1]), 1);
+});
