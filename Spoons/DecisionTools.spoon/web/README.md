@@ -357,7 +357,7 @@ What did I decide earlier, and on what basis? It lists the snapshots you saved f
 1. In any other tool, click "History", enter a title and click "Save". Nothing is saved to the history automatically.
 2. Open the History tab and, if needed, filter the list with the "All Tools" menu.
 3. Click "View" to see the saved data as raw JSON.
-4. Click "Restore" and confirm to load the snapshot into its tool. For cost-benefit, then switch to its tab yourself.
+4. Click "Restore" and confirm to load the snapshot into its tool.
 5. Click "Delete" to remove one entry, or "Clear All History" to remove all of them.
 
 ```mermaid
@@ -386,7 +386,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js, decision-matrix-fixes.js,<br>pareto-fixes.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import and export| L["Lua: files and dialogs"]
 ```
@@ -408,6 +408,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
 - It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
 - It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, and "Set Custom Score" failed on imported groups.
+- It adds `history-fixes.js` to the History page, which didn't know the cost-benefit tool and had no place for its messages.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no

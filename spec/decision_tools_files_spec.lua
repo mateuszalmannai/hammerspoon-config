@@ -107,7 +107,7 @@ describe("files.toolPage", function()
       added("decision-matrix"))
     assert.are.equal("import-export-fixes.js pareto-toasts.js pareto-chart.js pareto-fixes.js tool-dialogs.js",
       added("pareto"))
-    assert.are.equal("", added("history"))
+    assert.are.equal("history-fixes.js", added("history"))
     assert.are.equal("", added("new"))
   end)
 

@@ -46,6 +46,7 @@ local SCRIPTS = {
     ["pareto"] = { IMPORT_EXPORT, "pareto-toasts.js", "pareto-chart.js", "pareto-fixes.js", DIALOGS },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE },
+    ["history"] = { "history-fixes.js" },
 }
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one
