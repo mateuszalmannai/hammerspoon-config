@@ -219,7 +219,7 @@ B and A are practically tied. C could still win: a 10 for support would bring it
 - You can add up to 10 criteria and 10 options.
 - ⌘C switches to adding a criterion (so it doesn't copy text here), ⌘O to adding an option, and ⌘E exports JSON.
 - "Reset Scores" clears the scores but keeps criteria and options.
-- The winner named in a History entry ignores the weights, so it can differ from the "Top Choice".
+- "Add to Existing" matches criteria and options by name. It keeps your scores and only fills empty cells from the file.
 
 ### Pareto
 
@@ -387,7 +387,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js"] --> S
+    O["Written for Hammerspoon:<br>panel-theme.css, pareto-toasts.js,<br>pareto-chart.js, tool-dialogs.js,<br>import-export-fixes.js,<br>restore-fixes.js, decision-matrix-fixes.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
     P <-->|import and export| L["Lua: files and dialogs"]
 ```
@@ -407,6 +407,7 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `pareto-chart.js` to the Pareto page, which replaces the script's `drawParetoChart`: the original cuts off long group names and draws labels over each other. If a newer version changes the chart, compare the two.
 - It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
 - It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
+- It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no

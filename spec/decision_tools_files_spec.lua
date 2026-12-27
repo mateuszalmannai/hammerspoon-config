@@ -103,7 +103,7 @@ describe("files.toolPage", function()
     for _, name in ipairs({ "pmi", "eisenhower-matrix", "paired-comparison", "risk-analysis", "cost-benefit" }) do
       assert.are.equal("import-export-fixes.js restore-fixes.js", added(name), name)
     end
-    assert.are.equal("import-export-fixes.js restore-fixes.js tool-dialogs.js",
+    assert.are.equal("import-export-fixes.js restore-fixes.js decision-matrix-fixes.js tool-dialogs.js",
       added("decision-matrix"))
     assert.are.equal("import-export-fixes.js pareto-toasts.js pareto-chart.js tool-dialogs.js",
       added("pareto"))
