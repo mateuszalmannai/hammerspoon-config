@@ -50,7 +50,6 @@ local SCRIPTS = {
     ["pareto"] = { IMPORT_EXPORT, SAMPLES, DIALOGS, COPY, "pareto-markdown.js" },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE, SAMPLES, COPY, "risk-analysis-markdown.js" },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE, COPY, "cost-benefit-markdown.js" },
-    ["history"] = { "history-fixes.js" },
 }
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one

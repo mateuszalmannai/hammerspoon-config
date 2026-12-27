@@ -249,7 +249,8 @@ class HistoryManager {
             'eisenhower-matrix': 'Eisenhower Matrix',
             'paired-comparison': 'Paired Comparison',
             'pareto': 'Pareto Analysis',
-            'risk-analysis': 'Risk Analysis'
+            'risk-analysis': 'Risk Analysis',
+            'cost-benefit': 'Cost-Benefit Analysis'
         };
         return names[toolKey] || toolKey;
     }
@@ -267,7 +268,8 @@ class HistoryManager {
             'eisenhower-matrix': 'eisenhower-matrix-tool.html',
             'paired-comparison': 'paired-comparison-tool.html',
             'pareto': 'pareto-tool.html',
-            'risk-analysis': 'risk-analysis-tool.html'
+            'risk-analysis': 'risk-analysis-tool.html',
+            'cost-benefit': 'cost-benefit-tool.html'
         };
         return urls[toolKey] || '#';
     }

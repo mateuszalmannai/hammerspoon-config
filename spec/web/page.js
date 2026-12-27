@@ -17,10 +17,9 @@ function servedPage(name) {
     io.write(files.toolPage("tools/${name}-tool.html", f:read("a")))`], { cwd: ROOT, encoding: 'utf8' });
 }
 
-// An element with just what the dialog and the History page need
+// An element with just what the tests need
 class FakeElement {
   children = []; listeners = []; textContent = ''; className = ''; value = '';
-  get options() { return this.children; }
   append(...elements) { this.children.push(...elements); }
   after(element) { this.parent.children.push(element); element.parent = this.parent; }
   cloneNode() { return Object.assign(new FakeElement(), { textContent: this.textContent, className: this.className }); }
@@ -102,4 +101,4 @@ const file = (name, text) => ({ name, size: text.length, text: async () => text 
 // Objects made by the page have other prototypes, which deepEqual would report
 const plain = value => JSON.parse(JSON.stringify(value));
 
-module.exports = { openPage, file, plain, FakeElement };
+module.exports = { openPage, file, plain };
