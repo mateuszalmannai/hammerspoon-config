@@ -2,7 +2,6 @@
 // run.swift runs this as the body of an async function with `tool` and `phase`.
 // `steps` maps each step to true, or to what was seen instead.
 const ENTRIES = ['Zebra one', 'Zebra two'];
-const COPIES = ['pmi', 'eisenhower-matrix', 'decision-matrix', 'paired-comparison', 'pareto', 'risk-analysis'];   // the tools with "Copy as Markdown"
 const steps = {};
 const doc = () => frame.contentDocument;
 const $ = selector => doc().querySelector(selector);
@@ -46,12 +45,10 @@ if (phase === 'reopen') {
 } else {
   steps['it starts empty'] = !ENTRIES.some(shown);
 
-  if (COPIES.includes(tool)) {
-    const before = messages().length;
-    $('#copy-markdown-btn').click();
-    await step('without a result there is nothing to copy', () => toasts().some(t => t.includes('Nothing to copy yet')));
-    steps['and nothing is copied'] = !messages().slice(before).some(m => m.type === 'copy');
-  }
+  const sent = messages().length;
+  $('#copy-markdown-btn').click();
+  await step('without a result there is nothing to copy', () => toasts().some(t => t.includes('Nothing to copy yet')));
+  steps['and nothing is copied'] = !messages().slice(sent).some(m => m.type === 'copy');
 
   for (const [i, entry] of ENTRIES.entries()) {
     if (tool === 'decision-matrix') {
@@ -84,7 +81,7 @@ if (phase === 'reopen') {
     await answer({ 'paired-comparison': 'Replace', pareto: 'Load Sample' }[tool] ?? 'Replace All');
     await step(`the ${type} sample replaces the entries`, () => !ENTRIES.some(shown) && toasts().some(t => /sample.*loaded/.test(t)));
     doc().querySelectorAll('.toast').forEach(toast => toast.remove());
-    if (COPIES.includes(tool) && type === 'everyday') {
+    if (type === 'everyday') {
       if (tool === 'paired-comparison') {   // the sample isn't compared yet: decide one pair
         $('#start-btn').click();
         await until(() => $('#option-left').getClientRects().length);

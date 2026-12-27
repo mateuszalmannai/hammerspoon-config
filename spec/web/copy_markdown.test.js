@@ -208,3 +208,32 @@ test('risk analysis: how many are critical, and the risks by score', () => {
 `);
   assert.equal(analysis([]).toMarkdown(), null);
 });
+
+const costBenefit = items => openPage('cost-benefit').tool('CostBenefitAnalyzer', { items });
+
+test('cost-benefit: the net benefit, the ratios and the amounts per year', () => {
+  assert.equal(costBenefit([
+    { description: 'Setup', type: 'cost', amount: 600, category: 'one-time' },
+    { description: 'Licence', type: 'cost', amount: 400, category: 'recurring', frequency: 'monthly' },
+    { description: 'Time saved', type: 'benefit', amount: 9000, category: 'recurring', frequency: 'yearly' },
+  ]).toMarkdown(), `## Cost-Benefit Analysis
+
+**Result:** net benefit 3.600 € in the first year (benefit-cost ratio 1.67, ROI 66.7%)
+
+### Costs: 5.400 €
+
+- Licence: 4.800 € (400 € per month)
+- Setup: 600 € (one-time)
+
+### Benefits: 9.000 €
+
+- Time saved: 9.000 € (yearly)
+`);
+});
+
+test('cost-benefit: no ratios without costs, and nothing to copy without items', () => {
+  const markdown = costBenefit([{ description: 'Gift', type: 'benefit', amount: 50, category: 'one-time' }]).toMarkdown();
+  assert.match(markdown, /^\*\*Result:\*\* net benefit 50 € in the first year$/m);
+  assert.doesNotMatch(markdown, /### Costs|Infinity/);
+  assert.equal(costBenefit([]).toMarkdown(), null);
+});
