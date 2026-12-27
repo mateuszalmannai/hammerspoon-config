@@ -7,7 +7,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '../..');
-const TOOLS = ['pmi', 'eisenhower-matrix', 'paired-comparison', 'decision-matrix', 'pareto', 'risk-analysis', 'cost-benefit'];
+const TOOLS = ['pmi', 'eisenhower-matrix', 'paired-comparison', 'decision-matrix', 'pareto', 'risk-analysis', 'cost-benefit', 'decision-journal'];
 
 // Prints the type and then the file, as the spoon's server would serve it
 const SERVE = `

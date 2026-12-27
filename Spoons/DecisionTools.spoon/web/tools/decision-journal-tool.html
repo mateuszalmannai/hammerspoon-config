@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Decision Journal - Record decisions and review them later">
+
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self';
+                   script-src 'self' 'unsafe-inline';
+                   style-src 'self' 'unsafe-inline';
+                   img-src 'self' data:;
+                   font-src 'self';
+                   connect-src 'self';
+                   frame-ancestors 'none';
+                   base-uri 'self';
+                   form-action 'self';">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <title>Decision Journal - Decision Making</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <style>
+        .journal-form, .calibration, .journal-list { padding: 1rem 1.25rem; }
+        .journal-form { border-bottom: 1px solid var(--border-color); }
+        .journal-tool h2 { font-size: 1rem; margin-bottom: 0.75rem; color: var(--text-primary); }
+        .journal-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+        .journal-row > .journal-field { flex: 1; min-width: 220px; }
+        .journal-field { display: block; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--text-secondary); }
+        .journal-field input, .journal-field textarea, .journal-field select {
+            box-sizing: border-box; display: block; width: 100%; margin-top: 0.25rem; padding: 0.6rem 0.75rem;
+            font: inherit; font-size: 1rem; color: var(--text-primary); background: var(--bg-secondary);
+            border: 1px solid var(--border-color); border-radius: var(--radius-md);
+        }
+        .journal-field textarea { resize: vertical; }
+        .journal-field :is(input, textarea, select):focus { outline: none; border-color: var(--primary-color); }
+        .review-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .journal-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .calibration { border-bottom: 1px solid var(--border-color); }
+        .calibration ul { margin: 0; padding-left: 1.25rem; }
+        .journal-section { margin-bottom: 1.5rem; }
+        .journal-entry { padding: 0.875rem 1rem; margin-bottom: 0.75rem; background: var(--bg-secondary);
+            border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        .journal-entry.due { border-left: 4px solid #f59e0b; }
+        .journal-entry-header { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; justify-content: space-between; align-items: baseline; }
+        .journal-entry h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+        .journal-meta, .journal-hint, .journal-empty { font-size: 0.875rem; color: var(--text-secondary); }
+        .journal-detail { margin: 0.35rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+        .review-form { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border-color); }
+        .journal-tool [hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <a href="#main-input" class="skip-link">Skip to main input</a>
+    <main class="container journal-tool">
+        <header class="app-header">
+            <div class="header-content">
+                <div>
+                    <a href="../index.html" class="back-link" aria-label="Back to decision tools">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        <span>All Tools</span>
+                    </a>
+                    <h1>Decision Journal</h1>
+                    <p class="subtitle">What I decided, what I expected, what happened</p>
+                </div>
+                <div class="header-buttons">
+                    <button id="help-toggle" class="help-toggle" aria-label="Show keyboard shortcuts">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </button>
+                    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">
+                    <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Data Management Section -->
+        <section class="data-management-section" aria-label="Data management controls">
+            <div class="data-management-buttons">
+                <button type="button" id="clear-all" class="btn-text">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Clear All
+                </button>
+                <input type="file" id="import-file" accept=".json,.csv,application/json,text/csv" style="display: none;" aria-label="Import data file">
+                <button id="import-btn" class="btn-text" aria-label="Import data from file">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    Import
+                </button>
+                <select id="export-select" class="category-transfer" aria-label="Export data">
+                    <option value="">Export...</option>
+                    <option value="json">Export as JSON</option>
+                    <option value="csv">Export as CSV</option>
+                </select>
+                <span id="storage-indicator-container"></span>
+            </div>
+        </section>
+
+        <section class="journal-form" aria-labelledby="form-title">
+            <h2 id="form-title">Record a decision</h2>
+            <form id="journal-form">
+                <div class="journal-row">
+                    <label class="journal-field">What did you decide?
+                        <input type="text" id="main-input" maxlength="300" required>
+                    </label>
+                    <label class="journal-field">What did you decide against?
+                        <input type="text" id="alternatives-input" maxlength="1000">
+                    </label>
+                </div>
+                <div class="journal-row">
+                    <label class="journal-field">Why?
+                        <textarea id="reasons-input" rows="3" maxlength="2000"></textarea>
+                    </label>
+                    <label class="journal-field">What do you expect to happen?
+                        <textarea id="expected-input" rows="3" maxlength="2000" required placeholder="Something you can check later, such as: it saves us two hours a week"></textarea>
+                    </label>
+                </div>
+                <div class="journal-row">
+                    <label class="journal-field">How sure are you that it will?
+                        <select id="confidence-select">
+                            <option value="50">50% (a coin toss)</option>
+                            <option value="60">60%</option>
+                            <option value="70">70%</option>
+                            <option value="80">80%</option>
+                            <option value="90">90%</option>
+                            <option value="95">95%</option>
+                        </select>
+                    </label>
+                    <label class="journal-field">Review on
+                        <input type="date" id="review-input" required>
+                    </label>
+                    <div class="review-presets" role="group" aria-label="Review in">
+                        <button type="button" class="btn-text" data-months="1">1 month</button>
+                        <button type="button" class="btn-text" data-months="3">3 months</button>
+                        <button type="button" class="btn-text" data-months="6">6 months</button>
+                        <button type="button" class="btn-text" data-months="12">1 year</button>
+                    </div>
+                </div>
+                <div class="journal-actions">
+                    <button type="submit" id="submit-btn" class="btn-primary">Record decision</button>
+                    <button type="button" id="cancel-edit-btn" class="btn-text" hidden>Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="calibration" class="calibration" aria-label="Calibration" hidden></section>
+        <div id="journal-list" class="journal-list"></div>
+    </main>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="help-modal" role="dialog" aria-labelledby="help-modal-title" aria-hidden="true">
+        <div class="help-modal-content">
+            <div class="help-modal-header">
+                <h2 id="help-modal-title">Decision Journal Guide</h2>
+                <button class="help-modal-close" aria-label="Close help modal">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="help-modal-body">
+                <section class="help-section">
+                    <h3>About the journal</h3>
+                    <p>Write down what you decided and what you expect before you know how it turns out. Reviewed later, the entries show whether your decisions are good and how far you can trust your own confidence.</p>
+                </section>
+                <section class="help-section">
+                    <h3>How to use it</h3>
+                    <ul>
+                        <li><strong>Record:</strong> name the decision, what you expect and how sure you are. Pick a day on which you will know more.</li>
+                        <li><strong>Review:</strong> on that day the entry moves to "Due for review". Say what happened and whether it came true.</li>
+                        <li><strong>Rate the decision separately:</strong> a good decision can turn out badly, and a poor one can be lucky.</li>
+                        <li><strong>Edit</strong> an entry until it is reviewed, for example to move the date. After that it stays as it is.</li>
+                    </ul>
+                </section>
+                <section class="help-section">
+                    <h3>How sure, how right</h3>
+                    <p>After three reviews, a list shows how often you were right at each confidence. If things you are 90% sure of come true half the time, be more careful with your certainty.</p>
+                </section>
+                <section class="help-section">
+                    <h3>Keyboard shortcuts</h3>
+                    <ul>
+                        <li><strong>Ctrl+Enter or ⌘Enter:</strong> save the entry in the form</li>
+                        <li><strong>?:</strong> show or hide this help</li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Utility Scripts -->
+    <script src="../utils/app-config.js"></script>
+    <script src="../utils/logger.js"></script>
+    <script src="../utils/error-handler.js"></script>
+    <script src="../utils/theme-manager.js"></script>
+    <script src="../utils/toast-manager.js"></script>
+    <script src="../utils/storage-manager.js"></script>
+    <script src="../utils/import-export-manager.js"></script>
+    <script src="../utils/modal-manager.js"></script>
+
+    <!-- Main Script -->
+    <script src="../scripts/decision-journal-script.js"></script>
+</body>
+</html>

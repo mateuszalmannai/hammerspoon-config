@@ -149,6 +149,7 @@ class StorageManager {
             'eisenhower_matrix': 'Eisenhower Matrix',
             'risk_analysis': 'Risk Analysis',
             'cost_benefit_v1': 'Cost-Benefit Analysis',
+            'decision_journal_v1': 'Decision Journal',
             'analysis_history_v1': 'Session History',
             'theme': 'Theme Preference'
         };

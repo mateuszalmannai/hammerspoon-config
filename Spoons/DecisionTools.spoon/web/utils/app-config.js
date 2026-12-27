@@ -101,6 +101,11 @@ const APP_CONFIG = {
         AMOUNT_MAX: 999999999
     },
 
+    // Decision Journal. panel.html reads this key too, for the reminders
+    DECISION_JOURNAL: {
+        STORAGE_KEY: 'decision_journal_v1'
+    },
+
     // Backup configuration
     BACKUP: {
         MAX_COUNT: 3,
@@ -126,5 +131,6 @@ Object.freeze(APP_CONFIG.RISK_ANALYSIS);
 Object.freeze(APP_CONFIG.PARETO);
 Object.freeze(APP_CONFIG.PARETO.CHART_COLORS);
 Object.freeze(APP_CONFIG.COST_BENEFIT);
+Object.freeze(APP_CONFIG.DECISION_JOURNAL);
 Object.freeze(APP_CONFIG.BACKUP);
 Object.freeze(APP_CONFIG.EXPORT);

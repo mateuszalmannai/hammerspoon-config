@@ -1,16 +1,21 @@
 --- === DecisionTools ===
 ---
 --- Decision-making tools (PMI, Eisenhower matrix, paired comparison, decision
---- matrix, Pareto, risk analysis, cost-benefit, history) in one popup panel,
---- with a bar to switch between them (⌘1–⌘8). Esc or clicking elsewhere hides
+--- matrix, Pareto, risk analysis, cost-benefit, history, decision journal) in
+--- one popup panel, with a bar to switch between them (⌘1–⌘9). Esc or clicking elsewhere hides
 --- the panel; what you entered stays, in the panel's local storage.
 ---
 --- The tools are a plain HTML/JS web app in web/ (copied from the "Decision-
 --- Making Tools Framework"). They're served from a small web server on
 --- localhost, so they all share one origin and their saved data survives
 --- reloads. Exports are written to ~/Downloads; imports open a file dialog.
+---
+--- After start(), a notification reminds you of decisions in the journal that
+--- are due for review. The panel sends their dates here whenever they change,
+--- and hs.settings keeps them, so this works without opening the panel.
 
 local files = dofile(hs.spoons.resourcePath("files.lua"))
+local reviews = dofile(hs.spoons.resourcePath("reviews.lua"))
 
 local obj = {
     name    = "DecisionTools",
@@ -29,6 +34,15 @@ obj.port = 47823
 --- Variable
 --- Where exports are saved; a leading ~ means your home folder.
 obj.downloadDir = "~/Downloads"
+
+--- DecisionTools.reviewTime
+--- Variable
+--- When to remind you of due reviews ("HH:MM"), once a day as long as any is due.
+obj.reviewTime = "09:00"
+
+local REVIEWS_KEY = "DecisionTools.reviews"          -- hs.settings: reviews to come
+local REMINDED_KEY = "DecisionTools.lastReminder"    -- hs.settings: day of the last reminder
+local NOTIFY_TAG = "DecisionToolsReview"
 
 local MAX_IMPORT_BYTES = 5 * 1024 * 1024
 
@@ -134,6 +148,8 @@ local function onMessage(msg)
     elseif body.type == "open" then
         -- not from inside the message callback, which the page is waiting on
         hs.timer.doAfter(0, function() pickImport(body.accept) end)
+    elseif body.type == "reviews" then
+        hs.settings.set(REVIEWS_KEY, reviews.clean(body.reviews))
     elseif body.type == "error" then
         hs.alert.show("Decision tools: " .. tostring(body.message))
     end
@@ -215,6 +231,44 @@ end
 function obj:toggle()
     if panel and panel:isVisible() then return self:hide() end
     return self:show()
+end
+
+local function remind()
+    local today = os.date("%Y-%m-%d")
+    local due = reviews.due(hs.settings.get(REVIEWS_KEY), today)
+    if not reviews.shouldRemind(due, today, os.date("%H:%M"), obj.reviewTime, hs.settings.get(REMINDED_KEY)) then return end
+    local title, text = reviews.notice(due)
+    hs.notify.new(NOTIFY_TAG, { title = title, informativeText = text, withdrawAfter = 0 }):send()
+    hs.settings.set(REMINDED_KEY, today)
+end
+
+--- DecisionTools:start()
+--- Method
+--- Starts the reminders for due reviews. Clicking one opens the journal.
+function obj:start()
+    self:stop()
+    -- registered by name, so a click still works after a config reload
+    hs.notify.register(NOTIFY_TAG, function()
+        obj:show()
+        runJS("openToolFile", { file = "decision-journal-tool.html" })
+    end)
+    self._reminder = hs.timer.doAt(self.reviewTime, "1d", remind)
+    -- the timer doesn't run while the Mac sleeps
+    self._wake = hs.caffeinate.watcher.new(function(event)
+        if event == hs.caffeinate.watcher.systemDidWake then remind() end
+    end):start()
+    remind()
+    return self
+end
+
+--- DecisionTools:stop()
+--- Method
+--- Stops the reminders.
+function obj:stop()
+    for _, key in ipairs({ "_reminder", "_wake" }) do
+        if self[key] then self[key]:stop(); self[key] = nil end
+    end
+    return self
 end
 
 -- A panel left open across a config reload is orphaned on screen, out of reach

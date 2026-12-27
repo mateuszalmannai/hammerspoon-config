@@ -49,6 +49,7 @@ local SCRIPTS = {
     ["pareto"] = { COPY, "pareto-markdown.js" },
     ["risk-analysis"] = { COPY, "risk-analysis-markdown.js" },
     ["cost-benefit"] = { COPY, "cost-benefit-markdown.js" },
+    ["decision-journal"] = { COPY, "decision-journal-markdown.js" },
 }
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one

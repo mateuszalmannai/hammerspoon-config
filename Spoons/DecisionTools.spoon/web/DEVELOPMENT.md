@@ -9,7 +9,7 @@ flowchart LR
     C["From the original web app:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
     O["Written for Hammerspoon:<br>panel-theme.css<br>copy-markdown.js<br>*-markdown.js"] --> S
     S --> P["panel.html<br>shows the tools in the popup"]
-    P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
+    P <-->|import, export, copy and review dates| L["Lua: files, dialogs and clipboard"]
 ```
 
 `tools/`, `scripts/`, `utils/` and `styles/` come from the Decision-Making Tools Framework (commit 33b594c), a client-side web app. Its `scripts/` and `utils/` have been corrected since. The other files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds the bar to switch between them, and bridges import and export to Lua. A plain webview can't download files or open file pickers on its own.
@@ -23,7 +23,11 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It corrects help texts and hints that describe missing features or shortcuts the panel takes. `texts.lua` lists them; a spec fails when an updated page no longer has one, so that it can be checked and removed.
 - It links `panel-theme.css` after the page's own styles.
 - It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
-- It adds `copy-markdown.js` to the seven analysis tools, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
+- It adds `copy-markdown.js` to the seven analysis tools and the decision journal, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
+
+## Reminders for the decision journal
+
+Lua can't read the panel's local storage. So `panel.html` sends the decisions that await a review, with their dates, when it opens and whenever the journal saves (a `storage` event). `init.lua` keeps them in `hs.settings` and checks them once a day, after a start and after waking up. `reviews.lua` decides what is due and what the notification says. `decision-journal-tool.html` came later than the original web app and was written here.
 
 ## This copy is the source
 

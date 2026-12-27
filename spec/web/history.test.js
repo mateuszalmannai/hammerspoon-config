@@ -13,9 +13,12 @@ test('every tool has a name, a page and a filter entry', () => {
   assert.ok(tools.includes('cost-benefit'));
   const filter = html.match(/<select id="filter-tool"[^]*?<\/select>/)[0];
   const entries = Object.fromEntries([...filter.matchAll(/<option value="([^"]+)">([^<]+)</g)].map(m => [m[1], m[2]]));
-  assert.deepEqual(Object.keys(entries).sort(), tools.sort());
+  // Only tools that save to the history have an entry in its filter
+  const saving = tools.filter(tool => fs.readFileSync(path.join(TOOLS, `${tool}-tool.html`), 'utf8').includes('save-history-btn'));
+  assert.deepEqual(Object.keys(entries).sort(), saving.sort());
   for (const tool of tools) {
-    assert.equal(History.getToolDisplayName(tool), entries[tool]);
+    if (entries[tool]) assert.equal(History.getToolDisplayName(tool), entries[tool]);
+    assert.notEqual(History.getToolDisplayName(tool), tool);
     assert.equal(History.getToolUrl(tool), `${tool}-tool.html`);
   }
 });

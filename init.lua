@@ -283,9 +283,10 @@ end, "Quick note to " .. spoon.QuickNote.file:match("[^/]+$") .. " (" .. spoon.Q
 
 -- DecisionTools: decision-making tools (PMI, Eisenhower, Pareto, …) in a popup
 hs.loadSpoon("DecisionTools")
+spoon.DecisionTools:start()   -- reminders for the decision journal
 hotkeyCheatsheet.bindHotkey(hyper, "d", function()
   spoon.DecisionTools:toggle()
-end, "Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes)")
+end, "Decision tools popup: show or hide (⌘1–⌘9 switch tools; Esc or click elsewhere closes)")
 
 -- Claude Code notifications: bin/claude-notify (the Stop and Notification
 -- hook) sends hammerspoon://claude URLs; a click on the notification or

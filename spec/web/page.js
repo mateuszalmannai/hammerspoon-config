@@ -85,7 +85,8 @@ function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
     const Manager = page.get('ImportExportManager');
     Object.assign(tool, {
       toasts: page.toasts, logger: quiet, render() {},
-      sampleDataManager: new (page.get('SampleDataManager'))(),
+      // the journal has no samples, so its page doesn't load this
+      sampleDataManager: page.get("typeof SampleDataManager === 'undefined' ? null : new SampleDataManager()"),
       storage: { load: () => null, updateToolIndicator() {}, save: data => { page.saved = JSON.parse(JSON.stringify(data)); } },
     }, fields);
     tool.importExportManager = new Manager(managerOptions(tool));

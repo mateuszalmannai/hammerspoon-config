@@ -111,6 +111,7 @@ describe("files.toolPage", function()
       added("decision-matrix"))
     assert.are.equal("copy-markdown.js pareto-markdown.js",
       added("pareto"))
+    assert.are.equal("copy-markdown.js decision-journal-markdown.js", added("decision-journal"))
     assert.are.equal("", added("history"))
     assert.are.equal("", added("new"))
   end)

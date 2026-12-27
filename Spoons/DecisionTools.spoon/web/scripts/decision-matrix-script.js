@@ -657,6 +657,11 @@ class DecisionMatrix {
                                 aria-label="Check ${DOMHelpers.escapeHtml(option.name)} for risks">
                             Check for risks
                         </button>
+                        <button class="btn-secondary record-decision-btn" data-option="${option.id}"
+                                title="Open the decision journal with this option as your decision"
+                                aria-label="Record ${DOMHelpers.escapeHtml(option.name)} as your decision">
+                            Record decision
+                        </button>
                     </td>
                 </tr>
             `;
@@ -664,6 +669,9 @@ class DecisionMatrix {
 
         this.rankingsBody.querySelectorAll('.check-risks-btn').forEach(btn => {
             btn.addEventListener('click', () => this.checkForRisks(btn.dataset.option));
+        });
+        this.rankingsBody.querySelectorAll('.record-decision-btn').forEach(btn => {
+            btn.addEventListener('click', () => this.recordDecision(btn.dataset.option));
         });
     }
 
@@ -1037,6 +1045,41 @@ class DecisionMatrix {
 
         localStorage.setItem('risks_risk-analysis', JSON.stringify({ option: option.name, risks, notScored }));
         window.location.href = HistoryManager.getToolUrl('risk-analysis');
+    }
+
+    /**
+     * Open the decision journal with the option as the decision, the others as
+     * its alternatives, and its rank and strongest criteria as the reasons. It
+     * picks them up in takeOverDecision(). Any option can be chosen, not just
+     * the first: the matrix only advises.
+     */
+    recordDecision(optionId) {
+        const option = this.options.find(o => o.id === optionId);
+        if (!option) return;
+        if (!option.weightedScore) {
+            this.toasts.show(`Score ${option.name} first`, { type: 'info' });
+            return;
+        }
+
+        const points = o => o.weightedScore.toFixed(1);
+        const others = this.getRankings().filter(o => o !== option);
+        const rank = 1 + others.filter(o => o.weightedScore > option.weightedScore).length;
+        const tied = others.filter(o => o.weightedScore === option.weightedScore).map(o => o.name);
+        const reasons = [`Decision matrix: rank ${rank} of ${this.options.length} with ${points(option)} points${tied.length > 0 ? `, tied with ${tied.join(', ')}` : ''}`];
+
+        const score = criterion => this.scores[option.id]?.[criterion.id] || 0;
+        const strongest = this.criteria.filter(c => score(c) > 5)
+            .sort((a, b) => score(b) * b.weight - score(a) * a.weight).slice(0, 3);
+        if (strongest.length > 0) {
+            reasons.push(`Strongest on: ${strongest.map(c => `${c.name} (${score(c)}/10, weight ${c.weight})`).join(', ')}`);
+        }
+
+        localStorage.setItem('decision_decision-journal', JSON.stringify({
+            decision: option.name,
+            alternatives: others.map(o => `${o.name} (${points(o)})`).join(', '),
+            reasons: reasons.join('\n')
+        }));
+        window.location.href = HistoryManager.getToolUrl('decision-journal');
     }
 
     /**

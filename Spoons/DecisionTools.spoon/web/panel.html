@@ -6,7 +6,7 @@
   into the iframe to bridge what a webview can't do itself:
     - file downloads (export) are sent to Lua, which writes them to ~/Downloads
     - file pickers (import) are opened by Lua, which sends the file back
-  Esc closes the panel unless a tool's own dialog is open; ⌘1–⌘8 switch tools.
+  Esc closes the panel unless a tool's own dialog is open; ⌘1–⌘9 switch tools.
 -->
 <html><head><meta charset="utf-8"><title>Decision tools</title><style>
   /* The look of the other popups (modules/popupTheme.lua), always dark. --bg is
@@ -52,6 +52,7 @@
     { file: 'risk-analysis-tool.html', name: 'Risk analysis' },
     { file: 'cost-benefit-tool.html', name: 'Cost-benefit' },
     { file: 'history-tool.html', name: 'History' },
+    { file: 'decision-journal-tool.html', name: 'Journal' },
   ];
   const LAST_KEY = 'decisionTools.lastTool';
   const frame = document.getElementById('tool');
@@ -197,6 +198,24 @@
     if (TOOLS.some(t => t.file === file)) storageSet(LAST_KEY, file);
     bridge(win);
   });
+
+  // --- reminders: Lua can't read this storage, so tell it which decisions in
+  // the journal await a review, now and whenever the journal saves -----------
+  const JOURNAL_KEY = 'decision_journal_v1';
+  function sendReviews() {
+    let entries = [];
+    try { entries = JSON.parse(storageGet(JOURNAL_KEY))?.entries ?? []; } catch (e) { return; }
+    const reviews = entries.filter(e => !e.review).map(e => ({ day: e.reviewOn, decision: e.decision }));
+    post({ type: 'reviews', reviews });
+  }
+  // fires for changes made by the tool page, not for this page's own
+  window.addEventListener('storage', e => { if (e.key === JOURNAL_KEY || e.key === null) sendReviews(); });
+  sendReviews();
+
+  // Called by Lua when a reminder is clicked
+  function openToolFile({ file }) {
+    openTool(TOOLS.findIndex(t => t.file === file));
+  }
 
   // Called by Lua each time the panel is shown
   function focusTool() {

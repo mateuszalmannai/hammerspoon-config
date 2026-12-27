@@ -56,6 +56,10 @@ if (phase === 'reopen') {
       $('#input-type').dispatchEvent(new Event('change', { bubbles: true }));
     }
     if (tool === 'cost-benefit') $('#amount-input').value = '100';
+    if (tool === 'decision-journal') {
+      $('#expected-input').value = 'It works';
+      $('#review-input').value = ['2020-01-31', '2999-01-31'][i];   // one due, one open
+    }
     $('#main-input').value = entry;
     $('#main-input').dispatchEvent(new Event('input', { bubbles: true }));
     $('#main-input').form.requestSubmit();
@@ -73,7 +77,7 @@ if (phase === 'reopen') {
     });
   }
 
-  const samples = tool === 'cost-benefit' ? ['technical', 'everyday'] : ['technical', 'everyday', 'edge-cases'];
+  const samples = { 'cost-benefit': ['technical', 'everyday'], 'decision-journal': [] }[tool] ?? ['technical', 'everyday', 'edge-cases'];
   for (const type of samples) {
     $('#load-sample-btn').click();
     await until(() => $('.sample-option-btn'));
@@ -192,6 +196,30 @@ if (phase === 'reopen') {
     await step('the risks are still there', () => tab.classList.contains('sel') && allShown());
   }
 
+  if (tool === 'decision-journal') {
+    const reviews = () => messages().findLast(m => m.type === 'reviews')?.reviews.map(r => `${r.day} ${r.decision}`).sort().join();
+    await step('the panel tells Lua the review dates', () => reviews() === '2020-01-31 Zebra one,2999-01-31 Zebra two');
+    steps['the due entry comes first'] = $('.journal-entry').matches('.due') && $('.journal-entry h3').textContent === 'Zebra one';
+    $('.review-btn').click();
+    $('.review-form [name="outcome"]').value = 'It worked';
+    $('.review-form [name="result"]').value = 'yes';
+    $('.review-form [name="quality"]').value = 'good';
+    $('.review-form').requestSubmit();
+    await step('a reviewed entry shows what happened', () => shown('It worked') && shown('Reviewed (1)'));
+    steps['and only the open one can be edited'] = doc().querySelectorAll('.edit-btn').length === 1;
+    await step('and Lua no longer hears of it', () => reviews() === '2999-01-31 Zebra two');
+    const before = messages().length;
+    $('#copy-markdown-btn').click();
+    await step('the journal is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && m.text.includes('**What happened:** It worked')));
+
+    $('#main-input').value = 'Half typed';
+    $('#main-input').dispatchEvent(new Event('input', { bubbles: true }));
+    openToolFile({ file: 'pmi-tool.html' });
+    await until(() => document.querySelector('.tab.sel')?.dataset.file === 'pmi-tool.html');
+    openToolFile({ file: 'decision-journal-tool.html' });
+    await step('an unsaved entry survives a look at another tool', () => tab.classList.contains('sel') && $('#main-input')?.value === 'Half typed');
+  }
+
   if (tool === 'decision-matrix') {
     const [criterion, option] = ENTRIES;
     const check = async score => {
@@ -216,6 +244,11 @@ if (phase === 'reopen') {
     await check('2');
     await answer('Add to Existing');
     await step('"Add to Existing" adds the new draft', () => risks().split(' | ').sort().join() === [two, three].sort().join());
+    await back();
+    clickInTool($('.record-decision-btn'));
+    await step('"Record decision" opens the journal with the option', () =>
+      document.querySelector('.tab.sel')?.dataset.file === 'decision-journal-tool.html'
+        && $('#main-input').value === option && $('#reasons-input').value.startsWith('Decision matrix: rank 1 of 1'));
     await back();
   }
 }

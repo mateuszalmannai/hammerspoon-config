@@ -85,7 +85,7 @@ mindmap
       T tasks · n b h s
       C calendar · d 1 2 m
       O VPN · 1 2 3 4 o
-      D decision tools · ⌘1–⌘8
+      D decision tools · ⌘1–⌘9
     Capture and time
       N quick note
       P pomodoro
@@ -253,7 +253,7 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
 | Hyper+C → 2 | Remind calendar › Two weeks |
 | Hyper+C → d | Remind calendar › Day |
 | Hyper+C → m | Remind calendar › Month |
-| Hyper+D | Decision tools popup: show or hide (⌘1–⌘8 switch tools; Esc or click elsewhere closes) |
+| Hyper+D | Decision tools popup: show or hide (⌘1–⌘9 switch tools; Esc or click elsewhere closes) |
 | Hyper+E | Open what the selected text names: ticket, pull request, log search, link (several: pick one) |
 | Hyper+G | HSearch (d/n/s/t + Tab: dates, notes, thesaurus, Brave tabs) |
 | Hyper+G → d | HSearch › Dates |
@@ -396,14 +396,15 @@ The tables below are generated from the Hyper+/ cheatsheet with `make readme`, s
     - The box starts with the text selected in the frontmost app or, if the app has no selection (or doesn't expose it), the clipboard, all selected so typing replaces it. An address over several lines, as copied from an email, is joined into one with commas; text longer than 200 characters isn't used.
     - Enter opens `https://www.google.com/maps/search/?api=1&query=<address>` in Brave; Esc or clicking elsewhere cancels.
 - **Decision tools** (`Spoons/DecisionTools.spoon`): PMI, Eisenhower matrix,
-  paired comparison, decision matrix, Pareto, risk analysis, cost-benefit and
-  history, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
+  paired comparison, decision matrix, Pareto, risk analysis, cost-benefit,
+  history and a decision journal, in one panel. They're a plain HTML/JS web app in the spoon's `web/`
   folder, served by Hammerspoon on `http://localhost:47823` (only this Mac can
   reach it).
   - What you enter is kept in the panel's local storage, which belongs to that
     port: change `spoon.DecisionTools.port` and the tools start empty.
   - Export saves to `~/Downloads` (set `spoon.DecisionTools.downloadDir`).
   - Import opens a file dialog.
+  - A notification reminds you once a day, from 9:00 on, while a decision in the journal is due for review (set `spoon.DecisionTools.reviewTime` before `start()`). Clicking it opens the journal.
   - Which tool answers which question, and how to use each: [web/README.md](Spoons/DecisionTools.spoon/web/README.md).
   - How the tools are adapted to the popup, and how to change them: [web/DEVELOPMENT.md](Spoons/DecisionTools.spoon/web/DEVELOPMENT.md).
 
@@ -469,6 +470,7 @@ Logic that doesn't need `hs.*` lives in plain Lua files inside the spoon
 or module (`Spoons/Cherry.spoon/days.lua`,
 `Spoons/TaskwarriorViews.spoon/ansi.lua`, `Spoons/QuickNote.spoon/insert.lua`,
 `Spoons/DecisionTools.spoon/files.lua`,
+`Spoons/DecisionTools.spoon/reviews.lua`,
 `Spoons/RemindAgenda.spoon/agenda.lua`,
 `Spoons/VPNStatus.spoon/status.lua`,
 `Spoons/TaskwarriorSummary.spoon/summary.lua`,

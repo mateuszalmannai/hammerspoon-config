@@ -1,6 +1,6 @@
 # Decision tools
 
-Eight small tools for making and recording decisions, in one popup: Hyper+D shows and hides it. Start from your question:
+Nine small tools for making and recording decisions, in one popup: Hyper+D shows and hides it. Start from your question:
 
 | Your question | Tool | What you get | Shortcut |
 | --- | --- | --- | --- |
@@ -12,6 +12,7 @@ Eight small tools for making and recording decisions, in one popup: Hyper+D show
 | Many problems: where to start? | [Pareto](#pareto) | The few groups that make up most of the total | ⌘5 |
 | A plan: what could go wrong? | [Risk analysis](#risk-analysis) | Risks sorted by urgency | ⌘6 |
 | An earlier decision: why? | [History](#history) | Saved analyses to reopen | ⌘8 |
+| A decision just made: was it a good one? | [Decision journal](#decision-journal) | A reminder to review it, and how often you were right | ⌘9 |
 
 The same as a picture: your question on the left, the tool in the middle and what you get on the right. The widths mean nothing.
 
@@ -36,6 +37,7 @@ Many tasks: what first?,Eisenhower matrix,1
 Many problems: where to start?,Pareto,1
 A plan: what could go wrong?,Risk analysis,1
 An earlier decision: why?,History,1
+A decision just made: was it good?,Decision journal,1
 PMI,Arguments weighed up,1
 Cost-benefit,Net benefit in euros,1
 Decision matrix,Ranking by weighted criteria,1
@@ -44,6 +46,7 @@ Eisenhower matrix,"Do, schedule, delegate or drop",1
 Pareto,The few groups that matter most,1
 Risk analysis,Risks sorted by urgency,1
 History,Saved analyses to reopen,1
+Decision journal,How often you were right,1
 ```
 
 What works the same everywhere is under [What all tools share](#what-all-tools-share). How the web app is adapted to the popup, and how to change it, is in [DEVELOPMENT.md](DEVELOPMENT.md).
@@ -52,12 +55,12 @@ What works the same everywhere is under [What all tools share](#what-all-tools-s
 
 ## What all tools share
 
-- **Switching:** ⌘1 to ⌘8 open the tools, as listed above. So the tools' own number shortcuts need Ctrl: Ctrl+1-9 and 0 for a criterion's weight in the decision matrix and an item's impact in Pareto, ⌃⌘1-5 for the importance in PMI.
+- **Switching:** ⌘1 to ⌘9 open the tools, as listed above. So the tools' own number shortcuts need Ctrl: Ctrl+1-9 and 0 for a criterion's weight in the decision matrix and an item's impact in Pareto, ⌃⌘1-5 for the importance in PMI.
 - **Closing:** Esc closes an open dialog, otherwise the popup.
 - **Help:** the round "?" button explains the current tool. So does the ? key, unless you are typing in a field.
 - **Saving:** entries are saved automatically and are still there when you reopen the popup.
 
-The seven analysis tools (all but History) also have the same row of buttons:
+The seven analysis tools (all but History and the decision journal) also have the same row of buttons. The journal has it without "History" and "Load Sample":
 
 - **"History"** saves a copy of the current state under a title you enter. To reopen it, go to the History tab.
 - **"Load Sample"** fills the tool with example data.
@@ -78,6 +81,7 @@ Five tools can hand their result to another one, so that you don't type it again
 flowchart LR
     PC["Paired comparison"] -->|Use as criteria| DM["Decision matrix"]
     DM -->|Check for risks| RA["Risk analysis"]
+    DM -->|Record decision| DJ["Decision journal"]
     RA -->|Plan as tasks| EM["Eisenhower matrix"]
     PA["Pareto"] -->|Plan as tasks| EM
     EM -->|Compare in pairs| PC
@@ -87,11 +91,13 @@ flowchart LR
 | --- | --- | --- | --- |
 | [Paired comparison](#paired-comparison) | "Use as criteria" | [Decision matrix](#decision-matrix) | The options as criteria, weighted by win rate |
 | [Decision matrix](#decision-matrix) | "Check for risks" | [Risk analysis](#risk-analysis) | An option's low scores as draft risks |
+| [Decision matrix](#decision-matrix) | "Record decision" | [Decision journal](#decision-journal) | An option as the decision, the others and its strongest criteria |
 | [Pareto](#pareto) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The priority groups as tasks in "Schedule" |
 | [Risk analysis](#risk-analysis) | "Plan as tasks" | [Eisenhower matrix](#eisenhower-matrix) | The critical risks as tasks in "Do First" |
 | [Eisenhower matrix](#eisenhower-matrix) | "Compare in pairs" | [Paired comparison](#paired-comparison) | The "Do First" tasks as options |
 
-- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" is next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups" in Pareto and below the "Critical" risks in the risk analysis. "Compare in pairs" is below the "Do First" tasks. They open the other tool, and the first one keeps its data.
+- **Where to find them:** "Use as criteria" is at the top of the "Results", "Check for risks" and "Record decision" are next to each option in the ranking, and "Plan as tasks" is below the "Priority Groups" in Pareto and below the "Critical" risks in the risk analysis. "Compare in pairs" is below the "Do First" tasks. They open the other tool, and the first one keeps its data.
+- **The decision journal** only fills in its form, so that you can add what you expect. If the form still has an unsaved entry, it asks first.
 - **If the other tool is empty,** it takes the result over at once.
 - **If it has data,** it asks "Add to Existing", "Replace All" or "Cancel". "Replace All" removes everything in that tool, so in the decision matrix also the options and scores.
 - **What is already there:** with "Add to Existing", a criterion with the same name gets the new weight and keeps its scores. A risk with the same text stays as it is, with your ratings, and a task with the same text stays in its quadrant. New options in the paired comparison clear the comparisons made so far, because their pairs are missing; if all are already there, nothing changes.
@@ -395,7 +401,7 @@ Is this worth the money? It adds up the costs and benefits of one plan in euros 
 
 ### History
 
-What did I decide earlier, and on what basis? It lists the snapshots you saved from the other seven tools and loads them back.
+What did I decide earlier, and on what basis? It lists the snapshots you saved from the seven analysis tools and loads them back.
 
 **Use it when** you want to keep an analysis before you change or clear it, or look at an old one again. It doesn't analyse anything itself, so start in one of the other tools.
 
@@ -425,3 +431,27 @@ flowchart LR
 - An entry is a copy: later changes in the tool don't alter it, and it stays in the list after a restore.
 - A restored snapshot replaces the tool's current data at once. Save that to the history first if you want to keep it.
 - "Export History" (⌘E) saves all entries as one JSON file, even when the list is filtered. "Import History" (⌘I) adds a file's entries and skips those you already have.
+
+### Decision journal
+
+Was that a good decision? The journal keeps what you decided, what you expected and how sure you were, and asks you later what happened.
+
+**Use it when** you have made a decision whose result you will only see in weeks or months. To compare options first, use the decision matrix, which can hand its result over.
+
+**How to use it:**
+
+1. Fill in "What did you decide?", or click "Record decision" next to an option in the decision matrix.
+2. Say what you expect to happen, as something you can check later, and how sure you are.
+3. Pick the review date (three months ahead is preselected) and click "Record decision".
+4. When a review is due, a notification reminds you once a day, from 9:00 on. Click it to open the journal.
+5. Click "Review", say what happened, whether it came true, and whether the decision was good with what you knew then.
+
+**How to read the result:** after three reviews, "How sure, how right" shows how often you were right at each confidence, such as "80% sure: came true 5 of 8 times, partly 1". If you are right less often than you are sure, you are overconfident.
+
+**Good to know:**
+
+- The result and the quality of the decision are separate questions, because a good decision can turn out badly.
+- You can edit an entry until it is reviewed, for example to move the date. After that you can only delete it.
+- What you type in the form is kept while you look at another tool.
+- "Import" with "Add to Existing" skips entries you already have. A CSV file has no line breaks within a text; JSON keeps them.
+- The reminder needs Hammerspoon. In a browser, the due entries are only at the top of the list.

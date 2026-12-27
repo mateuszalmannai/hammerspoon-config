@@ -250,7 +250,8 @@ class HistoryManager {
             'paired-comparison': 'Paired Comparison',
             'pareto': 'Pareto Analysis',
             'risk-analysis': 'Risk Analysis',
-            'cost-benefit': 'Cost-Benefit Analysis'
+            'cost-benefit': 'Cost-Benefit Analysis',
+            'decision-journal': 'Decision Journal'
         };
         return names[toolKey] || toolKey;
     }
@@ -269,7 +270,8 @@ class HistoryManager {
             'paired-comparison': 'paired-comparison-tool.html',
             'pareto': 'pareto-tool.html',
             'risk-analysis': 'risk-analysis-tool.html',
-            'cost-benefit': 'cost-benefit-tool.html'
+            'cost-benefit': 'cost-benefit-tool.html',
+            'decision-journal': 'decision-journal-tool.html'
         };
         return urls[toolKey] || '#';
     }
