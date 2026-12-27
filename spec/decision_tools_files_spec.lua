@@ -100,7 +100,7 @@ describe("files.toolPage", function()
       end
       return table.concat(scripts, " ")
     end
-    assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js pmi-fixes.js copy-markdown.js pmi-markdown.js",
+    assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js copy-markdown.js pmi-markdown.js",
       added("pmi"))
     assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js keyboard-fixes.js copy-markdown.js eisenhower-matrix-markdown.js", added("eisenhower-matrix"))
     assert.are.equal("import-export-fixes.js restore-fixes.js sample-fixes.js copy-markdown.js risk-analysis-markdown.js", added("risk-analysis"))

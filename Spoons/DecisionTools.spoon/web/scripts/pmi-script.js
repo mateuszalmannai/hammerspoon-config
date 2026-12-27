@@ -710,18 +710,26 @@ class ProsConsManager {
     }
 
     // Clear section
-    clearSection(type) {
+    async clearSection(type) {
         const count = this.items.filter(i => i.type === type).length;
+        if (count === 0) return;
+
+        const name = this.getCategoryName(type);
+        const what = count === 1 ? 'the only item' : `all ${count} items`;
+        const confirmed = await ModalManager.confirm(
+            `Delete ${what} in "${name}"?\n\nThis action cannot be undone.`,
+            { title: `Clear ${name}`, confirmText: 'Delete', cancelText: 'Cancel' }
+        );
+        if (!confirmed) return;
+
         this.items = this.items.filter(i => i.type !== type);
         this.saveItems();
         this.render();
         
-        if (count > 0) {
-            const typeLabel = type === ITEM_TYPES.PRO ? 'plus items' : 
-                             type === ITEM_TYPES.CON ? 'minus items' : 
-                             type === ITEM_TYPES.INTERESTING ? 'interesting items' : 'uncategorized items';
-            this.announceToScreenReader(`${count} ${typeLabel} cleared`);
-        }
+        const typeLabel = type === ITEM_TYPES.PRO ? 'plus items' : 
+                         type === ITEM_TYPES.CON ? 'minus items' : 
+                         type === ITEM_TYPES.INTERESTING ? 'interesting items' : 'uncategorized items';
+        this.announceToScreenReader(`${count} ${typeLabel} cleared`);
     }
 
     // Clear all items
