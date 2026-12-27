@@ -1,6 +1,6 @@
 // The decision matrix as Markdown; see copy-markdown.js
 CopyMarkdown.add(DecisionMatrix, function () {
-  const { text, number, table } = CopyMarkdown;
+  const { text, names, number, table } = CopyMarkdown;
   this.calculateScores();
   const rankings = this.getRankings();
   const best = rankings[0]?.weightedScore;
@@ -8,7 +8,7 @@ CopyMarkdown.add(DecisionMatrix, function () {
 
   const winners = rankings.filter(o => o.weightedScore === best).map(o => text(o.name));
   const result = winners.length > 1
-    ? `tie between ${winners.slice(0, -1).join(', ')} and ${winners.at(-1)} (${number(best)} each)`
+    ? `tie between ${names(winners)} (${number(best)} each)`
     : `${winners[0]} (${number(best)})`;
 
   const score = (option, criterion) => this.scores[option.id]?.[criterion.id] || '-';

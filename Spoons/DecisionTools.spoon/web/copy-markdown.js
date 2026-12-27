@@ -12,6 +12,9 @@ const CopyMarkdown = {
   // At most one decimal, and none for whole numbers
   number: value => String(Math.round(value * 10) / 10),
 
+  // "A", "A and B", "A, B and C"
+  names: list => [list.slice(0, -1).join(', '), list.at(-1)].filter(Boolean).join(' and '),
+
   table(header, rows) {
     return [header, header.map(() => '---'), ...rows].map(cells => `| ${cells.join(' | ')} |`).join('\n');
   },
@@ -19,9 +22,11 @@ const CopyMarkdown = {
   // `toMarkdown` is called on the tool and returns null when it has no result yet
   add(Tool, toMarkdown) {
     Tool.prototype.toMarkdown = toMarkdown;
-    const setupEventListeners = Tool.prototype.setupEventListeners;
-    Tool.prototype.setupEventListeners = function () {
-      setupEventListeners.call(this);
+    // The constructor calls it once; the tools don't agree on its name
+    const setup = ['setupEventListeners', 'attachEventListeners'].find(name => Tool.prototype[name]);
+    const original = Tool.prototype[setup];
+    Tool.prototype[setup] = function () {
+      original.call(this);
       const button = document.createElement('button');
       Object.assign(button, { type: 'button', id: 'copy-markdown-btn', className: 'btn-text', textContent: 'Copy as Markdown' });
       button.addEventListener('click', () => {

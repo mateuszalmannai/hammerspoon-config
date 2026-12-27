@@ -54,3 +54,48 @@ test('names are copied as text, not as Markdown', () => {
   assert.ok(markdown.includes('1. 1\\. snake\\_case \\<b\\>: 2\n'), markdown);
   assert.ok(markdown.includes('| Option | Cost \\| \\*net\\* (×1) |'), markdown);
 });
+
+// The example in the guide, with one item that isn't sorted yet
+const arguments_ = [
+  { id: '1', text: 'No contract', type: 'pro', weight: 3 }, { id: '2', text: 'Lower bill', type: 'pro', weight: 5 },
+  { id: '3', text: 'Weaker coverage', type: 'con', weight: 4 }, { id: '4', text: 'No roaming', type: 'con', weight: 2 },
+  { id: '5', text: 'Less data might change habits', type: 'interesting', weight: 2 },
+  { id: '6', text: 'Port the *number*', type: 'uncategorized', weight: 3 },
+];
+const pmi = items => openPage('pmi').tool('ProsConsManager', { items: plain(items) });
+
+test('PMI: the verdict, the scores and the items, heaviest first', () => {
+  assert.equal(pmi(arguments_).toMarkdown(), `## PMI
+
+**Result:** Plus wins (Plus 8, Minus 6, Interesting 2)
+
+### Plus
+
+- Lower bill (5)
+- No contract (3)
+
+### Minus
+
+- Weaker coverage (4)
+- No roaming (2)
+
+### Interesting
+
+- Less data might change habits (2)
+
+### Uncategorized (not counted)
+
+- Port the \\*number\\* (3)
+`);
+});
+
+test('PMI: categories with the same highest score are a tie, and empty ones are left out', () => {
+  const markdown = pmi([arguments_[1], { ...arguments_[2], weight: 5 }]).toMarkdown();
+  assert.match(markdown, /^\*\*Result:\*\* tie between Plus and Minus \(Plus 5, Minus 5, Interesting 0\)$/m);
+  assert.doesNotMatch(markdown, /### (Interesting|Uncategorized)/);
+});
+
+test('PMI: nothing to copy while no item is sorted', () => {
+  assert.equal(pmi([]).toMarkdown(), null);
+  assert.equal(pmi([arguments_[5]]).toMarkdown(), null);
+});
