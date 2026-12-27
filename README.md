@@ -210,7 +210,7 @@ local/                        personal settings, git-ignored; copy each *.exampl
   countdowns.json             Countdown entries (written by Hyper+K)
 Spoons/                       vendored spoons (see below)
 spec/                         busted unit tests (see Tests)
-Makefile                      `make test`, `make readme`
+Makefile                      `make test`, `make test-web`, `make readme`
 ```
 
 ### Adding a hotkey
@@ -491,6 +491,8 @@ make test
 ```
 
 The fixes for the decision tools' web pages are tested with Node's own test runner (`spec/web/`), which runs the tools' real scripts with a few faked parts of the browser.
+
+`make test-web` clicks through the decision tools' real pages in an invisible WebKit window (`spec/webkit/`). For each analysis tool it starts empty, adds entries, exports them, loads each sample, imports the export again and reopens the panel, and it fails on any JavaScript error. It isn't part of `make test`, because it takes about 10 seconds and needs Swift (Xcode or its command line tools). Run it after changing or updating the web app.
 
 `make test` pins `TZ=Europe/Berlin` so the daylight-saving cases are
 deterministic.

@@ -414,4 +414,4 @@ The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files
 - It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
 
 To update the tools, copy those four folders over again; the panel needs no
-changes unless a tool is added or renamed (see `TOOLS` in `panel.html`). If the new version has new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`.
+changes unless a tool is added or renamed (see `TOOLS` in `panel.html`). If the new version has new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`. Then run `make test` and `make test-web`.

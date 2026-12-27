@@ -1,0 +1,94 @@
+// Uses one tool in the panel like a user, and returns what happened as JSON.
+// run.swift runs this as the body of an async function with `tool` and `phase`.
+// `steps` maps each step to true, or to what was seen instead.
+const ENTRIES = ['Zebra one', 'Zebra two'];
+const steps = {};
+const doc = () => frame.contentDocument;
+const $ = selector => doc().querySelector(selector);
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function until(condition, ms = 3000) {
+  for (const end = Date.now() + ms; Date.now() < end; await pause(20)) if (condition()) return true;
+  return false;
+}
+const toasts = () => [...doc().querySelectorAll('.toast')].map(toast => toast.innerText.trim());
+const shown = text => doc().body.innerText.includes(text);
+const allShown = () => ENTRIES.every(shown);
+async function step(name, condition) {
+  steps[name] = await until(condition) || `messages: ${toasts().join(' | ') || 'none'}`;
+}
+const messages = () => window.testMessages ?? [];
+// Answers the tool's dialog if it asks
+async function answer(label) {
+  const button = () => [...doc().querySelectorAll('.confirm-modal button')].find(b => b.textContent.trim() === label);
+  if (await until(button, 500)) button().click();
+}
+
+// The panel marks a tool's tab when its page has loaded
+const tab = document.querySelector(`.tab[data-file="${tool}-tool.html"]`);
+
+try {
+// The panel opens a tool by itself. Wait for that: WebKit can drop the click's
+// navigation while the first one is still under way, and the first tool stays.
+await step('the panel opens a tool', () => document.querySelector('.tab.sel'));
+if (phase === 'use') {
+  let loaded = false;
+  frame.addEventListener('load', () => { loaded = true; }, { once: true });
+  tab.click();
+  await step('its tab opens the tool', () => loaded && tab.classList.contains('sel'));
+} else {
+  await step('the same tool opens again', () => tab.classList.contains('sel'));
+}
+
+if (phase === 'reopen') {
+  await step('the entries are still there', allShown);
+} else {
+  steps['it starts empty'] = !ENTRIES.some(shown);
+
+  for (const [i, entry] of ENTRIES.entries()) {
+    if (tool === 'decision-matrix') {
+      $('#input-type').value = [...$('#input-type').options][i].value;   // one criterion, one option
+      $('#input-type').dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (tool === 'cost-benefit') $('#amount-input').value = '100';
+    $('#main-input').value = entry;
+    $('#main-input').dispatchEvent(new Event('input', { bubbles: true }));
+    $('#main-input').form.requestSubmit();
+    await step(`"${entry}" is added`, () => shown(entry));
+  }
+
+  const files = {};
+  for (const format of ['json', 'csv']) {
+    const before = messages().length;
+    $('#export-select').value = format;
+    $('#export-select').dispatchEvent(new Event('change', { bubbles: true }));
+    await step(`the ${format} export has the entries`, () => {
+      files[format] = messages().slice(before).find(m => m.type === 'save' && m.name.endsWith(`.${format}`));
+      return files[format] && ENTRIES.every(entry => files[format].text.includes(entry));
+    });
+  }
+
+  const samples = tool === 'cost-benefit' ? ['technical', 'everyday'] : ['technical', 'everyday', 'edge-cases'];
+  for (const type of samples) {
+    $('#load-sample-btn').click();
+    await until(() => $('.sample-option-btn'));
+    $(`.sample-option-btn[data-type="${type}"]`).click();
+    await answer({ 'paired-comparison': 'Replace', pareto: 'Load Sample' }[tool] ?? 'Replace All');
+    await step(`the ${type} sample replaces the entries`, () => !ENTRIES.some(shown) && toasts().some(t => /sample.*loaded/.test(t)));
+    doc().querySelectorAll('.toast').forEach(toast => toast.remove());
+  }
+
+  // Back to the entries, from the exported file
+  const before = messages().length;
+  ($('#import-btn').getClientRects().length ? $('#import-btn') : $('#import-btn-results')).click();
+  await step('import asks for a file', () => messages().slice(before).some(m => m.type === 'open'));
+  if (files.json) deliverFile({ ...files.json, type: 'application/json' });
+  await answer('Replace All');
+  await step('the export can be imported', allShown);
+  await pause(300);   // some tools save after a delay
+}
+} catch (error) {
+  steps['no step fails'] = `${error}, after: ${Object.keys(steps).at(-1)}`;
+}
+
+return JSON.stringify({ tool, phase, steps, errors: window.testErrors ?? [] });
