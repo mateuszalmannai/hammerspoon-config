@@ -1,6 +1,8 @@
 // Opens the decision tools' panel in an invisible WebKit window and runs drive.js
 // in it, for each tool: once in an empty panel ("use"), and once after reloading
-// it ("reopen"). Prints one line of JSON per run. tools.test.js starts this:
+// it ("reopen"). The decision matrix also has "reminder" runs, which
+// ask for the journal as soon as the panel has loaded. Prints one line of JSON
+// per run. tools.test.js starts this:
 //   swift run.swift <panel URL> <drive.js> <tool>...
 import AppKit
 import WebKit
@@ -31,7 +33,11 @@ class Spoon: NSObject, WKScriptMessageHandler {
 
 class Loader: NSObject, WKNavigationDelegate {
   var loaded = false
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { loaded = true }
+  var script: String?   // run at once when the panel has loaded, as the spoon does
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    if let script { webView.evaluateJavaScript(script, completionHandler: nil) }
+    loaded = true
+  }
 }
 
 // A run that couldn't finish, in the shape drive.js returns, so that the other
@@ -71,8 +77,11 @@ for tool in arguments.dropFirst(3) {
   let loader = Loader()
   webView.navigationDelegate = loader
 
-  for phase in ["use", "reopen"] {
+  // "reminder" needs a panel that opens another tool than the journal by itself.
+  // Several times, since WebKit drops the journal only now and then.
+  for phase in ["use", "reopen"] + (tool == "decision-matrix" ? Array(repeating: "reminder", count: 40) : []) {
     loader.loaded = false
+    loader.script = phase == "reminder" ? "focusTool(); openToolFile({ file: 'decision-journal-tool.html' })" : nil
     webView.load(URLRequest(url: panelURL))
     guard wait(until: { loader.loaded }) else {
       print(failure(tool, phase, "timed out loading the panel"))

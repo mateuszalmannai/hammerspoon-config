@@ -27,6 +27,16 @@ async function answer(label) {
 // The panel marks a tool's tab when its page has loaded
 const tab = document.querySelector(`.tab[data-file="${tool}-tool.html"]`);
 
+// A click on a reminder can create the panel, and then Lua asks for the journal
+// as soon as the panel has loaded, while its first tool is still loading.
+// run.swift has done that by now.
+if (phase === 'reminder') {
+  await step('a reminder opens the journal in a new panel', () =>
+    document.querySelector('.tab.sel')?.dataset.file === 'decision-journal-tool.html' && $('#main-input'));
+  storageSet(LAST_KEY, tab.dataset.file);   // for the next run
+  return JSON.stringify({ tool, phase, steps, errors: window.testErrors ?? [] });
+}
+
 try {
 // The panel opens a tool by itself. Wait for that: WebKit can drop the click's
 // navigation while the first one is still under way, and the first tool stays.

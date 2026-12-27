@@ -41,12 +41,14 @@ before(async () => {
 after(() => server.close());
 
 for (const tool of TOOLS) {
-  for (const phase of ['use', 'reopen']) {
+  for (const phase of ['use', 'reopen', ...(tool === 'decision-matrix' ? ['reminder'] : [])]) {
     test(`${tool}: ${phase}`, () => {
-      const run = runs.find(r => r.tool === tool && r.phase === phase);
-      assert.ok(run, 'did not run');
-      assert.deepEqual(Object.entries(run.steps).filter(([, result]) => result !== true), []);
-      assert.deepEqual(run.errors, []);
+      const found = runs.filter(r => r.tool === tool && r.phase === phase);
+      assert.ok(found.length, 'did not run');
+      for (const run of found) {
+        assert.deepEqual(Object.entries(run.steps).filter(([, result]) => result !== true), []);
+        assert.deepEqual(run.errors, []);
+      }
     });
   }
 }

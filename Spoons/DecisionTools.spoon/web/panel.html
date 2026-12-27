@@ -76,9 +76,14 @@
     tabs.append(b);
   });
 
+  // WebKit can drop a new address while the panel's first tool is still loading,
+  // e.g. when a click on a reminder creates the panel. Until then, keep it.
+  let firstLoaded = false, wanted = null;
   function openTool(i) {
     const t = TOOLS[i];
-    if (t) frame.src = 'tools/' + t.file;
+    if (!t) return;
+    if (frame.src && !firstLoaded) wanted = i;
+    else frame.src = 'tools/' + t.file;
   }
 
   function markCurrent(file) {
@@ -191,6 +196,11 @@
   }
 
   frame.addEventListener('load', () => {
+    if (frame.src) firstLoaded = true;
+    if (wanted !== null) {
+      const i = wanted; wanted = null;
+      return openTool(i);
+    }
     let win;
     try { win = frame.contentWindow; win.document; } catch (e) { return; }
     const file = win.location.pathname.split('/').pop();
