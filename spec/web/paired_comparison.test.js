@@ -53,3 +53,11 @@ test('an option can be added', () => {
   assert.deepEqual([counted, saved], [1, 1]);
   assert.equal(page.messages[0].message, 'Option added');
 });
+
+test('an option without comparisons has a win rate of 0 in the CSV', async () => {
+  const { page, tool } = open({ options: [option('a'), option('b', 1, 1)] });
+  tool.handleExportCSV();
+  const rows = (await page.downloads[0].blob.text()).replace('\ufeff', '').trim().split('\n').slice(1);
+  assert.deepEqual(rows.map(row => row.replaceAll('"', '').trim()), ['1,B,1,1,50.0%', '2,A,0,0,0%']);
+  assert.equal(tool.calculateRankings().length, 2);
+});

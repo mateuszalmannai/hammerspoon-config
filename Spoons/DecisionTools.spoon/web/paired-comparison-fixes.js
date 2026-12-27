@@ -23,14 +23,19 @@
     if (this.isComparing) showCurrentPair.call(this);
   };
 
-  // The CSV numbers the options in the order they were added; give it the ranking
+  // The CSV numbers the options in the order they were added; give it the ranking.
+  // Its win rate is wins / comparisons, "NaN%" without any; for options that are
+  // missing from the results it writes 0, so leave those out there.
   PairedComparison.prototype.handleExportCSV = function () {
     const { options } = this;
-    this.options = this.calculateRankings();
+    const ranking = this.calculateRankings();
+    this.options = ranking;
+    this.calculateRankings = () => ranking.filter(({ wins, losses }) => wins + losses > 0);
     try {
       return handleExportCSV.call(this);
     } finally {
       this.options = options;
+      delete this.calculateRankings;   // back to the class's own
     }
   };
 })();
