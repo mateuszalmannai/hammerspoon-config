@@ -1,54 +1,25 @@
 # Decision tools
 
-Eight small tools for making and recording decisions, in one popup: Hyper+D shows and hides it. Start from your question on the left; the tool is in the middle and what you get on the right. The widths mean nothing.
+Eight small tools for making and recording decisions, in one popup: Hyper+D shows and hides it. Start from your question:
 
-```mermaid
----
-config:
-  sankey:
-    showValues: false
-    width: 1000
-    height: 520
-    linkColor: source
-    nodeAlignment: justify
----
-sankey-beta
+| Your question | Tool | What you get | Shortcut |
+| --- | --- | --- | --- |
+| One idea: should I do it? | [PMI](#pmi) | The arguments for and against, weighed up | ⌘1 |
+| One idea: is it worth the money? | [Cost-benefit](#cost-benefit) | Net benefit in euros, benefit-cost ratio and ROI | ⌘7 |
+| Several options: which one, by clear criteria? | [Decision matrix](#decision-matrix) | A ranking by weighted criteria | ⌘4 |
+| Several options or tasks: which one, by gut preference? | [Paired comparison](#paired-comparison) | A ranking from choosing between two at a time | ⌘3 |
+| Many tasks: what first? | [Eisenhower matrix](#eisenhower-matrix) | Tasks sorted into do, schedule, delegate and drop | ⌘2 |
+| Many problems: where to start? | [Pareto](#pareto) | The few groups that make up most of the total | ⌘5 |
+| A plan: what could go wrong? | [Risk analysis](#risk-analysis) | Risks sorted by urgency | ⌘6 |
+| An earlier decision: why? | [History](#history) | Saved analyses to reopen | ⌘8 |
 
-One idea: should I do it?,PMI,1
-One idea: should I do it?,Cost-benefit,1
-Several options: which one?,Decision matrix,1
-Several options: which one?,Paired comparison,1
-Many tasks: what first?,Paired comparison,1
-Many tasks: what first?,Eisenhower matrix,1
-Many problems: where to start?,Pareto,1
-A plan: what could go wrong?,Risk analysis,1
-An earlier decision: why?,History,1
-PMI,Arguments weighed up,1
-Cost-benefit,Net benefit in euros,1
-Decision matrix,Ranking by weighted criteria,1
-Paired comparison,Ranking by gut preference,2
-Eisenhower matrix,"Do, schedule, delegate or drop",1
-Pareto,The few groups that matter most,1
-Risk analysis,Risks sorted by urgency,1
-History,Saved analyses to reopen,1
-```
-
-- [What all tools share](#what-all-tools-share)
-- [PMI](#pmi)
-- [Eisenhower matrix](#eisenhower-matrix)
-- [Paired comparison](#paired-comparison)
-- [Decision matrix](#decision-matrix)
-- [Pareto](#pareto)
-- [Risk analysis](#risk-analysis)
-- [Cost-benefit](#cost-benefit)
-- [History](#history)
-- [How the web app is adapted and updated](#how-the-web-app-is-adapted-and-updated)
+What works the same everywhere is under [What all tools share](#what-all-tools-share). How the web app is adapted to the popup and updated is in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 <a id="what-all-tools-share"></a>
 
 ## What all tools share
 
-- **Switching:** ⌘1 to ⌘8 open the tools in the order above. So the tools' own number shortcuts need Ctrl: Ctrl+1-9 and 0 for a criterion's weight in the decision matrix and an item's impact in Pareto, ⌃⌘1-5 for the importance in PMI.
+- **Switching:** ⌘1 to ⌘8 open the tools, as listed above. So the tools' own number shortcuts need Ctrl: Ctrl+1-9 and 0 for a criterion's weight in the decision matrix and an item's impact in Pareto, ⌃⌘1-5 for the importance in PMI.
 - **Closing:** Esc closes an open dialog, otherwise the popup.
 - **Help:** the round "?" button explains the current tool. So does the ? key, unless you are typing in a field.
 - **Saving:** entries are saved automatically and are still there when you reopen the popup.
@@ -377,44 +348,3 @@ flowchart LR
 - An entry is a copy: later changes in the tool don't alter it, and it stays in the list after a restore.
 - A restored snapshot replaces the tool's current data at once. Save that to the history first if you want to keep it.
 - "Export History" (⌘E) saves all entries as one JSON file, even when the list is filtered. "Import History" (⌘I) adds a file's entries and skips those you already have.
-
-<a id="how-the-web-app-is-adapted-and-updated"></a>
-
-## How the web app is adapted and updated
-
-```mermaid
-flowchart LR
-    C["Copied, never edited:<br>tools, scripts, utils, styles"] --> S["files.toolPage in files.lua<br>adapts each page as it is served"]
-    O["Written for Hammerspoon:<br>panel-theme.css<br>pareto-toasts.js<br>pareto-chart.js<br>tool-dialogs.js<br>import-export-fixes.js<br>restore-fixes.js<br>sample-fixes.js<br>keyboard-fixes.js<br>pmi-fixes.js<br>paired-comparison-fixes.js<br>decision-matrix-fixes.js<br>pareto-fixes.js<br>history-fixes.js<br>copy-markdown.js<br>*-markdown.js"] --> S
-    S --> P["panel.html<br>shows the tools in the popup"]
-    P <-->|import, export and copy| L["Lua: files, dialogs and clipboard"]
-```
-
-`tools/`, `scripts/`, `utils/` and `styles/` are copied unchanged from the
-Decision-Making Tools Framework (commit 33b594c), a client-side web app. The
-other files were written for Hammerspoon. `panel.html` shows the tools in an iframe, adds
-the bar to switch between them, and bridges import and export to Lua. A plain
-webview can't download files or open file pickers on its own.
-
-`panel-theme.css` gives the tools the look of the other popups: always dark, translucent, blue instead of purple. How see-through the panel is is set by `--bg` in `panel.html`.
-
-The spoon adapts each `tools/*.html` as it serves it (`files.toolPage` in `files.lua`), so the copied files don't need editing:
-- It corrects help texts and hints that describe missing features or shortcuts the panel takes. `texts.lua` lists them; a spec fails when an updated page no longer has one, so that it can be checked and removed.
-- It links `panel-theme.css` after the page's own styles.
-- It adds `utils/app-config.js` to the risk analysis page, which doesn't load it although its script can't start without it. If a newer version of the page does, nothing is added and the workaround can go.
-- It adds `pareto-toasts.js` to the Pareto page, whose script calls a `showToast` function it doesn't define. The file does nothing if a newer version of the script defines it.
-- It adds `pareto-chart.js` to the Pareto page, which replaces the script's `drawParetoChart`: the original cuts off long group names and draws labels over each other. If a newer version changes the chart, compare the two.
-- It adds `import-export-fixes.js` to the seven analysis tools. It gives the import dialog a "Cancel", makes the JSON and CSV files of risk analysis and cost-benefit work in both directions, shows their import errors, and gives added entries their own ID.
-- It adds `restore-fixes.js` to all analysis tools but Pareto. They showed a session restored from the history without saving it.
-- It adds `sample-fixes.js` to the six tools whose "Load Sample" offers "Edge Cases" (all analysis tools but cost-benefit). The message afterwards named the everyday sample instead.
-- It adds `keyboard-fixes.js` to PMI, Eisenhower, paired comparison and the decision matrix, where a question mark couldn't be typed. It also makes Eisenhower's Ctrl+Shift+1-4 work.
-- It adds `pmi-fixes.js` to the PMI page. The × in a category's header deleted all its items without asking.
-- It adds `paired-comparison-fixes.js` to the paired comparison page. Adding an option failed on a missing method, a double-click also answered the next pair, the CSV's ranks were the order of entry, its win rate was "NaN%" for options without comparisons, and results imported from a CSV all showed a win rate of 0.0%.
-- It adds `decision-matrix-fixes.js` to the decision matrix page. "Add to Existing" lost scores, and the winner in a History entry ignored the weights.
-- It adds `pareto-fixes.js` to the Pareto page. "Load Sample" added each group twice or failed, "Set Custom Score" failed on imported groups, all groups were a priority while their scores were 0, the impact buttons were missing after reopening the tool, and the group cards' screen reader label named a shortcut that doesn't work. Enter on a focused group card now opens "Set Custom Score".
-- It adds `history-fixes.js` to the History page, which didn't know the cost-benefit tool and had no place for its messages.
-- It adds `copy-markdown.js` to the seven analysis tools, and after it the tool's own `*-markdown.js`, such as `pmi-markdown.js`. The first adds the "Copy as Markdown" button and sends the text to Lua, the second says what is copied.
-- It adds `tool-dialogs.js` to the Pareto and decision matrix pages, so that they ask with the tools' own dialog instead of a white system one. It lists the actions that ask; add to it if a new version has more (search the scripts for `prompt(` and `confirm(`).
-
-To update the tools, copy those four folders over again; the panel needs no
-changes unless a tool is added or renamed (see `TOOLS` in `panel.html`). If the new version has new or renamed classes, check the tools for leftover purple or white and extend `panel-theme.css`. Then run `make test` and `make test-web`.
