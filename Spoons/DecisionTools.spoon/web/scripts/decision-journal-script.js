@@ -111,10 +111,19 @@ class DecisionJournal {
         this.calendarBtn.addEventListener('click', () => {
             const { reviewOn } = this.readForm();
             this.calendar.value = this.isDay(reviewOn) ? reviewOn : '';
+            // WebKit closes the calendar when its field loses the focus
+            this.calendar.focus();
             this.calendar.showPicker();
         });
+        this.calendar.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            this.fields.reviewOn.focus();
+        });
         this.calendar.addEventListener('input', () => {
-            if (this.calendar.value) this.fields.reviewOn.value = this.formatDay(this.calendar.value);
+            if (!this.calendar.value) return;
+            this.fields.reviewOn.value = this.formatDay(this.calendar.value);
+            this.fields.reviewOn.focus();
         });
         this.cancelEditBtn.addEventListener('click', () => this.resetForm());
 
