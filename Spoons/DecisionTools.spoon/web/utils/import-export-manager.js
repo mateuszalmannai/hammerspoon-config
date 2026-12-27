@@ -30,6 +30,9 @@ class ImportExportManager {
             ? { ...defaultColumnMappings, ...options.columnMappings }
             : defaultColumnMappings;
         
+        // The tool's own columns, which csvRowToItem() reads besides the known ones
+        this.customColumns = options.columnMappings || {};
+        
         // Optional custom CSV row parser
         this.customCsvRowParser = options.customCsvRowParser;
         
@@ -98,7 +101,7 @@ class ImportExportManager {
      * Handle file import
      * @param {File} file - File to import
      * @param {Boolean} merge - Whether to merge with existing data or replace
-     * @returns {Promise} - Resolves with imported data
+     * @returns {Promise<Object|null>} Import result, or null on error or if cancelled
      */
     async importFromFile(file) {
         try {
@@ -124,6 +127,11 @@ class ImportExportManager {
                 importedData = JSON.parse(text);
             }
 
+            // Risk analysis and cost-benefit once exported their data one level too deep
+            if (Array.isArray(importedData?.data?.data)) {
+                importedData.data = importedData.data.data;
+            }
+
             // Validate structure
             if (!this.validateImportData(importedData)) {
                 if (this.toastManager) {
@@ -146,14 +154,10 @@ class ImportExportManager {
             }
 
             // Ask user: merge or replace
-            const merge = await ModalManager.confirm(
-                `Import ${importedData.itemCount || importedData.data.length} items.\n\nClick OK to ADD to existing items.\nClick Cancel to REPLACE all items.`,
-                {
-                    title: 'Import Data',
-                    confirmText: 'Add to Existing',
-                    cancelText: 'Replace All'
-                }
-            );
+            const choice = await ModalManager.addOrReplace(
+                `Import ${importedData.itemCount || importedData.data.length} items.`, 'Import Data');
+            if (!choice) return null;
+            const merge = choice === 'add';
 
             // Filter valid items
             const validItems = this.validateItem 
@@ -197,7 +201,7 @@ class ImportExportManager {
      * Import data directly from JSON object (programmatic import for sample data)
      * @param {Object} jsonData - Data object matching export format
      * @param {Boolean} showConfirm - Whether to show merge/replace confirmation dialog
-     * @returns {Promise<Object|null>} Import result object or null on error
+     * @returns {Promise<Object|null>} Import result object, or null on error or if cancelled
      */
     async importFromData(jsonData, showConfirm = true) {
         try {
@@ -226,14 +230,9 @@ class ImportExportManager {
             let merge = false;
             if (showConfirm) {
                 const itemCount = jsonData.itemCount || jsonData.data.length;
-                merge = await ModalManager.confirm(
-                    `Load ${itemCount} sample items.\n\nClick OK to ADD to existing items.\nClick Cancel to REPLACE all items.`,
-                    {
-                        title: 'Load Sample Data',
-                        confirmText: 'Add to Existing',
-                        cancelText: 'Replace All'
-                    }
-                );
+                const choice = await ModalManager.addOrReplace(`Load ${itemCount} sample items.`, 'Load Sample Data');
+                if (!choice) return null;
+                merge = choice === 'add';
             }
 
             // Filter valid items
@@ -486,6 +485,13 @@ class ImportExportManager {
             if (quadrantValue) {
                 item.quadrant = quadrantValue;
             }
+        }
+
+        // Add the tool's own columns that aren't read above (amount, probability, …)
+        for (const [key, names] of Object.entries(this.customColumns)) {
+            const isMissing = item[key] === undefined || (key === 'type' && item.type === 'uncategorized');
+            const value = isMissing ? findValue(names) : null;
+            if (value) item[key] = value;
         }
 
         return item;

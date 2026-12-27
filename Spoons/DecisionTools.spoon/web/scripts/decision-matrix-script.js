@@ -959,16 +959,10 @@ class DecisionMatrix {
         const count = `${criteria.length} ${criteria.length === 1 ? 'criterion' : 'criteria'}`;
         let add = true;
         if (this.criteria.length > 0 || this.options.length > 0) {
-            add = await ModalManager.confirm(
-                `Take over ${count} from the paired comparison.\n\nClick OK to ADD to existing criteria.\nClick Cancel to REPLACE all data.`,
-                {
-                    title: 'Use as Criteria',
-                    confirmText: 'Add to Existing',
-                    cancelText: 'Replace All'
-                }
-            );
-            // import-export-fixes.js adds the real "Cancel" to this dialog
-            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+            const choice = await ModalManager.addOrReplace(
+                `Take over ${count} from the paired comparison.`, 'Use as Criteria');
+            if (!choice) return;
+            add = choice === 'add';
         }
 
         const result = add ? this.criteria.map(c => ({ ...c })) : [];

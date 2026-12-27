@@ -40,15 +40,15 @@ local THEME = '<link rel="stylesheet" href="../panel-theme.css">\n'
 local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
-local IMPORT_EXPORT, COPY = "import-export-fixes.js", "copy-markdown.js"
+local COPY = "copy-markdown.js"
 local SCRIPTS = {
-    ["pmi"] = { IMPORT_EXPORT, COPY, "pmi-markdown.js" },
-    ["eisenhower-matrix"] = { IMPORT_EXPORT, COPY, "eisenhower-matrix-markdown.js" },
-    ["paired-comparison"] = { IMPORT_EXPORT, COPY, "paired-comparison-markdown.js" },
-    ["decision-matrix"] = { IMPORT_EXPORT, COPY, "decision-matrix-markdown.js" },
-    ["pareto"] = { IMPORT_EXPORT, COPY, "pareto-markdown.js" },
-    ["risk-analysis"] = { IMPORT_EXPORT, COPY, "risk-analysis-markdown.js" },
-    ["cost-benefit"] = { IMPORT_EXPORT, COPY, "cost-benefit-markdown.js" },
+    ["pmi"] = { COPY, "pmi-markdown.js" },
+    ["eisenhower-matrix"] = { COPY, "eisenhower-matrix-markdown.js" },
+    ["paired-comparison"] = { COPY, "paired-comparison-markdown.js" },
+    ["decision-matrix"] = { COPY, "decision-matrix-markdown.js" },
+    ["pareto"] = { COPY, "pareto-markdown.js" },
+    ["risk-analysis"] = { COPY, "risk-analysis-markdown.js" },
+    ["cost-benefit"] = { COPY, "cost-benefit-markdown.js" },
 }
 
 -- `body` with `text` inserted before the first `marker`, or unchanged without one
@@ -74,7 +74,6 @@ end
 --   - panel-theme.css is linked at the end of <head>, after the page's own styles
 --   - the risk analysis page doesn't load utils/app-config.js, which its script
 --     can't start without: add it before the page's scripts, unless it's there
---   - import-export-fixes.js corrects bugs in import and export; it says which
 --   - copy-markdown.js adds a "Copy as Markdown" button; the *-markdown.js files
 --     say what each tool copies
 --   - wrong help texts are replaced: texts.lua lists them

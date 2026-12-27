@@ -1,5 +1,5 @@
 // Runs a decision tool's scripts in Node, without a browser: those of the page
-// as the spoon serves it (files.toolPage), so also our own fixes. Only the parts
+// as the spoon serves it (files.toolPage), so also our own files. Only the parts
 // of the DOM the tests need exist. The tools don't start (that needs their
 // page); a test makes one with `tool()` and gives it the fields it uses.
 const { execFileSync } = require('node:child_process');
@@ -21,8 +21,6 @@ function servedPage(name) {
 class FakeElement {
   children = []; listeners = []; textContent = ''; className = ''; value = '';
   append(...elements) { this.children.push(...elements); }
-  after(element) { this.parent.children.push(element); element.parent = this.parent; }
-  cloneNode() { return Object.assign(new FakeElement(), { textContent: this.textContent, className: this.className }); }
   addEventListener(_, listener) { this.listeners.push(listener); }
   click() { this.listeners.forEach(listener => listener()); }
   attributes = {}; dataset = {};
@@ -35,12 +33,11 @@ class FakeElement {
 // `answer`: the label of the button that confirm() dialogs get clicked, or 'Esc'
 function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
   const page = { downloads: [], messages: [], dialogs: [], elements, storage, answer };
-  let dialog = null;
   const body = new FakeElement();
   const document = {
     readyState: 'loading', body, activeElement: null, addEventListener() {},
     getElementById: id => elements[id] ?? body.children.find(c => c.id === id) ?? null,
-    querySelector: selector => (selector === '.confirm-modal' ? dialog : null),
+    querySelector: () => null,
     createElement: () => new FakeElement(),
   };
   const localStorage = Object.create({
@@ -55,18 +52,18 @@ function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
 
   // Shaped like the real one: Esc counts as the cancel button
   const confirm = (message, options) => new Promise(resolve => {
-    dialog = new FakeElement();
-    for (const [className, label, result] of [['btn-cancel', options.cancelText, false], ['btn-confirm', options.confirmText, true]]) {
-      const button = Object.assign(new FakeElement(), { className, textContent: label, parent: dialog });
+    const dialog = new FakeElement();
+    for (const [label, result] of [[options.cancelText ?? 'Cancel', false], [options.otherText, 'other'], [options.confirmText, true]]) {
+      if (!label) continue;
+      const button = Object.assign(new FakeElement(), { textContent: label });
       button.addEventListener('click', () => resolve(result));
       dialog.append(button);
     }
-    const shown = dialog;
     setImmediate(() => {
-      const buttons = shown.children.map(b => b.textContent);
+      const buttons = dialog.children.map(b => b.textContent);
       page.dialogs.push({ message, buttons });
       if (page.answer === 'Esc') return resolve(false);
-      shown.children.find(b => b.textContent === page.answer).click();
+      dialog.children.find(b => b.textContent === page.answer).click();
     });
   });
 

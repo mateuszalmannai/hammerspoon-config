@@ -202,8 +202,9 @@ class ModalManager {
     /**
      * Show confirmation dialog
      * @param {string} message - Confirmation message
-     * @param {Object} options - { title, confirmText, cancelText }
-     * @returns {Promise<boolean>} True if confirmed
+     * @param {Object} options - { title, confirmText, cancelText, otherText }.
+     *   otherText adds a third button between the two
+     * @returns {Promise<boolean|string>} True if confirmed, 'other' for the third button
      */
     static async confirm(message, options = {}) {
         return new Promise((resolve) => {
@@ -239,6 +240,14 @@ class ModalManager {
                                 color: var(--text-primary);
                                 cursor: pointer;
                             ">${ModalManager._escapeHtml(options.cancelText || 'Cancel')}</button>
+                            ${options.otherText ? `<button class="btn-other btn-secondary" style="
+                                padding: 0.5rem 1rem;
+                                border-radius: var(--radius-md);
+                                border: 1px solid var(--border-color);
+                                background: var(--bg-secondary);
+                                color: var(--text-primary);
+                                cursor: pointer;
+                            ">${ModalManager._escapeHtml(options.otherText)}</button>` : ''}
                             <button class="btn-confirm btn-primary" style="
                                 padding: 0.5rem 1rem;
                                 border-radius: var(--radius-md);
@@ -273,6 +282,7 @@ class ModalManager {
 
             modal.querySelector('.btn-confirm').addEventListener('click', () => cleanup(true));
             modal.querySelector('.btn-cancel').addEventListener('click', () => cleanup(false));
+            modal.querySelector('.btn-other')?.addEventListener('click', () => cleanup('other'));
             // Click on overlay background (not on dialog) closes modal
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) cleanup(false);
@@ -284,6 +294,21 @@ class ModalManager {
             // Focus confirm button
             modal.querySelector('.btn-confirm').focus();
         });
+    }
+
+    /**
+     * Ask whether new data is added to the existing data or replaces it
+     * @param {string} question - What is about to happen, e.g. "Import 3 items."
+     * @param {string} title - Dialog title
+     * @returns {Promise<string|null>} 'add', 'replace', or null if cancelled
+     */
+    static async addOrReplace(question, title) {
+        const answer = await ModalManager.confirm(
+            `${question}\n\nAdd to your existing data, or replace all of it?`,
+            { title, confirmText: 'Add to Existing', otherText: 'Replace All' }
+        );
+        if (answer === 'other') return 'replace';
+        return answer ? 'add' : null;
     }
 
     /**

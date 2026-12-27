@@ -613,7 +613,8 @@ class EisenhowerMatrix {
         
         // Map imported items to tasks
         const importedTasks = items.map(item => ({
-            id: item.id || this.generateId('task'),
+            // Added entries get a new ID: theirs may be in use already
+            id: (!merge && item.id) || this.generateId('task'),
             text: item.text || item.name || item.task,
             quadrant: this.parseQuadrant(item.quadrant),
             createdAt: item.createdAt || new Date().toISOString(),
@@ -885,16 +886,10 @@ class EisenhowerMatrix {
         const count = n => `${n} ${n === 1 ? 'task' : 'tasks'} from ${source}`;
         let add = true;
         if (this.tasks.length > 0) {
-            add = await ModalManager.confirm(
-                `Take over ${count(tasks.length)}.\n\nClick OK to ADD to existing tasks.\nClick Cancel to REPLACE all tasks.`,
-                {
-                    title: 'Plan as Tasks',
-                    confirmText: 'Add to Existing',
-                    cancelText: 'Replace All'
-                }
-            );
-            // import-export-fixes.js adds the real "Cancel" to this dialog
-            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+            const choice = await ModalManager.addOrReplace(
+                `Take over ${count(tasks.length)}.`, 'Plan as Tasks');
+            if (!choice) return;
+            add = choice === 'add';
         }
 
         const existing = add ? this.tasks : [];

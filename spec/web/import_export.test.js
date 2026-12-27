@@ -2,13 +2,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage, file, plain } = require('./page.js');
 
-// The options the two tools' constructors pass, with their `toasts:` mistake
+// The options the two tools' constructors pass
 const cost = {
   name: 'cost-benefit', className: 'CostBenefitAnalyzer', list: 'items',
   options: tool => ({
-    appName: 'cost-benefit', toasts: tool.toasts, validateItem: item => tool.validateItem(item),
+    appName: 'cost-benefit', toastManager: tool.toasts, validateItem: item => tool.validateItem(item),
     columnMappings: {
-      description: ['description', 'name', 'item', 'text'], type: ['type', 'category_type', 'cost_benefit'],
+      text: ['description', 'name', 'item', 'text'], type: ['type', 'category_type', 'cost_benefit'],
       category: ['category', 'timing', 'recurrence'], amount: ['amount', 'value', 'cost', 'benefit', 'price'],
       frequency: ['frequency', 'freq', 'period'],
     },
@@ -22,7 +22,7 @@ const cost = {
 const risk = {
   name: 'risk-analysis', className: 'RiskAnalyzer', list: 'risks',
   options: tool => ({
-    appName: 'risk-analysis', toasts: tool.toasts, validateItem: item => tool.validateRisk(item),
+    appName: 'risk-analysis', toastManager: tool.toasts, validateItem: item => tool.validateRisk(item),
     columnMappings: {
       text: ['text', 'risk', 'description', 'name'], probability: ['probability', 'likelihood', 'chance'],
       impact: ['impact', 'severity', 'consequence'], riskScore: ['riskscore', 'score', 'risk_score'],
@@ -94,6 +94,16 @@ for (const kind of [cost, risk]) {
     assert.deepEqual(page.messages, [{ message: 'Invalid import file format', type: 'error' }]);
   });
 }
+
+test('eisenhower-matrix: tasks added a second time get their own ID', async () => {
+  const tasks = [{ id: 'a', text: 'Taxes', quadrant: 'schedule' }, { id: 'b', text: 'Call', quadrant: 'delegate' }];
+  const page = openPage('eisenhower-matrix', { answer: 'Add to Existing' });
+  const tool = page.tool('EisenhowerMatrix', { tasks: plain(tasks) },
+    t => ({ appName: 'eisenhower-matrix', toastManager: t.toasts, validateItem: item => t.validateTask(item) }));
+  await tool.handleImportFile({ target: { files: [file('x.json', JSON.stringify({ data: tasks }))], value: 'x.json' } });
+  assert.equal(tool.tasks.length, 4);
+  assert.equal(new Set(tool.tasks.map(t => t.id)).size, 4);
+});
 
 test('import offers Cancel, and Esc is Cancel', async () => {
   const text = JSON.stringify({ data: [risk.entries[1]] });

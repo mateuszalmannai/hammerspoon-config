@@ -54,10 +54,10 @@ class CostBenefitAnalyzer {
         this.importExportManager = new ImportExportManager({
             appName: 'cost-benefit',
             logger: this.logger,
-            toasts: this.toasts,
+            toastManager: this.toasts,
             validateItem: (item) => this.validateItem(item),
             columnMappings: {
-                description: ['description', 'name', 'item', 'text'],
+                text: ['description', 'name', 'item', 'text'],
                 type: ['type', 'category_type', 'cost_benefit'],
                 category: ['category', 'timing', 'recurrence'],
                 amount: ['amount', 'value', 'cost', 'benefit', 'price'],
@@ -497,36 +497,38 @@ class CostBenefitAnalyzer {
 
     handleExportJSON() {
         const totals = this.calculateTotals();
-        const data = {
+        const metadata = {
             version: 1,
-            appName: 'cost-benefit',
-            exportDate: new Date().toISOString(),
-            itemCount: this.items.length,
             summary: {
                 totalCosts: totals.totalCosts,
                 totalBenefits: totals.totalBenefits,
                 netBenefit: totals.netBenefit,
                 bcr: totals.bcr === Infinity ? null : totals.bcr,
                 roi: totals.roi === Infinity ? null : totals.roi
-            },
-            data: this.items
+            }
         };
 
-        this.importExportManager.exportToJSON(data, 'cost-benefit');
+        this.importExportManager.exportToJSON(this.items, metadata);
     }
 
     handleExportCSV() {
-        const csvData = this.items.map(item => ({
-            Description: item.description,
-            Type: item.type === ITEM_TYPES.COST ? 'Cost' : 'Benefit',
-            Amount: item.amount,
-            Category: item.category === CATEGORIES.ONE_TIME ? 'One-time' : 'Recurring',
-            Frequency: item.frequency === FREQUENCIES.MONTHLY ? 'Monthly' : 'Yearly',
-            'Annualized Amount': this.getAnnualizedAmount(item),
-            'Created': item.createdAt
-        }));
+        if (this.items.length === 0) {
+            this.toasts.show('No data to export', { type: 'info' });
+            return;
+        }
 
-        this.importExportManager.exportToCSV(csvData, 'cost-benefit');
+        const headers = ['Description', 'Type', 'Amount', 'Category', 'Frequency', 'Annualized Amount', 'Created'];
+        const rowMapper = (item) => [
+            item.description,
+            item.type === ITEM_TYPES.COST ? 'Cost' : 'Benefit',
+            item.amount,
+            item.category === CATEGORIES.ONE_TIME ? 'One-time' : 'Recurring',
+            item.frequency === FREQUENCIES.MONTHLY ? 'Monthly' : 'Yearly',
+            this.getAnnualizedAmount(item),
+            item.createdAt
+        ].map(value => this.importExportManager.escapeCsvValue(value));
+
+        this.importExportManager.exportToCSV(this.items, headers, rowMapper);
     }
 
     async handleImportFile(event) {
@@ -546,8 +548,8 @@ class CostBenefitAnalyzer {
 
         this.logger.info('Processing import', { itemCount: items.length, merge });
 
-        // Map imported items
-        const importedItems = items.map(item => this.normalizeItem(item));
+        // Map imported items. Added ones get a new ID: theirs may be in use already
+        const importedItems = items.map(item => this.normalizeItem(merge ? { ...item, id: null } : item));
 
         if (merge) {
             this.items = [...this.items, ...importedItems];

@@ -676,16 +676,10 @@ class PairedComparison {
         let add = true;
         if (this.options.length > 0) {
             const compared = this.comparisons.length > 0 || this.options.some(opt => opt.comparisons > 0);
-            add = await ModalManager.confirm(
-                `Take over ${count(names.length)} from the Eisenhower matrix.${compared ? ' The comparisons made so far are cleared.' : ''}\n\nClick OK to ADD to existing options.\nClick Cancel to REPLACE all options.`,
-                {
-                    title: 'Compare in Pairs',
-                    confirmText: 'Add to Existing',
-                    cancelText: 'Replace All'
-                }
-            );
-            // import-export-fixes.js adds the real "Cancel" to this dialog
-            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+            const choice = await ModalManager.addOrReplace(
+                `Take over ${count(names.length)} from the Eisenhower matrix.${compared ? ' The comparisons made so far are cleared.' : ''}`, 'Compare in Pairs');
+            if (!choice) return;
+            add = choice === 'add';
         }
 
         const existing = add ? this.options : [];

@@ -47,7 +47,7 @@ class RiskAnalyzer {
         this.importExportManager = new ImportExportManager({
             appName: 'risk-analysis',
             logger: this.logger,
-            toasts: this.toasts,
+            toastManager: this.toasts,
             validateItem: (item) => this.validateRisk(item),
             columnMappings: {
                 text: ['text', 'risk', 'description', 'name'],
@@ -514,34 +514,37 @@ class RiskAnalyzer {
     }
     
     handleExportJSON() {
-        const data = {
+        const metadata = {
             version: 1,
-            appName: 'risk-analysis',
-            exportDate: new Date().toISOString(),
             riskCount: this.risks.length,
             byQuadrant: {
                 critical: this.risks.filter(r => r.quadrant === QUADRANTS.CRITICAL).length,
                 monitor: this.risks.filter(r => r.quadrant === QUADRANTS.MONITOR).length,
                 mitigate: this.risks.filter(r => r.quadrant === QUADRANTS.MITIGATE).length,
                 accept: this.risks.filter(r => r.quadrant === QUADRANTS.ACCEPT).length
-            },
-            data: this.risks
+            }
         };
         
-        this.importExportManager.exportToJSON(data, 'risk-analysis');
+        this.importExportManager.exportToJSON(this.risks, metadata);
     }
     
     handleExportCSV() {
-        const csvData = this.risks.map(risk => ({
-            Risk: risk.text,
-            Probability: risk.probability,
-            Impact: risk.impact,
-            Quadrant: this.getQuadrantLabel(risk.quadrant),
-            'Created': risk.createdAt,
-            'Last Moved': risk.movedAt
-        }));
+        if (this.risks.length === 0) {
+            this.toasts.show('No data to export', { type: 'info' });
+            return;
+        }
         
-        this.importExportManager.exportToCSV(csvData, 'risk-analysis');
+        const headers = ['Risk', 'Probability', 'Impact', 'Quadrant', 'Created', 'Last Moved'];
+        const rowMapper = (risk) => [
+            risk.text,
+            risk.probability,
+            risk.impact,
+            this.getQuadrantLabel(risk.quadrant),
+            risk.createdAt,
+            risk.movedAt
+        ].map(value => this.importExportManager.escapeCsvValue(value));
+        
+        this.importExportManager.exportToCSV(this.risks, headers, rowMapper);
     }
     
     async handleImportFile(event) {
@@ -576,7 +579,8 @@ class RiskAnalyzer {
             }
             
             return {
-                id: item.id || this.generateId('risk'),
+                // Added entries get a new ID: theirs may be in use already
+                id: (!merge && item.id) || this.generateId('risk'),
                 text: item.text || item.description || item.name || item.risk,
                 probability: probability,
                 impact: impact,
@@ -615,16 +619,10 @@ class RiskAnalyzer {
         const count = n => `${n} draft ${n === 1 ? 'risk' : 'risks'} for ${option}`;
         let add = true;
         if (this.risks.length > 0) {
-            add = await ModalManager.confirm(
-                `Take over ${count(risks.length)} from the decision matrix.\n\nClick OK to ADD to existing risks.\nClick Cancel to REPLACE all risks.`,
-                {
-                    title: 'Check for Risks',
-                    confirmText: 'Add to Existing',
-                    cancelText: 'Replace All'
-                }
-            );
-            // import-export-fixes.js adds the real "Cancel" to this dialog
-            if (typeof importCancelled !== 'undefined' && importCancelled) return;
+            const choice = await ModalManager.addOrReplace(
+                `Take over ${count(risks.length)} from the decision matrix.`, 'Check for Risks');
+            if (!choice) return;
+            add = choice === 'add';
         }
 
         const existing = add ? this.risks : [];
