@@ -285,8 +285,8 @@ class EisenhowerMatrix {
     }
 
     handleKeyboard(e) {
-        // Help modal
-        if (e.key === '?') {
+        // "?" opens the help, but can be typed in a field
+        if (e.key === '?' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
             e.preventDefault();
             this.helpModalManager.toggle();
             return;
@@ -300,8 +300,10 @@ class EisenhowerMatrix {
             return;
         }
 
-        // Quick quadrant selection with Ctrl+Shift+number
-        if (e.ctrlKey && e.shiftKey && ['1', '2', '3', '4'].includes(e.key)) {
+        // Quick quadrant selection with Ctrl+Shift+number. With Shift, e.key is "!",
+        // "@" and so on, so the number comes from the key's position.
+        const digit = /^(?:Digit|Numpad)([1-4])$/.exec(e.code)?.[1];
+        if (e.ctrlKey && e.shiftKey && digit) {
             e.preventDefault();
             e.stopPropagation();
             const quadrants = [
@@ -310,9 +312,9 @@ class EisenhowerMatrix {
                 QUADRANTS.DELEGATE,
                 QUADRANTS.ELIMINATE
             ];
-            const index = parseInt(e.key) - 1;
+            const index = parseInt(digit) - 1;
             this.setActiveQuadrant(quadrants[index], true);
-            this.logger.debug('Quadrant selected via keyboard', { quadrant: quadrants[index], key: e.key });
+            this.logger.debug('Quadrant selected via keyboard', { quadrant: quadrants[index], key: digit });
             return;
         }
     }

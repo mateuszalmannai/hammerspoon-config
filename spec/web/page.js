@@ -34,7 +34,7 @@ class FakeElement {
 
 // `answer`: the label of the button that confirm() dialogs get clicked, or 'Esc'
 function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
-  const page = { keyListeners: [], downloads: [], messages: [], dialogs: [], elements, storage, answer };
+  const page = { downloads: [], messages: [], dialogs: [], elements, storage, answer };
   let dialog = null;
   const body = new FakeElement();
   const document = {
@@ -51,7 +51,7 @@ function openPage(name, { storage = {}, elements = {}, answer = 'Esc' } = {}) {
   const quiet = { log() {}, info() {}, warn() {}, error() {}, debug() {} };
   const context = vm.createContext({ document, localStorage, console: quiet, setTimeout() {}, Blob, URL, location: { hostname: 'localhost' } });
   context.window = context;
-  context.addEventListener = (type, listener) => { if (type === 'keydown') page.keyListeners.push(listener); };
+  context.addEventListener = () => {};
 
   // Shaped like the real one: Esc counts as the cancel button
   const confirm = (message, options) => new Promise(resolve => {

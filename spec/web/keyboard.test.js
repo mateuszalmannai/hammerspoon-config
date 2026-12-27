@@ -2,27 +2,31 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { openPage } = require('./page.js');
 
-// Whether a key pressed on a page still reaches the tool, and as which key
-function press(name, tagName, keys) {
-  const page = openPage(name);
-  const event = Object.assign(Object.create({ key: keys.key }), {
-    ...keys, target: { tagName }, stopped: false,
-    stopPropagation() { this.stopped = true; }, preventDefault() { this.prevented = true; },
-  });
-  delete event.key;   // like the real one, inherited from its prototype
-  page.keyListeners.forEach(listener => listener(event));
-  return event;
+// A key pressed in an element of this kind
+function key(tagName, fields) {
+  return {
+    ...fields, prevented: false,
+    target: { tagName, matches: selector => selector.split(', ').includes(tagName.toLowerCase()) },
+    preventDefault() { this.prevented = true; }, stopPropagation() {},
+  };
 }
 
-for (const name of ['pmi', 'eisenhower-matrix', 'paired-comparison', 'decision-matrix']) {
+const TOOLS = {
+  'pmi': 'ProsConsManager', 'eisenhower-matrix': 'EisenhowerMatrix',
+  'paired-comparison': 'PairedComparison', 'decision-matrix': 'DecisionMatrix',
+};
+for (const [name, className] of Object.entries(TOOLS)) {
   test(`${name}: a question mark can be typed, and opens the help elsewhere`, () => {
+    let opened = 0;
+    const tool = openPage(name).tool(className, { helpModalManager: { toggle() { opened++; } } });
     for (const field of ['INPUT', 'TEXTAREA']) {
-      const typed = press(name, field, { key: '?' });
-      assert.ok(typed.stopped);
+      const typed = key(field, { key: '?', shiftKey: true });
+      tool.handleKeyboard(typed);
+      assert.equal(opened, 0);
       assert.ok(!typed.prevented);
     }
-    assert.ok(!press(name, 'BODY', { key: '?' }).stopped);
-    assert.ok(!press(name, 'INPUT', { key: 'a' }).stopped);
+    tool.handleKeyboard(key('BODY', { key: '?', shiftKey: true }));
+    assert.equal(opened, 1);
   });
 }
 
@@ -30,10 +34,10 @@ test('eisenhower-matrix: Ctrl+Shift+number selects a quadrant', () => {
   const page = openPage('eisenhower-matrix');
   const chosen = [];
   const tool = page.tool('EisenhowerMatrix', { setActiveQuadrant: quadrant => chosen.push(quadrant) });
-  tool.logger.debug = () => {};
-  const event = press('eisenhower-matrix', 'INPUT', { key: '@', code: 'Digit2', ctrlKey: true, shiftKey: true });
-  assert.equal(event.key, '2');
-  tool.handleKeyboard(event);
-  assert.deepEqual(chosen, [page.get('QUADRANTS').SCHEDULE]);
-  assert.equal(press('eisenhower-matrix', 'INPUT', { key: '@', code: 'Digit2', shiftKey: true }).key, '@');
+  const { DO_FIRST, SCHEDULE, DELEGATE, ELIMINATE } = page.get('QUADRANTS');
+  ['!', '@', '#', '$'].forEach((typed, i) =>
+    tool.handleKeyboard(key('TEXTAREA', { key: typed, code: `Digit${i + 1}`, ctrlKey: true, shiftKey: true })));
+  assert.deepEqual(chosen, [DO_FIRST, SCHEDULE, DELEGATE, ELIMINATE]);
+  tool.handleKeyboard(key('TEXTAREA', { key: '@', code: 'Digit2', shiftKey: true }));
+  assert.equal(chosen.length, 4);
 });

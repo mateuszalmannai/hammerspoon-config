@@ -203,8 +203,8 @@ class DecisionMatrix {
      * Handle keyboard shortcuts
      */
     handleKeyboard(e) {
-        // Help modal toggle
-        if (e.key === '?') {
+        // "?" opens the help, but can be typed in a field
+        if (e.key === '?' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
             e.preventDefault();
             this.helpModalManager.toggle();
             return;

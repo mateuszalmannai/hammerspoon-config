@@ -230,82 +230,7 @@ class ProsConsManager {
         });
         
         // Global keyboard shortcuts
-        document.addEventListener('keydown', (e) => {
-            // Cmd+P: Add as Plus
-            if (e.metaKey && e.key === 'p') {
-                e.preventDefault();
-                if (this.taskInput.value.trim()) {
-                    this.handleAddItem(e, ITEM_TYPES.PRO);
-                }
-            }
-            
-            // Cmd+M: Add as Minus
-            if (e.metaKey && e.key === 'm') {
-                e.preventDefault();
-                if (this.taskInput.value.trim()) {
-                    this.handleAddItem(e, ITEM_TYPES.CON);
-                }
-            }
-            
-            // Cmd+I: Add as Interesting
-            if (e.metaKey && e.key === 'i') {
-                e.preventDefault();
-                if (this.taskInput.value.trim()) {
-                    this.handleAddItem(e, ITEM_TYPES.INTERESTING);
-                }
-            }
-            
-            // Navigation shortcuts (only when not typing in input)
-            if (!e.target.matches('input, textarea, select')) {
-                // I: Focus Input field
-                if (e.key === 'i' && !e.metaKey && !e.ctrlKey) {
-                    e.preventDefault();
-                    this.taskInput.focus();
-                    return;
-                }
-                
-                // P: Navigate to Plus section
-                if (e.key === 'p' && !e.metaKey && !e.ctrlKey) {
-                    e.preventDefault();
-                    this.focusSection(this.prosList, 'Plus');
-                    return;
-                }
-                
-                // M: Navigate to Minus section
-                if (e.key === 'm' && !e.metaKey && !e.ctrlKey) {
-                    e.preventDefault();
-                    this.focusSection(this.consList, 'Minus');
-                    return;
-                }
-                
-                // N: Navigate to Interesting section
-                if (e.key === 'n' && !e.metaKey && !e.ctrlKey) {
-                    e.preventDefault();
-                    this.focusSection(this.interestingList, 'Interesting');
-                    return;
-                }
-                
-                // U: Navigate to Uncategorized section
-                if (e.key === 'u' && !e.metaKey && !e.ctrlKey) {
-                    e.preventDefault();
-                    this.focusSection(this.uncategorizedList, 'Uncategorized');
-                    return;
-                }
-            }
-            
-            // ?: Toggle help modal
-            if (e.key === '?') {
-                e.preventDefault();
-                this.helpModalManager.toggle();
-            }
-            
-            // Escape: Close help modal
-            if (e.key === 'Escape') {
-                if (this.helpModalManager.isOpen()) {
-                    this.helpModalManager.close();
-                }
-            }
-        });
+        document.addEventListener('keydown', (e) => this.handleKeyboard(e));
         
         // Import/Export event listeners
         this.importBtn.addEventListener('click', () => {
@@ -341,6 +266,84 @@ class ProsConsManager {
         this.saveHistoryBtn.addEventListener('click', () => {
             this.handleSaveToHistory();
         });
+    }
+
+    // Handle keyboard shortcuts
+    handleKeyboard(e) {
+        // Cmd+P: Add as Plus
+        if (e.metaKey && e.key === 'p') {
+            e.preventDefault();
+            if (this.taskInput.value.trim()) {
+                this.handleAddItem(e, ITEM_TYPES.PRO);
+            }
+        }
+        
+        // Cmd+M: Add as Minus
+        if (e.metaKey && e.key === 'm') {
+            e.preventDefault();
+            if (this.taskInput.value.trim()) {
+                this.handleAddItem(e, ITEM_TYPES.CON);
+            }
+        }
+        
+        // Cmd+I: Add as Interesting
+        if (e.metaKey && e.key === 'i') {
+            e.preventDefault();
+            if (this.taskInput.value.trim()) {
+                this.handleAddItem(e, ITEM_TYPES.INTERESTING);
+            }
+        }
+        
+        // Navigation shortcuts (only when not typing in input)
+        if (!e.target.matches('input, textarea, select')) {
+            // I: Focus Input field
+            if (e.key === 'i' && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.taskInput.focus();
+                return;
+            }
+            
+            // P: Navigate to Plus section
+            if (e.key === 'p' && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.focusSection(this.prosList, 'Plus');
+                return;
+            }
+            
+            // M: Navigate to Minus section
+            if (e.key === 'm' && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.focusSection(this.consList, 'Minus');
+                return;
+            }
+            
+            // N: Navigate to Interesting section
+            if (e.key === 'n' && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.focusSection(this.interestingList, 'Interesting');
+                return;
+            }
+            
+            // U: Navigate to Uncategorized section
+            if (e.key === 'u' && !e.metaKey && !e.ctrlKey) {
+                e.preventDefault();
+                this.focusSection(this.uncategorizedList, 'Uncategorized');
+                return;
+            }
+        }
+        
+        // "?" opens the help, but can be typed in a field
+        if (e.key === '?' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+            e.preventDefault();
+            this.helpModalManager.toggle();
+        }
+        
+        // Escape: Close help modal
+        if (e.key === 'Escape') {
+            if (this.helpModalManager.isOpen()) {
+                this.helpModalManager.close();
+            }
+        }
     }
 
     // Generate unique ID

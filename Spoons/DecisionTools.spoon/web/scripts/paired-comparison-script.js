@@ -218,8 +218,8 @@ class PairedComparison {
     
     // Handle keyboard shortcuts
     handleKeyboard(e) {
-        // Toggle help modal
-        if (e.key === '?') {
+        // "?" opens the help, but can be typed in a field
+        if (e.key === '?' && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
             e.preventDefault();
             this.helpModalManager.toggle();
             return;

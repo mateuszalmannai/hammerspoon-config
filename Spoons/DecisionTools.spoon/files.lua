@@ -41,12 +41,12 @@ local APP_CONFIG = '<script src="../utils/app-config.js"></script>\n'
 
 -- Our scripts that each tool page needs, in this order
 local IMPORT_EXPORT, RESTORE, DIALOGS = "import-export-fixes.js", "restore-fixes.js", "tool-dialogs.js"
-local KEYBOARD, COPY = "keyboard-fixes.js", "copy-markdown.js"
+local COPY = "copy-markdown.js"
 local SCRIPTS = {
-    ["pmi"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, COPY, "pmi-markdown.js" },
-    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, COPY, "eisenhower-matrix-markdown.js" },
-    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, COPY, "paired-comparison-markdown.js" },
-    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, KEYBOARD, DIALOGS, COPY, "decision-matrix-markdown.js" },
+    ["pmi"] = { IMPORT_EXPORT, RESTORE, COPY, "pmi-markdown.js" },
+    ["eisenhower-matrix"] = { IMPORT_EXPORT, RESTORE, COPY, "eisenhower-matrix-markdown.js" },
+    ["paired-comparison"] = { IMPORT_EXPORT, RESTORE, COPY, "paired-comparison-markdown.js" },
+    ["decision-matrix"] = { IMPORT_EXPORT, RESTORE, DIALOGS, COPY, "decision-matrix-markdown.js" },
     ["pareto"] = { IMPORT_EXPORT, DIALOGS, COPY, "pareto-markdown.js" },
     ["risk-analysis"] = { IMPORT_EXPORT, RESTORE, COPY, "risk-analysis-markdown.js" },
     ["cost-benefit"] = { IMPORT_EXPORT, RESTORE, COPY, "cost-benefit-markdown.js" },
