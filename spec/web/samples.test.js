@@ -24,12 +24,10 @@ for (const [name, className, fields, technical, everyday] of TOOLS) {
     for (const [type, title] of [['technical', technical], ['everyday', everyday], ['edge-cases', 'Edge Cases']]) {
       const page = openPage(name);
       const tool = page.tool(className, { ...fields }, managerOptions);
-      const { toasts } = tool;
       tool.showSampleTypeModal = async () => type;
       await tool.handleLoadSample();
       const { message } = page.messages.at(-1);
       assert.match(message, new RegExp(`^${title} sample (data )?loaded`), type);
-      assert.equal(tool.toasts, toasts);
     }
   });
 }

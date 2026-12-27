@@ -988,7 +988,7 @@ class PairedComparison {
         if (hasResults) {
             // Show results immediately
             this.showResultsSection();
-            const typeName = sampleType === 'technical' ? 'Programming Languages' : 'Vacation Destinations';
+            const typeName = { 'technical': 'Programming Languages', 'everyday': 'Vacation Destinations', 'edge-cases': 'Edge Cases' }[sampleType];
             this.toasts.show(`${typeName} sample loaded with results! 🎉`, { type: 'success' });
 
             // Inform user they can run a new comparison
@@ -999,14 +999,14 @@ class PairedComparison {
                 });
             }, 1500);
         } else {
-            const typeName = sampleType === 'technical' ? 'Programming Languages' : 'Vacation Destinations';
+            const typeName = { 'technical': 'Programming Languages', 'everyday': 'Vacation Destinations', 'edge-cases': 'Edge Cases' }[sampleType];
             this.toasts.show(`${typeName} sample loaded! 🎉`, { type: 'success' });
         }
     }
 
     /**
      * Show modal to choose sample data type
-     * @returns {Promise<string|null>} 'technical', 'everyday', or null if cancelled
+     * @returns {Promise<string|null>} 'technical', 'everyday', 'edge-cases', or null if cancelled
      */
     async showSampleTypeModal() {
         return new Promise((resolve) => {

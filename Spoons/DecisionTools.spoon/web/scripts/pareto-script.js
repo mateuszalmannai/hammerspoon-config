@@ -1665,13 +1665,13 @@ class ParetoAnalyzer {
         this.updateAnalysis();
         this.render();
 
-        const typeName = sampleType === 'technical' ? 'Customer Support Issues' : 'Household Time Wasters';
+        const typeName = { 'technical': 'Customer Support Issues', 'everyday': 'Household Time Wasters', 'edge-cases': 'Edge Cases' }[sampleType];
         this.toasts.show(`${typeName} sample loaded! 🎉`, { type: 'success' });
     }
 
     /**
      * Show modal to choose sample data type
-     * @returns {Promise<string|null>} 'technical', 'everyday', or null if cancelled
+     * @returns {Promise<string|null>} 'technical', 'everyday', 'edge-cases', or null if cancelled
      */
     async showSampleTypeModal() {
         return new Promise((resolve) => {

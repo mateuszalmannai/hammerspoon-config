@@ -765,13 +765,13 @@ class RiskAnalyzer {
         this.saveState();
         this.render();
 
-        const typeName = sampleType === 'technical' ? 'Technical' : 'Everyday';
+        const typeName = { 'technical': 'Technical', 'everyday': 'Everyday', 'edge-cases': 'Edge Cases' }[sampleType];
         this.toasts.show(`${typeName} sample data loaded!`, { type: 'success' });
     }
 
     /**
      * Show modal to choose sample data type
-     * @returns {Promise<string|null>} 'technical', 'everyday', or null if cancelled
+     * @returns {Promise<string|null>} 'technical', 'everyday', 'edge-cases', or null if cancelled
      */
     async showSampleTypeModal() {
         return new Promise((resolve) => {
