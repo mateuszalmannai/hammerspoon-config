@@ -34,6 +34,7 @@ return {
         { "Groups reaching 80% cumulative are marked as Priority",
           "Groups up to 80% cumulative are marked as Priority (always at least the top one)" },
         { "<dt><kbd>⌘</kbd> + <kbd>1-9</kbd>, <kbd>0</kbd></dt>", "<dt><kbd>Ctrl</kbd> + <kbd>1-9</kbd>, <kbd>0</kbd></dt>" },
+        { "(right-click → Set Custom Score)", "(right-click → Set Custom Score, or Enter on a focused group)" },
         { "(1-9, or 0 for 10)</dd>", "(1-9, or 0 for 10) while typing an item, with Impact scoring</dd>" },
         HELP_HINT, HELP_KEY_2,
     },

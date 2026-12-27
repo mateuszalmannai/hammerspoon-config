@@ -70,7 +70,38 @@ test("a group card's label doesn't promise a shortcut that can't work", () => {
   const { tool } = open();
   const group = { id: 'g', name: 'Billing', score: 7, customScore: 7, rank: 1, percentage: 100, cumulativePercentage: 100 };
   tool.scoringMethod = 'custom';
-  assert.equal(tool.createGroupCard(group).getAttribute('aria-label'), 'Billing - Score: 7');
+  assert.equal(tool.createGroupCard(group).getAttribute('aria-label'), 'Billing - Score: 7. Press Enter to set score');
   tool.scoringMethod = 'frequency';
   assert.equal(tool.createGroupCard(group).getAttribute('aria-label'), null);
+});
+
+function customCard() {
+  const { tool } = open();
+  const group = { id: 'g', name: 'Billing', score: 7, customScore: 7, rank: 1, percentage: 100, cumulativePercentage: 100 };
+  const asked = [];
+  Object.assign(tool, { scoringMethod: 'custom', setCustomScore: async id => { asked.push(id); }, groupsContainer: { children: [] } });
+  const card = tool.createGroupCard(group);
+  const press = async event => {
+    let prevented = false;
+    for (const listener of card.listeners) await listener({ key: 'Enter', target: card, preventDefault() { prevented = true; }, ...event });
+    return prevented;
+  };
+  return { tool, card, asked, press };
+}
+
+test('Enter on a group card asks for its custom score, then focuses the redrawn card', async () => {
+  const { tool, asked, press } = customCard();
+  const focused = [];
+  tool.groupsContainer.children = ['other', 'g'].map(groupId => ({ dataset: { groupId }, focus() { focused.push(groupId); } }));
+  assert.equal(await press(), true);
+  assert.deepEqual(asked, ['g']);
+  assert.deepEqual(focused, ['g']);
+});
+
+test('Enter on something inside the card, or with a modifier, does not ask', async () => {
+  const { asked, press } = customCard();
+  await press({ target: {} });
+  await press({ metaKey: true });
+  await press({ key: 'a' });
+  assert.deepEqual(asked, []);
 });

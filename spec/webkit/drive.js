@@ -90,6 +90,24 @@ if (phase === 'reopen') {
       const before = messages().length;
       $('#copy-markdown-btn').click();
       await step('the result is copied as Markdown', () => messages().slice(before).some(m => m.type === 'copy' && /^## .+\n\n(\*\*Result:\*\* |### )/.test(m.text)));
+      if (tool === 'pareto') {
+        const score = method => {
+          $('#scoring-method').value = method;
+          $('#scoring-method').dispatchEvent(new Event('change', { bubbles: true }));
+        };
+        score('custom');
+        const { groupId } = $('.group-card').dataset;
+        $('.group-card').focus();
+        $('.group-card').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        await step('Enter on a group asks for its score', () => $('.prompt-modal input'));
+        $('.prompt-modal input').value = '42';
+        $('.prompt-modal .btn-confirm').click();
+        await step('the score is set and the group keeps the focus', () => {
+          const card = doc().activeElement;
+          return card.dataset.groupId === groupId && card.matches('.group-card') && card.querySelector('.group-score').textContent === '42';
+        });
+        score('frequency');
+      }
     }
   }
 

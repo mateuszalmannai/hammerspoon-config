@@ -49,12 +49,21 @@
 
   // With custom scores, a group card's screen reader label says "Press Cmd+1-9,0
   // to set score". The panel takes Cmd+number to switch tools, and the script
-  // listens for Option+number, which types other characters on a Mac.
+  // listens for Option+number, which types other characters on a Mac. Enter on
+  // the card opens "Set Custom Score" instead.
   const createGroupCard = ParetoAnalyzer.prototype.createGroupCard;
   ParetoAnalyzer.prototype.createGroupCard = function (group) {
     const card = createGroupCard.call(this, group);
-    const label = card.getAttribute('aria-label');
-    if (label) card.setAttribute('aria-label', label.replace(/\. Press Cmd\+1-9,0 to set score$/, ''));
+    if (this.scoringMethod !== 'custom') return card;
+    card.setAttribute('aria-label', card.getAttribute('aria-label').replace(/Press Cmd\+1-9,0 to set score$/, 'Press Enter to set score'));
+    card.addEventListener('keydown', async event => {
+      // Not on the name or a button inside the card: Enter has its own use there
+      if (event.key !== 'Enter' || event.target !== card || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      await this.setCustomScore(group.id);
+      // A new score redraws the cards, and the dialog took the focus
+      [...this.groupsContainer.children].find(c => c.dataset.groupId === group.id)?.focus();
+    });
     return card;
   };
 })();
