@@ -688,6 +688,8 @@ class DecisionMatrix {
     /**
      * For each criterion: the nearest lower and higher weight at which another
      * option gets more points than the winner, if only this weight changes.
+     * `smallest` is the smallest such change (Infinity if there is none), and
+     * `closest` names the criteria it applies to.
      * Null without a single winner to compare with.
      */
     checkWeights() {
@@ -707,12 +709,13 @@ class DecisionMatrix {
             }
             return null;
         };
-        return {
-            winner: winner.name,
-            criteria: this.criteria.map(c => ({
-                name: c.name, weight: c.weight, lower: nearest(c, -1), higher: nearest(c, 1)
-            }))
-        };
+        const criteria = this.criteria.map(c => ({
+            name: c.name, weight: c.weight, lower: nearest(c, -1), higher: nearest(c, 1)
+        }));
+        const distance = c => Math.min(...[c.lower, c.higher].filter(Boolean).map(change => Math.abs(change.weight - c.weight)));
+        const smallest = Math.min(...criteria.map(distance));
+        const closest = smallest === Infinity ? [] : criteria.filter(c => distance(c) === smallest).map(c => c.name);
+        return { winner: winner.name, criteria, smallest, closest };
     }
 
     /**
@@ -738,11 +741,9 @@ class DecisionMatrix {
             return;
         }
 
-        const distance = c => Math.min(...[c.lower, c.higher].filter(Boolean).map(change => Math.abs(change.weight - c.weight)));
-        const smallest = Math.min(...check.criteria.map(distance));
-        const summary = smallest === Infinity
+        const summary = check.smallest === Infinity
             ? `${check.winner} wins at every weight from 1 to 10, if you change one criterion at a time.`
-            : `A change of ${smallest} in the weight of ${list(check.criteria.filter(c => distance(c) === smallest).map(c => c.name), 'or')} is enough for another option to win.`;
+            : `A change of ${check.smallest} in the weight of ${list(check.closest, 'or')} is enough for another option to win.`;
 
         const missing = this.options.length * this.criteria.length
             - this.options.reduce((sum, o) => sum + this.criteria.filter(c => this.scores[o.id]?.[c.id]).length, 0);

@@ -16,8 +16,8 @@ const CopyMarkdown = {
   // At most one decimal, rounded as the tools do, and none for whole numbers
   number: value => String(Number(value.toFixed(1))),
 
-  // "A", "A and B", "A, B and C"
-  names: list => [list.slice(0, -1).join(', '), list.at(-1)].filter(Boolean).join(' and '),
+  // "A", "A and B", "A, B and C", or with another word than "and"
+  names: (list, word = 'and') => [list.slice(0, -1).join(', '), list.at(-1)].filter(Boolean).join(` ${word} `),
 
   table(header, rows) {
     return [header, header.map(() => '---'), ...rows].map(cells => `| ${cells.join(' | ')} |`).join('\n');

@@ -10,7 +10,7 @@ const example = {
   scores: { a: { c1: 6, c2: 9, c3: 7 }, b: { c1: 9, c2: 5, c3: 6 }, c: { c1: 7, c2: 6 } },
 };
 
-test('decision matrix: the ranking, the scores behind it and how many are missing', () => {
+test('decision matrix: the ranking, the scores behind it, how many are missing and the weight check', () => {
   assert.equal(matrix(example).toMarkdown(), `## Decision Matrix
 
 **Result:** B (115)
@@ -26,18 +26,37 @@ test('decision matrix: the ranking, the scores behind it and how many are missin
 | C | 7 | 6 | - |
 
 1 of 9 scores is missing and counted as 0.
+
+**How stable is the result?** If only one weight changes, a change of 1 in the weight of Cost or Speed is enough for another option to win.
+
+| Criterion | Weight now | Lower: who wins | Higher: who wins |
+| --- | --- | --- | --- |
+| Cost | 8 | 7: A | – |
+| Speed | 5 | – | 6: A |
+| Support | 3 | – | 5: A |
 `);
 });
 
 test('decision matrix: no note when every score is there', () => {
   const markdown = matrix({ ...example, options: example.options.slice(0, 2) }).toMarkdown();
-  assert.ok(markdown.endsWith('| A | 6 | 9 | 7 |\n'), markdown);
+  assert.ok(markdown.includes('| A | 6 | 9 | 7 |\n\n**How stable'), markdown);
+  assert.doesNotMatch(markdown, /missing/);
+});
+
+test('decision matrix: one sentence when no single weight changes the winner', () => {
+  const markdown = matrix({ ...example, scores: { a: { c1: 9, c2: 9, c3: 9 }, b: { c1: 5, c2: 5, c3: 5 }, c: { c1: 1, c2: 1, c3: 1 } } }).toMarkdown();
+  assert.ok(markdown.endsWith('\n\n**How stable is the result?** A wins at every weight from 1 to 10, if only one weight changes.\n'), markdown);
+});
+
+test('decision matrix: no weight check for a single option', () => {
+  assert.doesNotMatch(matrix({ ...example, options: example.options.slice(0, 1) }).toMarkdown(), /How stable/);
 });
 
 test('decision matrix: options with the same highest score are a tie', () => {
   const markdown = matrix({ ...example, scores: { a: { c1: 5 }, b: { c1: 5 }, c: { c1: 1 } } }).toMarkdown();
   assert.match(markdown, /\*\*Result:\*\* tie between A and B \(40 each\)/);
   assert.match(markdown, /^6 of 9 scores are missing and counted as 0\.$/m);
+  assert.doesNotMatch(markdown, /How stable/);
 });
 
 test('decision matrix: nothing to copy without a score', () => {
@@ -53,6 +72,14 @@ test('names are copied as text, not as Markdown', () => {
   }).toMarkdown();
   assert.ok(markdown.includes('1. 1\\. snake\\_case \\<b\\>: 2\n'), markdown);
   assert.ok(markdown.includes('| Option | Cost \\| \\*net\\* (×1) |'), markdown);
+
+  const check = matrix({
+    ...example,
+    criteria: example.criteria.map(c => ({ ...c, name: `${c.name} | *net*` })),
+    options: example.options.map(o => ({ ...o, name: `${o.name}_x` })),
+  }).toMarkdown();
+  assert.ok(check.includes('in the weight of Cost \\| \\*net\\* or Speed \\| \\*net\\* is enough'), check);
+  assert.ok(check.includes('| Cost \\| \\*net\\* | 8 | 7: A\\_x | – |'), check);
 });
 
 // The example in the guide, with one item that isn't sorted yet

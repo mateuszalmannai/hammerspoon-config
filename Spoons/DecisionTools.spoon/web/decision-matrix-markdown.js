@@ -23,5 +23,19 @@ CopyMarkdown.add(DecisionMatrix, function () {
     table(['Option', ...this.criteria.map(c => `${text(c.name)} (×${c.weight})`)], rows),
   ];
   if (missing) parts.push(`${missing} of ${cells} scores ${missing === 1 ? 'is' : 'are'} missing and counted as 0.`);
+
+  // Null for a tie or a single option, where there is no winner to check
+  const check = this.checkWeights();
+  if (check) {
+    const stable = check.smallest === Infinity;
+    parts.push(`**How stable is the result?** ${stable
+      ? `${text(check.winner)} wins at every weight from 1 to 10, if only one weight changes.`
+      : `If only one weight changes, a change of ${check.smallest} in the weight of ${names(check.closest.map(text), 'or')} is enough for another option to win.`}`);
+    const cell = change => (change ? `${change.weight}: ${names(change.winners.map(text))}` : '–');
+    if (!stable) {
+      parts.push(table(['Criterion', 'Weight now', 'Lower: who wins', 'Higher: who wins'],
+        check.criteria.map(c => [text(c.name), c.weight, cell(c.lower), cell(c.higher)])));
+    }
+  }
   return `${parts.join('\n\n')}\n`;
 });

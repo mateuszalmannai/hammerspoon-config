@@ -275,6 +275,7 @@ One step down costs B 9 points, but A only 6. The tool tries this for every crit
 - **A small change is enough:** here, 1 point on cost or speed makes A win. Be sure of those weights before you decide, or treat the two options as equally good.
 - **"–"** means that B keeps the lead in that direction. If every cell shows it, no single weight changes the result, so there is no need to argue about the weights.
 - **A tie isn't a win:** with a weight of 4 for support, A and B have the same points, so the table shows 5. If options already share first place, there is no winner to check, and a message says so.
+- **In your notes:** "Copy as Markdown" includes the check. If no single weight changes the result, it copies one sentence instead of the table, and if options share first place, it leaves the check out.
 - **What it doesn't check:** changes to several weights at once, and changes to scores. Missing scores count as 0, and a note says how many there are.
 
 **Good to know:**
