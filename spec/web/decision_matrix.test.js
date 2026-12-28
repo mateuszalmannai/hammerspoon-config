@@ -209,6 +209,7 @@ test('the weight check finds the nearest weight at which another option wins', (
   ]);
   assert.match(html, /A change of 1 in the weight of Cost or Speed is enough/);
   assert.match(html, /1 score is missing/);
+  assert.match(html, /If you changed only this weight, at which value would another option win\?/);
   assert.deepEqual(plain(tool.criteria.map(c => c.weight)), [8, 5, 3]);
 });
 

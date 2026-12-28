@@ -752,6 +752,7 @@ class DecisionMatrix {
         const cell = change => change ? `${change.weight}: ${esc(list(change.winners, 'and'))}` : '–';
         this.weightCheck.innerHTML = `${title}
             <p>${esc(summary)}${note}</p>
+            <p>If you changed only this weight, at which value would another option win? "–" means at none.</p>
             <table class="rankings-table">
                 <thead>
                     <tr>

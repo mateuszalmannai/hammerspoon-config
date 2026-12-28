@@ -256,7 +256,14 @@ Which option is best when several criteria matter, and some matter more than oth
 
 B and A are practically tied. C could still win: a 10 for support would bring it to 116.
 
-**How stable is the result?** The table under the ranking changes one weight at a time, from 1 to 10, and keeps the scores and the other weights. For each criterion it shows the nearest lower and the nearest higher weight at which another option wins, and which one. For the example above:
+**How stable is the result?** You choose the weights by feel. The table under the ranking shows whether the same option would still win if you had picked a slightly different number. In the example above, B scores 9 on cost and A scores 6, so B is ahead mainly because it is cheap. If cost matters a little less and everything else stays the same, A overtakes:
+
+| Weight of cost | B | A | Winner |
+| --- | --- | --- | --- |
+| 8 (now) | 115 | 114 | B |
+| 7 | 115 - 9 = 106 | 114 - 6 = 108 | A |
+
+One step down costs B 9 points, but A only 6. The tool tries this for every criterion, with every weight from 1 to 10, and shows the nearest lower and the nearest higher weight at which another option wins, and which one:
 
 | Criterion | Weight now | Lower: who wins | Higher: who wins |
 | --- | --- | --- | --- |
@@ -264,6 +271,7 @@ B and A are practically tied. C could still win: a 10 for support would bring it
 | Speed | 5 | – | 6: A |
 | Support | 3 | – | 5: A |
 
+- **How to read a row:** if you lower cost to 7, A wins. However high you raise it, B still wins.
 - **A small change is enough:** here, 1 point on cost or speed makes A win. Be sure of those weights before you decide, or treat the two options as equally good.
 - **"–"** means that B keeps the lead in that direction. If every cell shows it, no single weight changes the result, so there is no need to argue about the weights.
 - **A tie isn't a win:** with a weight of 4 for support, A and B have the same points, so the table shows 5. If options already share first place, there is no winner to check, and a message says so.
